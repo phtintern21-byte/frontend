@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - User Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/app-shell.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="app-shell">
+    <div class="app-layout">
+        <aside class="app-sidebar">
+            <a href="index.html" class="app-brand">
+                <i class="fas fa-heart"></i>
+                <div class="app-brand-text">
+                    <span class="app-brand-name">Code<em>Red</em></span>
+                    <span class="app-brand-sub">Donor portal</span>
+                </div>
+            </a>
+            <p class="app-sidebar-label">My account</p>
+            <nav class="sidebar-nav">
+                <a href="#userProfile" class="sidebar-link active"><i class="fas fa-id-badge"></i> Profile</a>
+                <a href="#locationSharingSection" class="sidebar-link"><i class="fas fa-location-crosshairs"></i> Location</a>
+                <a href="#healthConditionsSection" class="sidebar-link"><i class="fas fa-notes-medical"></i> Health</a>
+                <a href="#editProfileSection" class="sidebar-link"><i class="fas fa-user-edit"></i> Edit Profile</a>
+                <a href="#donationHistorySection" class="sidebar-link"><i class="fas fa-history"></i> History</a>
+            </nav>
+            <div class="app-sidebar-foot">
+                <a href="index.html" class="sidebar-back"><i class="fas fa-arrow-left"></i> Back to site</a>
+                <button type="button" class="sidebar-logout" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <main class="app-main dashboard-main">
+            <section class="dash-hero">
+                <div>
+                    <span class="dash-eyebrow">Donor Portal</span>
+                    <h1 id="dashHeroTitle">Your Dashboard</h1>
+                    <p>Track donations, manage your profile, and keep your location updated so others can find you when you can help.</p>
+                </div>
+                <span class="dash-hero-badge" id="dashHeroBloodType"><i class="fas fa-tint"></i> Blood Type —</span>
+            </section>
+
+        <div class="user-profile section-anchor" id="userProfile" aria-labelledby="profileSection">
+            <div class="profile-header">
+                <div class="profile-avatar free" id="profileAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-info">
+                    <div class="name-indicator">
+                        <h2 id="userName">&nbsp;</h2>
+                        <div class="eligibility-indicator" id="eligibilityIndicator" aria-hidden="true"></div>
+                    </div>
+                    <p id="eligibilityStatus" class="eligibility-status-line" role="status" aria-live="polite">Checking eligibility…</p>
+                    <p id="userBloodType">Blood Type: —</p>
+                    <p id="userDonationSummary">Last Donation: —</p>
+                </div>
+            </div>
+            <div class="profile-stats">
+                <div class="stat-card">
+                    <h3>Total Donations</h3>
+                    <p id="statTotalDonations">—</p>
+                </div>
+                <div class="stat-card">
+                    <h3>My Requests</h3>
+                    <p id="statMyRequests">—</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Last Donation</h3>
+                    <p id="statLastDonation">—</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="location-sharing section-anchor" id="locationSharingSection" aria-labelledby="locationSharingHeading">
+            <h3 id="locationSharingHeading"><i class="fas fa-location-crosshairs"></i> Live Location Sharing</h3>
+            <p class="panel-desc">Share your live location while logged in so nearby blood requests can reach you faster.</p>
+            <div class="location-sharing-card" id="donorLocationCard" data-state="pending">
+                <p id="donorLocationStatus" class="donor-location-status" role="status" aria-live="polite">
+                    Checking location sharing…
+                </p>
+                <p class="location-sharing-hint">
+                    When you are logged in, your live GPS is shared so people searching for blood can find you nearby.
+                    Keep this tab open or visit the site while available to donate.
+                </p>
+                <button type="button" class="btn btn-outline btn-sm" id="refreshDonorLocationBtn">
+                    <i class="fas fa-sync-alt"></i> Refresh location now
+                </button>
+            </div>
+        </div>
+
+        <div class="health-conditions section-anchor" id="healthConditionsSection" aria-labelledby="healthSection">
+            <h3><i class="fas fa-notes-medical"></i> Health Conditions</h3>
+            <p class="panel-desc">Medical notes on file help coordinators match you safely to donation opportunities.</p>
+            <div class="health-conditions-container">
+                <div class="no-health-conditions" id="noHealthConditions">
+                    <i class="fas fa-check-circle"></i>
+                    <span>No health conditions on file.</span>
+                </div>
+                <div class="health-conditions-list" id="healthConditionsList" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div class="user-profile section-anchor" id="editProfileSection" aria-labelledby="editProfileSection">
+            <h3><i class="fas fa-user-edit"></i> Edit Profile</h3>
+            <p class="panel-desc">Update your contact details and health information anytime.</p>
+            <div class="edit-profile-form-wrap">
+            <form id="editProfileForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="full_name">Full Name</label>
+                        <input id="full_name" name="full_name" type="text" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label for="phone_number">Phone Number</label>
+                        <input id="phone_number" name="phone_number" type="text" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <input id="gender" name="gender" type="text" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input id="city" name="city" type="text" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label for="state">State</label>
+                        <input id="state" name="state" type="text" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label for="postal_code">Postal Code</label>
+                        <input id="postal_code" name="postal_code" type="text" class="form-control" />
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="address">Address</label>
+                        <input id="address" name="address" type="text" class="form-control" />
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="health_conditions">Health Conditions (comma separated)</label>
+                        <input id="health_conditions" name="health_conditions" type="text" class="form-control" placeholder="e.g., anemia, diabetes" />
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="saveProfileBtn"><i class="fas fa-save"></i> Save Changes</button>
+                    <button type="button" class="btn btn-outline" id="resetProfileBtn"><i class="fas fa-undo"></i> Reset</button>
+                </div>
+            </form>
+            </div>
+        </div>
+
+        <div class="donation-history section-anchor" id="donationHistorySection" aria-labelledby="donationHistorySection">
+            <h3><i class="fas fa-history"></i> Donation History</h3>
+            <p class="panel-desc">A record of your past donations and request activity.</p>
+            <div class="table-responsive">
+                <table class="donation-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Blood Type</th>
+                            <th>Units</th>
+                            <th>Status</th>
+                            <th>Verified By</th>
+                        </tr>
+                    </thead>
+                    <tbody id="donationHistoryBody"></tbody>
+                </table>
+            </div>
+            <div id="noDonations" class="no-data" style="display: block;">
+                <i class="fas fa-tint"></i>
+                <p>No donation history found</p>
+            </div>
+        </div>
+        </main>
+    </div>
+
+    <script src="js/ui.js" defer></script>
+    <script src="js/utils.js" type="module"></script>
+    <script src="js/api.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <script src="js/dashboard.js" type="module"></script>
+</body>
+</html>

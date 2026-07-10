@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Register</title>
+    <meta name="google-signin-client_id" content="YOUR_CLIENT_ID.apps.googleusercontent.com">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/modal.css">
+</head>
+<body class="auth-page">
+    <!-- Navigation -->
+    <nav class="navbar" aria-label="Primary">
+        <a href="index.html" class="logo">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <div class="logo-text">
+                <span class="logo-name">Code<strong class="brand-accent">Red</strong></span>
+                <span class="logo-tagline">Blood donation network</span>
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="codeRed.html"><i class="fas fa-circle-info"></i> About</a>
+            <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
+            <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
+            <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
+            <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
+            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="auth-wrapper">
+    <div class="registration-container">
+        <h1><span id="registerHeading">Register</span></h1>
+
+        <div class="register-type-toggle" role="tablist" aria-label="Registration type">
+            <button type="button" class="register-type-btn active" data-type="donor" role="tab" aria-selected="true" id="toggleDonor">
+                <i class="fas fa-hand-holding-heart" aria-hidden="true"></i>
+                Blood Donor
+            </button>
+            <button type="button" class="register-type-btn" data-type="blood-bank" role="tab" aria-selected="false" id="toggleBloodBank">
+                <i class="fas fa-hospital" aria-hidden="true"></i>
+                Blood Bank
+            </button>
+        </div>
+        <p class="register-type-hint" id="registerTypeHint">Create a donor account to donate blood and receive requests.</p>
+
+        <form id="registrationForm" class="registration-form">
+            <div id="donorSection">
+            <div class="social-login">
+                <div class="google-signin-btn">
+                    <div class="g-signin2" data-onsuccess="onSignIn"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="fullName">Full Name <span class="required">*</span></label>
+                <input type="text" id="fullName" name="fullName" required autocomplete="name" aria-required="true">
+            </div>
+            <div class="form-group">
+                <label for="email">Email <span class="required">*</span></label>
+                <input type="email" id="email" name="email" required autocomplete="email" aria-required="true">
+            </div>
+            <div class="form-group">
+                <label for="phoneNumber">Phone Number <span class="required">*</span></label>
+                <input type="tel" id="phoneNumber" name="phoneNumber" required autocomplete="tel" aria-required="true">
+            </div>
+            <div class="form-group">
+                <label for="password">Password <span class="required">*</span></label>
+                <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password" aria-required="true">
+                <small class="form-text text-muted">Must be at least 8 characters long</small>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required minlength="8" autocomplete="new-password" aria-required="true">
+            </div>
+            <div class="form-group">
+                <label for="bloodType">Blood Type <span class="required">*</span></label>
+                <select id="bloodType" name="bloodType" required aria-required="true">
+                    <option value="">Select Blood Type</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                </select>
+                <small class="form-help">Please select your blood type</small>
+                <div id="bloodTypeError" class="error-message" style="display: none;">Please select a valid blood type</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="address">Address</label>
+                <input type="text" id="address" name="address" required autocomplete="street-address">
+            </div>
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" required>
+            </div>
+            <div class="form-group">
+                <label for="state">State</label>
+                <input type="text" id="state" name="state" required>
+            </div>
+            <div class="form-group">
+                <label for="postalCode">Postal Code</label>
+                <input type="text" id="postalCode" name="postalCode" required>
+            </div>
+            <div class="form-group">
+                <label for="dob">Date of Birth <span class="required">*</span></label>
+                <input type="date" id="dob" name="dob" required>
+                <small class="form-help">Must be between 18-65 years old</small>
+                <div id="dobError" class="error-message" style="display: none;">You must be between 18 and 65 years old to register.</div>
+            </div>
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            
+            <!-- Q&A Section -->
+            <div class="form-section">
+                <h3>Eligibility Questions</h3>
+                <div class="qa-section">
+                    <div class="qa-item">
+                        <h4>1. When should I not donate blood?</h4>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="surgeryYes" name="surgery" value="yes">
+                                <label for="surgeryYes">Yes - Had major surgery in last 6 months</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="surgeryNo" name="surgery" value="no" checked>
+                                <label for="surgeryNo">No - No major surgery in last 6 months</label>
+                            </div>
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="toothYes" name="tooth" value="yes">
+                                <label for="toothYes">Yes - Had tooth extraction in last 24 hours</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="toothNo" name="tooth" value="no" checked>
+                                <label for="toothNo">No - No tooth extraction in last 24 hours</label>
+                            </div>
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="tattooYes" name="tattoo" value="yes">
+                                <label for="tattooYes">Yes - Had tattoo/piercing in last 6 months</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="tattooNo" name="tattoo" value="no" checked>
+                                <label for="tattooNo">No - No tattoo/piercing in last 6 months</label>
+                            </div>
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="antibioticsYes" name="antibiotics" value="yes">
+                                <label for="antibioticsYes">Yes - Currently taking antibiotics</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="antibioticsNo" name="antibiotics" value="no" checked>
+                                <label for="antibioticsNo">No - Not taking antibiotics</label>
+                            </div>
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="malariaYes" name="malaria" value="yes">
+                                <label for="malariaYes">Yes - Had malaria in last 3 years</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="malariaNo" name="malaria" value="no" checked>
+                                <label for="malariaNo">No - No malaria in last 3 years</label>
+                            </div>
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="jaundiceYes" name="jaundice" value="yes">
+                                <label for="jaundiceYes">Yes - Had jaundice in last 6 months</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="jaundiceNo" name="jaundice" value="no" checked>
+                                <label for="jaundiceNo">No - No jaundice in last 6 months</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="qa-item">
+                        <h4>2. What is the minimum interval between two donations?</h4>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="intervalYes" name="interval" value="yes">
+                                <label for="intervalYes">Yes - At least 3 months gap between donations</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="intervalNo" name="interval" value="no" checked>
+                                <label for="intervalNo">No - Less than 3 months gap between donations</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="qa-item">
+                        <h4>3. What is the minimum weight required for blood donation?</h4>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="weightYes" name="weightCheck" value="yes">
+                                <label for="weightYes">Yes - Weight is at least 45 kg</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="weightNo" name="weightCheck" value="no" checked>
+                                <label for="weightNo">No - Weight is less than 45 kg</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="qa-item">
+                        <h4>4. What is the minimum age for blood donation?</h4>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="ageMinYes" name="ageMin" value="yes">
+                                <label for="ageMinYes">Yes - Age is 18 years or older</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="ageMinNo" name="ageMin" value="no" checked>
+                                <label for="ageMinNo">No - Age is less than 18 years</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="qa-item">
+                        <h4>5. What is the maximum age for blood donation?</h4>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="ageMaxYes" name="ageMax" value="yes">
+                                <label for="ageMaxYes">Yes - Age is 65 years or younger</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="ageMaxNo" name="ageMax" value="no" checked>
+                                <label for="ageMaxNo">No - Age is more than 65 years</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="qa-item">
+                        <h4>6. How long does the blood donation process take?</h4>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="timeYes" name="time" value="yes">
+                                <label for="timeYes">Yes - Process takes about 30-45 minutes</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="timeNo" name="time" value="no" checked>
+                                <label for="timeNo">No - Process takes longer than 45 minutes</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Conditions Section -->
+            <div class="form-section">
+                <h3>Health Conditions</h3>
+                <p>Please check all that apply to you:</p>
+                <div class="health-conditions">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="highBP" name="healthConditions" value="highBP">
+                        <label for="highBP">High Blood Pressure</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="diabetes" name="healthConditions" value="diabetes">
+                        <label for="diabetes">Diabetes</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="heartDisease" name="healthConditions" value="heartDisease">
+                        <label for="heartDisease">Heart Disease</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hiv" name="healthConditions" value="hiv">
+                        <label for="hiv">HIV/AIDS</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hepatitis" name="healthConditions" value="hepatitis">
+                        <label for="hepatitis">Hepatitis B or C</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="cancer" name="healthConditions" value="cancer">
+                        <label for="cancer">Cancer</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="bleedingDisorder" name="healthConditions" value="bleedingDisorder">
+                        <label for="bleedingDisorder">Bleeding Disorder</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="none" name="healthConditions" value="none">
+                        <label for="none">None of the above</label>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label for="otherConditions">Other Conditions (Please specify)</label>
+                    <textarea id="otherConditions" name="otherConditions" rows="3" placeholder="List any other health conditions not mentioned above"></textarea>
+                </div>
+            </div>
+
+            <!-- Admin Registration (hidden by default) -->
+            <div id="adminSection" style="display: none; margin: 15px 0; padding: 10px; background-color: var(--primary-light); border-radius: 5px;">
+                <h3>Admin Registration</h3>
+                <div class="form-group">
+                    <div class="admin-checkbox">
+                        <input type="checkbox" id="isAdmin" name="isAdmin">
+                        <label for="isAdmin">Register as Administrator</label>
+                    </div>
+                </div>
+            </div>
+            </div><!-- /donorSection -->
+
+            <div id="bloodBankSection" hidden>
+                <div class="form-section">
+                    <h3><i class="fas fa-hospital"></i> Facility Details</h3>
+                    <div class="bb-form-grid">
+                        <div class="form-group full-width">
+                            <label for="bbFacilityName">Facility Name <span class="required">*</span></label>
+                            <input type="text" id="bbFacilityName" name="bbFacilityName" placeholder="e.g. City Central Blood Bank">
+                        </div>
+                        <div class="form-group">
+                            <label for="bbLicenseNumber">License / Registration No.</label>
+                            <input type="text" id="bbLicenseNumber" name="bbLicenseNumber" placeholder="State license ID">
+                        </div>
+                        <div class="form-group">
+                            <label for="bbOperatingHours">Operating Hours</label>
+                            <input type="text" id="bbOperatingHours" name="bbOperatingHours" placeholder="Mon–Sat 8 AM – 6 PM">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="bbDescription">About / Services</label>
+                            <textarea id="bbDescription" name="bbDescription" rows="3" placeholder="Whole blood, platelets, emergency supply…"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3><i class="fas fa-user-tie"></i> Account & Contact</h3>
+                    <div class="bb-form-grid">
+                        <div class="form-group">
+                            <label for="bbContactPerson">Contact Person <span class="required">*</span></label>
+                            <input type="text" id="bbContactPerson" name="bbContactPerson">
+                        </div>
+                        <div class="form-group">
+                            <label for="bbPhone">Phone <span class="required">*</span></label>
+                            <input type="tel" id="bbPhone" name="bbPhone">
+                        </div>
+                        <div class="form-group">
+                            <label for="bbEmail">Email <span class="required">*</span></label>
+                            <input type="email" id="bbEmail" name="bbEmail" autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="bbPassword">Password <span class="required">*</span></label>
+                            <input type="password" id="bbPassword" name="bbPassword" minlength="8" autocomplete="new-password">
+                            <small class="form-text text-muted">Must be at least 8 characters long</small>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="bbConfirmPassword">Confirm Password <span class="required">*</span></label>
+                            <input type="password" id="bbConfirmPassword" name="bbConfirmPassword" minlength="8" autocomplete="new-password">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3><i class="fas fa-map-marker-alt"></i> Location</h3>
+                    <div class="bb-form-grid">
+                        <div class="form-group full-width">
+                            <label for="bbAddress">Address <span class="required">*</span></label>
+                            <input type="text" id="bbAddress" name="bbAddress">
+                        </div>
+                        <div class="form-group">
+                            <label for="bbCity">City <span class="required">*</span></label>
+                            <input type="text" id="bbCity" name="bbCity">
+                        </div>
+                        <div class="form-group">
+                            <label for="bbState">State <span class="required">*</span></label>
+                            <input type="text" id="bbState" name="bbState">
+                        </div>
+                        <div class="form-group">
+                            <label for="bbPostalCode">Postal Code</label>
+                            <input type="text" id="bbPostalCode" name="bbPostalCode">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="terms-checkbox">
+                    <label for="terms">I agree to the <a href="#" id="termsLink">Terms and Conditions</a></label>
+                    <input type="checkbox" id="terms" name="terms" required style="margin-left: 10px; width: 15px;">
+                    <div class="error-message" id="termsError"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary" id="registerBtn">Register as Donor</button>
+                <button type="button" class="btn btn-secondary" onclick="window.location.href='login.html'">Cancel</button>
+            </div>
+            
+            <!-- Terms and Conditions Modal -->
+            <div id="termsModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Terms and Conditions</h2>
+                    <div class="terms-content">
+                        <h3>1. Eligibility</h3>
+                        <p>By registering as a blood donor, you confirm that you are between 18-65 years old, weigh at least 45kg, and are in good health.</p>
+                        
+                        <h3>2. Health Requirements</h3>
+                        <p>You must not donate blood if you have any infectious diseases, are pregnant, or have had recent surgery. You must wait at least 56 days between donations.</p>
+                        
+                        <h3>3. Privacy Policy</h3>
+                        <p>Your personal information will be kept confidential and used only for blood donation purposes. We will not share your details with third parties without your consent.</p>
+                        
+                        <h3>4. Donation Process</h3>
+                        <p>You understand that the donation process involves a health screening and that your blood will be tested for infectious diseases as per standard procedures.</p>
+                        
+                        <h3>5. No Compensation</h3>
+                        <p>Blood donation is voluntary and non-remunerative. No payment will be provided for blood donations.</p>
+                        
+                        <h3>6. Right to Refuse</h3>
+                        <p>CodeRed reserves the right to refuse any donation based on medical or other valid reasons.</p>
+                        
+                        <p>By checking the box above, you acknowledge that you have read and agree to these terms and conditions.</p>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="document.getElementById('termsModal').style.display='none'">Close</button>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    </div>
+
+    <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+    <!-- Utility scripts -->
+    <script src="js/utils.js" type="module"></script>
+    <!-- API and Auth -->
+    <script src="js/api.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <!-- Main registration script -->
+    <script src="js/register.js" type="module"></script>
+    <script src="js/ui.js" defer></script>
+</body>
+</html>

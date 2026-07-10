@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Blood Type Compatibility</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+.compatibility-container {
+            max-width: 1400px;
+            padding: 30px;
+            padding-top: calc(var(--navbar-height) + 30px);
+        }
+
+        .compatibility-header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
+        }
+
+        .compatibility-header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .compatibility-header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .interactive-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 50px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .blood-selector {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .selector-group {
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .selector-label {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .blood-type-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .blood-type-option {
+            padding: 15px 20px;
+            border: 3px solid var(--border-color);
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blood-type-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .blood-type-option.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+            color: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .blood-type-option.selected::before {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .compatibility-result {
+            text-align: center;
+            margin: 40px 0;
+            padding: 30px;
+            border-radius: 15px;
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .compatibility-result.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .compatibility-result.compatible {
+            background: linear-gradient(135deg, var(--success-light), #c3e6cb);
+            border: 2px solid var(--success-color);
+        }
+
+        .compatibility-result.incompatible {
+            background: linear-gradient(135deg, var(--error-light), #f5c6cb);
+            border: 2px solid var(--error-color);
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .compatibility-result.compatible .result-icon {
+            color: var(--success-color);
+        }
+
+        .compatibility-result.incompatible .result-icon {
+            color: var(--error-color);
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .compatibility-result.compatible .result-title {
+            color: #155724;
+        }
+
+        .compatibility-result.incompatible .result-title {
+            color: #721c24;
+        }
+
+        .result-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .compatibility-details {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .blood-type-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .blood-type-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blood-type-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .blood-type-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-color);
+        }
+
+        .blood-type-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .blood-type-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .compatibility-info {
+            margin-top: 20px;
+        }
+
+        .compatibility-section {
+            margin-bottom: 15px;
+        }
+
+        .compatibility-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .compatibility-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .compatibility-tag {
+            background: var(--background-light);
+            color: var(--text-secondary);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .universal-donor {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--warning-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .universal-recipient {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--success-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .compatibility-matrix {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 50px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        .matrix-title {
+            text-align: center;
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0 auto;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .matrix-table th,
+        .matrix-table td {
+            padding: 15px 10px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            font-weight: 600;
+        }
+
+        .matrix-table th {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .matrix-table td {
+            background: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .matrix-table td:hover {
+            background: var(--primary-light);
+            transform: scale(1.1);
+        }
+
+        .matrix-compatible {
+            background: linear-gradient(135deg, var(--success-light), #c3e6cb);
+            color: #155724;
+        }
+
+        .matrix-incompatible {
+            background: linear-gradient(135deg, var(--error-light), #f5c6cb);
+            color: #721c24;
+        }
+
+        .info-section {
+            background: var(--background-light);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 50px 0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-card li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card li:last-child {
+            border-bottom: none;
+        }
+
+        .info-card i {
+            color: var(--primary-color);
+            width: 16px;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .compatibility-container {
+                padding: 20px;
+                margin: 40px 10px;
+            }
+
+            .compatibility-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .blood-selector {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .blood-type-grid {
+                grid-template-columns: repeat(4, 1fr);
+                max-width: 100%;
+            }
+
+            .compatibility-matrix {
+                padding: 20px;
+            }
+
+            .matrix-table {
+                font-size: 0.9rem;
+            }
+
+            .matrix-table th,
+            .matrix-table td {
+                padding: 10px 5px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .compatibility-container {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .blood-type-card {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .blood-type-card:nth-child(1) { animation-delay: 0.1s; }
+        .blood-type-card:nth-child(2) { animation-delay: 0.2s; }
+        .blood-type-card:nth-child(3) { animation-delay: 0.3s; }
+        .blood-type-card:nth-child(4) { animation-delay: 0.4s; }
+        .blood-type-card:nth-child(5) { animation-delay: 0.5s; }
+        .blood-type-card:nth-child(6) { animation-delay: 0.6s; }
+        .blood-type-card:nth-child(7) { animation-delay: 0.7s; }
+        .blood-type-card:nth-child(8) { animation-delay: 0.8s; }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        ul{
+            list-style-type: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" aria-label="Primary">
+        <a href="index.html" class="logo">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <div class="logo-text">
+                <span class="logo-name">Code<strong class="brand-accent">Red</strong></span>
+                <span class="logo-tagline">Blood donation network</span>
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="codeRed.html"><i class="fas fa-circle-info"></i> About</a>
+            <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
+            <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
+            <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
+            <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
+            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+    <main class="compatibility-container">
+
+        <!-- Interactive Compatibility Checker -->
+        <div class="interactive-section">
+            <h2 class="section-title">Compatibility Checker</h2>
+
+            <div class="blood-selector">
+                <div class="selector-group">
+                    <label class="selector-label">Donor Blood Type</label>
+                    <div class="blood-type-grid" id="donorGrid">
+                        <div class="blood-type-option" data-type="A+">A+</div>
+                        <div class="blood-type-option" data-type="A-">A-</div>
+                        <div class="blood-type-option" data-type="B+">B+</div>
+                        <div class="blood-type-option" data-type="B-">B-</div>
+                        <div class="blood-type-option" data-type="AB+">AB+</div>
+                        <div class="blood-type-option" data-type="AB-">AB-</div>
+                        <div class="blood-type-option" data-type="O+">O+</div>
+                        <div class="blood-type-option" data-type="O-">O-</div>
+                    </div>
+                </div>
+
+                <div class="selector-group">
+                    <label class="selector-label">Recipient Blood Type</label>
+                    <div class="blood-type-grid" id="recipientGrid">
+                        <div class="blood-type-option" data-type="A+">A+</div>
+                        <div class="blood-type-option" data-type="A-">A-</div>
+                        <div class="blood-type-option" data-type="B+">B+</div>
+                        <div class="blood-type-option" data-type="B-">B-</div>
+                        <div class="blood-type-option" data-type="AB+">AB+</div>
+                        <div class="blood-type-option" data-type="AB-">AB-</div>
+                        <div class="blood-type-option" data-type="O+">O+</div>
+                        <div class="blood-type-option" data-type="O-">O-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="compatibility-result" id="compatibilityResult">
+                <div class="result-icon" id="resultIcon">
+                    <i class="fas fa-question-circle"></i>
+                </div>
+                <h3 class="result-title" id="resultTitle">Select blood types to check compatibility</h3>
+                <p class="result-description" id="resultDescription">
+                    Choose both donor and recipient blood types above to see if they are compatible for transfusion.
+                </p>
+                <div class="compatibility-details" id="compatibilityDetails" style="display: none;">
+                    <h4>Compatibility Details:</h4>
+                    <ul id="compatibilityList"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blood Type Information Cards -->
+        <div class="blood-type-info" id="bloodTypeInfo" style="display: none;">
+            <!-- Cards will be populated by JavaScript -->
+        </div>
+
+        <!-- Compatibility Matrix -->
+        <div class="compatibility-matrix">
+            <h2 class="matrix-title">Complete Compatibility Matrix</h2>
+            <div style="overflow-x: auto;">
+                <table class="matrix-table">
+                    <thead>
+                        <tr>
+                            <th>Donor →<br>Recipient ↓</th>
+                            <th>A+</th>
+                            <th>A-</th>
+                            <th>B+</th>
+                            <th>B-</th>
+                            <th>AB+</th>
+                            <th>AB-</th>
+                            <th>O+</th>
+                            <th>O-</th>
+                        </tr>
+                    </thead>
+                    <tbody id="matrixBody">
+                        <!-- Matrix will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="info-section">
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3><i class="fas fa-info-circle"></i> Important Facts</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> O- is the universal donor</li>
+                        <li><i class="fas fa-check"></i> AB+ is the universal recipient</li>
+                        <li><i class="fas fa-check"></i> Only 7% of people have O- blood type</li>
+                        <li><i class="fas fa-check"></i> Blood type is determined by genes</li>
+                        <li><i class="fas fa-check"></i> Rh factor must also be compatible</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-heartbeat"></i> Donation Guidelines</h3>
+                    <ul>
+                        <li><i class="fas fa-tint"></i> Donate every 56 days (whole blood)</li>
+                        <li><i class="fas fa-tint"></i> Plasma donation every 28 days</li>
+                        <li><i class="fas fa-tint"></i> Platelet donation every 7 days</li>
+                        <li><i class="fas fa-tint"></i> Must be 17+ years old (16 with consent)</li>
+                        <li><i class="fas fa-tint"></i> Weight at least 110 lbs (50 kg)</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Safety Precautions</h3>
+                    <ul>
+                        <li><i class="fas fa-shield-alt"></i> All blood is tested for infections</li>
+                        <li><i class="fas fa-shield-alt"></i> Cross-matching prevents reactions</li>
+                        <li><i class="fas fa-shield-alt"></i> Emergency release may bypass some tests</li>
+                        <li><i class="fas fa-shield-alt"></i> Blood is stored at precise temperatures</li>
+                        <li><i class="fas fa-shield-alt"></i> Shelf life varies by component</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Blood type compatibility data
+        const compatibilityData = {
+            'A+': { canDonateTo: ['A+', 'AB+'], canReceiveFrom: ['A+', 'A-', 'O+', 'O-'], population: '30%' },
+            'A-': { canDonateTo: ['A+', 'A-', 'AB+', 'AB-'], canReceiveFrom: ['A-', 'O-'], population: '6%' },
+            'B+': { canDonateTo: ['B+', 'AB+'], canReceiveFrom: ['B+', 'B-', 'O+', 'O-'], population: '9%' },
+            'B-': { canDonateTo: ['B+', 'B-', 'AB+', 'AB-'], canReceiveFrom: ['B-', 'O-'], population: '2%' },
+            'AB+': { canDonateTo: ['AB+'], canReceiveFrom: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], population: '4%' },
+            'AB-': { canDonateTo: ['AB+', 'AB-'], canReceiveFrom: ['A-', 'B-', 'AB-', 'O-'], population: '1%' },
+            'O+': { canDonateTo: ['A+', 'B+', 'AB+', 'O+'], canReceiveFrom: ['O+', 'O-'], population: '38%' },
+            'O-': { canDonateTo: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], canReceiveFrom: ['O-'], population: '7%' }
+        };
+
+        const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+        let selectedDonor = null;
+        let selectedRecipient = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeBloodTypeSelector();
+            createBloodTypeCards();
+            createCompatibilityMatrix();
+            setupMatrixInteractions();
+        });
+
+        function initializeBloodTypeSelector() {
+            const donorOptions = document.querySelectorAll('#donorGrid .blood-type-option');
+            const recipientOptions = document.querySelectorAll('#recipientGrid .blood-type-option');
+
+            donorOptions.forEach(option => {
+                option.addEventListener('click', () => selectBloodType(option, 'donor'));
+            });
+
+            recipientOptions.forEach(option => {
+                option.addEventListener('click', () => selectBloodType(option, 'recipient'));
+            });
+        }
+
+        function selectBloodType(option, type) {
+            const grid = type === 'donor' ? '#donorGrid' : '#recipientGrid';
+            const options = document.querySelectorAll(`${grid} .blood-type-option`);
+
+            // Remove previous selection
+            options.forEach(opt => opt.classList.remove('selected'));
+
+            // Add new selection
+            option.classList.add('selected');
+
+            if (type === 'donor') {
+                selectedDonor = option.dataset.type;
+            } else {
+                selectedRecipient = option.dataset.type;
+            }
+
+            // Check compatibility if both are selected
+            if (selectedDonor && selectedRecipient) {
+                checkCompatibility();
+            } else {
+                hideCompatibilityResult();
+            }
+        }
+
+        function checkCompatibility() {
+            const donorData = compatibilityData[selectedDonor];
+            const isCompatible = donorData.canDonateTo.includes(selectedRecipient);
+
+            showCompatibilityResult(isCompatible);
+        }
+
+        function showCompatibilityResult(isCompatible) {
+            const resultDiv = document.getElementById('compatibilityResult');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDescription = document.getElementById('resultDescription');
+            const compatibilityDetails = document.getElementById('compatibilityDetails');
+            const compatibilityList = document.getElementById('compatibilityList');
+
+            resultDiv.className = 'compatibility-result show';
+            resultDiv.classList.remove('compatible', 'incompatible');
+
+            if (isCompatible) {
+                resultDiv.classList.add('compatible');
+                resultIcon.innerHTML = '<i class="fas fa-check-circle pulse-animation"></i>';
+                resultTitle.textContent = 'Compatible!';
+                resultDescription.textContent = `${selectedDonor} can safely donate to ${selectedRecipient}. This blood type combination is compatible for transfusion.`;
+
+                // Show additional details
+                compatibilityDetails.style.display = 'block';
+                compatibilityList.innerHTML = `
+                    <li><strong>Donor (${selectedDonor})</strong> can donate to: ${compatibilityData[selectedDonor].canDonateTo.join(', ')}</li>
+                    <li><strong>Recipient (${selectedRecipient})</strong> can receive from: ${compatibilityData[selectedRecipient].canReceiveFrom.join(', ')}</li>
+                    <li><strong>Population</strong>: ${selectedDonor} represents ${compatibilityData[selectedDonor].population} of the population</li>
+                `;
+            } else {
+                resultDiv.classList.add('incompatible');
+                resultIcon.innerHTML = '<i class="fas fa-times-circle pulse-animation"></i>';
+                resultTitle.textContent = 'Not Compatible';
+                resultDescription.textContent = `${selectedDonor} cannot donate to ${selectedRecipient}. This combination could cause a dangerous transfusion reaction.`;
+
+                compatibilityDetails.style.display = 'block';
+                compatibilityList.innerHTML = `
+                    <li><strong>Donor (${selectedDonor})</strong> can donate to: ${compatibilityData[selectedDonor].canDonateTo.join(', ')}</li>
+                    <li><strong>Recipient (${selectedRecipient})</strong> can receive from: ${compatibilityData[selectedRecipient].canReceiveFrom.join(', ')}</li>
+                    <li><strong>Risk</strong>: Incompatible blood types can cause severe allergic reactions or death</li>
+                `;
+            }
+        }
+
+        function hideCompatibilityResult() {
+            const resultDiv = document.getElementById('compatibilityResult');
+            resultDiv.classList.remove('show', 'compatible', 'incompatible');
+        }
+
+        function createBloodTypeCards() {
+            const container = document.getElementById('bloodTypeInfo');
+
+            bloodTypes.forEach(type => {
+                const data = compatibilityData[type];
+                const card = document.createElement('div');
+                card.className = 'blood-type-card';
+
+                const isUniversalDonor = type === 'O-';
+                const isUniversalRecipient = type === 'AB+';
+
+                card.innerHTML = `
+                    <div class="blood-type-name">
+                        ${type}
+                        ${isUniversalDonor ? '<span class="universal-donor">Universal Donor</span>' : ''}
+                        ${isUniversalRecipient ? '<span class="universal-recipient">Universal Recipient</span>' : ''}
+                    </div>
+                    <div class="blood-type-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${data.population}</div>
+                            <div class="stat-label">Population</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${data.canDonateTo.length}</div>
+                            <div class="stat-label">Can Donate To</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${data.canReceiveFrom.length}</div>
+                            <div class="stat-label">Can Receive From</div>
+                        </div>
+                    </div>
+                    <div class="compatibility-info">
+                        <div class="compatibility-section">
+                            <div class="compatibility-title">Can Donate To:</div>
+                            <div class="compatibility-list">
+                                ${data.canDonateTo.map(t => `<span class="compatibility-tag">${t}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="compatibility-section">
+                            <div class="compatibility-title">Can Receive From:</div>
+                            <div class="compatibility-list">
+                                ${data.canReceiveFrom.map(t => `<span class="compatibility-tag">${t}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => showBloodTypeDetails(type));
+                container.appendChild(card);
+            });
+        }
+
+        function createCompatibilityMatrix() {
+            const tbody = document.getElementById('matrixBody');
+
+            bloodTypes.forEach(recipient => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td style="font-weight: bold; background: var(--primary-light);">${recipient}</td>`;
+
+                bloodTypes.forEach(donor => {
+                    const isCompatible = compatibilityData[donor].canDonateTo.includes(recipient);
+                    const cell = document.createElement('td');
+                    cell.textContent = isCompatible ? '✓' : '✗';
+                    cell.className = isCompatible ? 'matrix-compatible' : 'matrix-incompatible';
+                    cell.title = `${donor} → ${recipient}`;
+                    row.appendChild(cell);
+                });
+
+                tbody.appendChild(row);
+            });
+        }
+
+        function setupMatrixInteractions() {
+            const cells = document.querySelectorAll('.matrix-table td:not(:first-child)');
+
+            cells.forEach((cell, index) => {
+                const donorIndex = Math.floor(index / 8);
+                const recipientIndex = index % 8;
+                const donor = bloodTypes[donorIndex];
+                const recipient = bloodTypes[recipientIndex];
+
+                cell.addEventListener('click', () => {
+                    // Auto-select in the interactive checker
+                    const donorOption = document.querySelector(`#donorGrid [data-type="${donor}"]`);
+                    const recipientOption = document.querySelector(`#recipientGrid [data-type="${recipient}"]`);
+
+                    selectBloodType(donorOption, 'donor');
+                    selectBloodType(recipientOption, 'recipient');
+
+                    // Scroll to compatibility checker
+                    document.querySelector('.interactive-section').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                });
+            });
+        }
+
+        function showBloodTypeDetails(type) {
+            const data = compatibilityData[type];
+
+            alert(`${type} Blood Type Details:\nPopulation: ${data.population}\nCan Donate To: ${data.canDonateTo.join(', ')}\nCan Receive From: ${data.canReceiveFrom.join(', ')}\n\n${type === 'O-' ? 'Universal Donor: Can donate to all blood types!' : ''}\n${type === 'AB+' ? 'Universal Recipient: Can receive from all blood types!' : ''}`);
+        }
+
+        // Add smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="js/ui.js" defer></script>
+</body>
+</html>

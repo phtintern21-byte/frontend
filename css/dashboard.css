@@ -1,0 +1,471 @@
+/* User Dashboard — works inside app-shell */
+.dashboard-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+    max-width: 960px;
+}
+
+.dash-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    padding: 1.5rem 1.75rem;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #7a0010 0%, #b3122d 55%, #d94b5f 100%);
+    color: #fff;
+    box-shadow: var(--shadow-card);
+}
+
+.dash-hero h1 {
+    margin: 0.35rem 0 0.45rem;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.dash-hero p {
+    margin: 0;
+    max-width: 520px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.9rem;
+}
+
+.dash-eyebrow {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.dash-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.signout-btn {
+    display: none;
+}
+
+.sidebar-link {
+    padding: 0.7rem 0.85rem;
+    text-decoration: none;
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition:
+        color 0.35s var(--ease-out),
+        background 0.35s var(--ease-out),
+        transform 0.35s var(--ease-out);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.sidebar-link i {
+    color: var(--text-secondary);
+    width: 1rem;
+    text-align: center;
+    font-size: 0.85rem;
+    transition: color var(--transition-fast);
+}
+
+.sidebar-link:hover {
+    background: var(--background-light);
+    color: var(--text-primary);
+}
+
+.sidebar-link:hover i {
+    color: var(--primary-color);
+}
+
+.sidebar-link.active {
+    background: var(--primary-light);
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.sidebar-link.active i {
+    color: var(--primary-color);
+}
+
+.dashboard-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.user-profile,
+.donation-history,
+.health-conditions,
+.location-sharing {
+    background: var(--background-white);
+    padding: 1.65rem 1.75rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border-color);
+    transition:
+        box-shadow 0.35s var(--ease-out),
+        transform 0.35s var(--ease-out);
+}
+
+.section-anchor {
+    scroll-margin-top: 1.25rem;
+}
+
+.user-profile:hover,
+.donation-history:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.eligibility-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--warning-color);
+    flex-shrink: 0;
+}
+
+.eligibility-indicator.eligible {
+    background: var(--success-color);
+}
+
+.eligibility-indicator.ineligible {
+    background: var(--danger-color);
+}
+
+.eligibility-status-line {
+    margin: 0.2rem 0 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.eligibility-status-line[data-state="eligible"] {
+    color: var(--success-color);
+}
+
+.eligibility-status-line[data-state="waiting_period"] {
+    color: var(--warning-color);
+}
+
+.eligibility-status-line[data-state="health_hold"],
+.eligibility-status-line[data-state="age_ineligible"],
+.eligibility-status-line[data-state="medical_review"] {
+    color: var(--danger-color);
+}
+
+.eligibility-detail-list {
+    margin: 0.35rem 0 0;
+    padding-left: 1.1rem;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.eligibility-detail-list li {
+    margin-bottom: 0.2rem;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-lg);
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: var(--primary-color);
+    border: 2px solid var(--border-color);
+    transition: all var(--transition);
+}
+
+.profile-avatar.free {
+    border-color: var(--success-color);
+}
+
+.profile-avatar.paid {
+    border-color: var(--primary-color);
+}
+
+.profile-info h2 {
+    color: var(--text-primary);
+    margin: 0 0 0.35rem;
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+}
+
+.profile-info p {
+    color: var(--text-secondary);
+    margin: 0.15rem 0;
+    font-size: 0.9rem;
+}
+
+.name-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #fff 0%, #fff9fa 100%);
+    padding: 1.15rem 1rem;
+    border-radius: var(--radius-md);
+    text-align: center;
+    border: 1px solid rgba(var(--primary-rgb), 0.1);
+    box-shadow: 0 8px 18px rgba(122, 0, 16, 0.04);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #7a0010, #d94b5f);
+    opacity: 0.7;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(122, 0, 16, 0.08);
+}
+
+.stat-card h3 {
+    color: var(--text-secondary);
+    margin: 0 0 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.stat-card p {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--primary-color);
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.donation-history h3,
+.health-conditions h3,
+#editProfileSection h3,
+.location-sharing h3 {
+    color: var(--text-primary);
+    margin-bottom: 0.35rem;
+    font-weight: 800;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.donation-history h3 i,
+.health-conditions h3 i,
+#editProfileSection h3 i,
+.location-sharing h3 i {
+    color: var(--primary-color);
+}
+
+.panel-desc {
+    margin: 0 0 1.15rem;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.donation-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.donation-table th,
+.donation-table td {
+    padding: 0.85rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.donation-table th {
+    background: var(--background-light);
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+}
+
+.donation-table tbody tr {
+    transition: background var(--transition-fast);
+}
+
+.donation-table tbody tr:hover {
+    background: var(--primary-light);
+}
+
+.donation-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.no-data {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-secondary);
+}
+
+.no-data i {
+    font-size: 2.5rem;
+    color: var(--border-color);
+    margin-bottom: 0.75rem;
+    display: block;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-badge.completed {
+    background: rgba(24, 128, 56, 0.12);
+    color: var(--success-color);
+}
+
+.status-badge.pending {
+    background: rgba(234, 134, 0, 0.12);
+    color: var(--warning-color);
+}
+
+.status-badge.cancelled {
+    background: var(--primary-light);
+    color: var(--primary-color);
+}
+
+.health-conditions-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.health-condition-tag {
+    background: var(--background-light);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.health-condition-tag i {
+    color: var(--primary-color);
+    font-size: 0.75rem;
+}
+
+.no-health-conditions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--success-color);
+    padding: 0.85rem 1rem;
+    background: rgba(24, 128, 56, 0.08);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(24, 128, 56, 0.15);
+    font-size: 0.9rem;
+}
+
+.edit-profile-form-wrap {
+    max-width: 720px;
+}
+
+.donation-history p.error {
+    color: var(--primary-color);
+    padding: 0.85rem 1rem;
+    background: var(--primary-light);
+    border-radius: var(--radius-sm);
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+.location-sharing-card {
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: var(--background-light);
+}
+
+.location-sharing-card[data-state="active"] {
+    border-color: rgba(24, 128, 56, 0.35);
+    background: rgba(24, 128, 56, 0.06);
+}
+
+.location-sharing-card[data-state="error"] {
+    border-color: rgba(220, 38, 38, 0.35);
+    background: rgba(220, 38, 38, 0.05);
+}
+
+.donor-location-status {
+    margin: 0 0 0.75rem;
+    font-weight: 500;
+}
+
+.location-sharing-hint {
+    margin: 0 0 1rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+    .dash-hero {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .profile-stats {
+        grid-template-columns: 1fr;
+    }
+}

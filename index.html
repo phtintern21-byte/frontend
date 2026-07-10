@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Blood Donation</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" aria-label="Primary">
+        <a href="index.html" class="logo">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <div class="logo-text">
+                <span class="logo-name">Code<strong class="brand-accent">Red</strong></span>
+                <span class="logo-tagline">Blood donation network</span>
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="codeRed.html"><i class="fas fa-circle-info"></i> About</a>
+            <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
+            <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
+            <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
+            <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
+            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-heart"></i>
+                <span>Trusted blood donation network</span>
+            </div>
+            <h1>Give the Gift of <span>Life Through Blood</span></h1>
+            <p>Your donation can save up to 3 lives. Join our community of donors and help those in need — every drop counts.</p>
+            <div class="hero-buttons">
+                <a href="findDonor.html" class="btn btn-primary btn-lg">Request Blood</a>
+                <a href="hostBloodDrive.html" class="btn btn-outline btn-lg">Host a Drive</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <strong data-count="3">3</strong>
+                    <span>Lives saved per donation</span>
+                </div>
+                <div class="hero-stat">
+                    <strong>450ml</strong>
+                    <span>Per donation</span>
+                </div>
+                <div class="hero-stat">
+                    <strong>8 min</strong>
+                    <span>Average time</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-graphic">
+            <div class="hero-visual">
+                <div class="hero-ring"></div>
+                <div class="hero-ring"></div>
+                <div class="hero-drop">
+                    <div class="blood-type" id="heroBloodType">O+</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Donation Process Section -->
+    <section class="donation-process" id="process">
+        <div class="container">
+            <div class="section-intro">
+                <span class="section-eyebrow"><i class="fas fa-route"></i> How it works</span>
+                <h2>Blood Donation Process</h2>
+                <p class="section-subtitle">Four simple steps from registration to refreshment — safe, quick, and rewarding.</p>
+            </div>
+            <div class="process-timeline">
+                <div class="process-step">
+                    <div class="step-marker">
+                        <div class="step-icon"><i class="fas fa-clipboard-list"></i></div>
+                        <span class="step-num">01</span>
+                    </div>
+                    <div class="step-body">
+                        <div class="step-meta"><span class="step-time"><i class="fas fa-clock"></i> ~5 min</span></div>
+                        <h3>Registration</h3>
+                        <p>Complete the donor form with your personal details and brief medical history.</p>
+                    </div>
+                </div>
+                <div class="process-step">
+                    <div class="step-marker">
+                        <div class="step-icon"><i class="fas fa-stethoscope"></i></div>
+                        <span class="step-num">02</span>
+                    </div>
+                    <div class="step-body">
+                        <div class="step-meta"><span class="step-time"><i class="fas fa-clock"></i> ~10 min</span></div>
+                        <h3>Health Check</h3>
+                        <p>Quick screening of blood pressure, hemoglobin, temperature, and general wellness.</p>
+                    </div>
+                </div>
+                <div class="process-step">
+                    <div class="step-marker">
+                        <div class="step-icon"><i class="fas fa-hand-holding-medical"></i></div>
+                        <span class="step-num">03</span>
+                    </div>
+                    <div class="step-body">
+                        <div class="step-meta"><span class="step-time"><i class="fas fa-clock"></i> 8–10 min</span></div>
+                        <h3>Donation</h3>
+                        <p>Relax comfortably while one unit of blood (~450ml) is collected by trained staff.</p>
+                    </div>
+                </div>
+                <div class="process-step">
+                    <div class="step-marker">
+                        <div class="step-icon"><i class="fas fa-mug-hot"></i></div>
+                        <span class="step-num">04</span>
+                    </div>
+                    <div class="step-body">
+                        <div class="step-meta"><span class="step-time"><i class="fas fa-clock"></i> ~15 min</span></div>
+                        <h3>Refreshment</h3>
+                        <p>Rest with snacks and fluids before heading out — your body replenishes quickly.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="process-cta">
+                <a href="donationProcess.html" class="btn btn-outline">Learn more about the process <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Donate Section -->
+    <section class="why-donate" id="why-donate">
+        <div class="container">
+            <div class="section-intro">
+                <span class="section-eyebrow"><i class="fas fa-heart"></i> Why it matters</span>
+                <h2>Why Donate Blood?</h2>
+                <p>Your donation can save lives and strengthen the health of your entire community.</p>
+            </div>
+            <div class="donation-reasons">
+                <article class="reason-card reason-card--lives">
+                    <div class="reason-card-header">
+                        <div class="reason-icon"><i class="fas fa-heartbeat"></i></div>
+                        <div class="reason-highlight">3×<span>Lives saved</span></div>
+                    </div>
+                    <h3>Saves Lives</h3>
+                    <p>One donation can help up to three people — accident victims, surgery patients, and those fighting chronic illness.</p>
+                    <span class="reason-tag"><i class="fas fa-check-circle"></i> Most needed gift</span>
+                </article>
+                <article class="reason-card reason-card--health">
+                    <div class="reason-card-header">
+                        <div class="reason-icon"><i class="fas fa-spa"></i></div>
+                        <div class="reason-highlight">650<span>Calories burned</span></div>
+                    </div>
+                    <h3>Health Benefits</h3>
+                    <p>Donating reduces excess iron stores, supports heart health, and includes a free mini health screening.</p>
+                    <span class="reason-tag"><i class="fas fa-check-circle"></i> Wellness check included</span>
+                </article>
+                <article class="reason-card reason-card--community">
+                    <div class="reason-card-header">
+                        <div class="reason-icon"><i class="fas fa-users"></i></div>
+                        <div class="reason-highlight">1<span>Community</span></div>
+                    </div>
+                    <h3>Community Impact</h3>
+                    <p>Your contribution keeps local blood banks stocked so help is always available when emergencies strike.</p>
+                    <span class="reason-tag"><i class="fas fa-check-circle"></i> Local hospitals rely on you</span>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Facts Section -->
+    <section class="facts-section" id="facts">
+        <div class="container">
+            <div class="facts-layout">
+                <div class="facts-main">
+                    <div class="section-intro facts-intro">
+                        <span class="section-eyebrow"><i class="fas fa-lightbulb"></i> Did you know?</span>
+                        <h2>Facts About Blood Donation</h2>
+                        <p>Understanding the need is the first step toward making a real difference in someone's life.</p>
+                    </div>
+                    <div class="facts-grid">
+                        <article class="fact-card">
+                            <div class="fact-icon"><i class="fas fa-clock"></i></div>
+                            <div class="fact-body">
+                                <h3>Every 2 seconds</h3>
+                                <p>Someone in the world needs a blood transfusion.</p>
+                            </div>
+                        </article>
+                        <article class="fact-card">
+                            <div class="fact-icon"><i class="fas fa-heart"></i></div>
+                            <div class="fact-body">
+                                <h3>Up to 3 lives</h3>
+                                <p>One donation can help accident victims, surgery patients, and more.</p>
+                            </div>
+                        </article>
+                        <article class="fact-card">
+                            <div class="fact-icon"><i class="fas fa-percentage"></i></div>
+                            <div class="fact-body">
+                                <h3>Only 37%</h3>
+                                <p>Of India's population is eligible to donate — yet far fewer actually do.</p>
+                            </div>
+                        </article>
+                        <article class="fact-card">
+                            <div class="fact-icon"><i class="fas fa-flask"></i></div>
+                            <div class="fact-body">
+                                <h3>Cannot be made</h3>
+                                <p>Blood has no factory substitute — it only comes from volunteer donors.</p>
+                            </div>
+                        </article>
+                        <article class="fact-card">
+                            <div class="fact-icon"><i class="fas fa-tint"></i></div>
+                            <div class="fact-body">
+                                <h3>~10 pints</h3>
+                                <p>The average adult carries this much blood; donating one unit is safe.</p>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+                <aside class="facts-visual" aria-hidden="true">
+                    <div class="facts-visual-card">
+                        <div class="facts-visual-rings">
+                            <span class="facts-ring"></span>
+                            <span class="facts-ring"></span>
+                            <span class="facts-ring"></span>
+                        </div>
+                        <div class="facts-hero-stat">
+                            <span class="facts-hero-num">3×</span>
+                            <span class="facts-hero-label">Lives per donation</span>
+                        </div>
+                        <div class="facts-mini-stats">
+                            <div class="facts-mini-stat">
+                                <strong>2s</strong>
+                                <span>Someone needs blood</span>
+                            </div>
+                            <div class="facts-mini-stat">
+                                <strong>37%</strong>
+                                <span>Eligible donors</span>
+                            </div>
+                            <div class="facts-mini-stat">
+                                <strong>450ml</strong>
+                                <span>Per donation</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- Eligibility Section -->
+    <section class="eligibility-section" id="eligibility">
+        <div class="container">
+            <div class="section-intro">
+                <span class="section-eyebrow"><i class="fas fa-clipboard-check"></i> Before you donate</span>
+                <h2>Blood Donation Eligibility</h2>
+                <p>Most healthy adults qualify. Review these four basics — a quick health screening at the centre confirms the rest.</p>
+            </div>
+            <div class="eligibility-layout">
+                <div class="eligibility-grid">
+                    <article class="criterion criterion--age">
+                        <div class="criterion-icon"><i class="fas fa-birthday-cake"></i></div>
+                        <div class="criterion-body">
+                            <span class="criterion-value">18 – 65 yrs</span>
+                            <h3>Age</h3>
+                            <p>You must be between 18 and 65 years old to donate safely.</p>
+                        </div>
+                    </article>
+                    <article class="criterion criterion--weight">
+                        <div class="criterion-icon"><i class="fas fa-weight"></i></div>
+                        <div class="criterion-body">
+                            <span class="criterion-value">≥ 50 kg</span>
+                            <h3>Weight</h3>
+                            <p>At least 50 kg (110 lbs) so your body can replenish donated blood.</p>
+                        </div>
+                    </article>
+                    <article class="criterion criterion--health">
+                        <div class="criterion-icon"><i class="fas fa-heartbeat"></i></div>
+                        <div class="criterion-body">
+                            <span class="criterion-value">Feeling well</span>
+                            <h3>Health</h3>
+                            <p>Good general health with no fever, infection, or recent illness.</p>
+                        </div>
+                    </article>
+                    <article class="criterion criterion--interval">
+                        <div class="criterion-icon"><i class="fas fa-clock"></i></div>
+                        <div class="criterion-body">
+                            <span class="criterion-value">56 days</span>
+                            <h3>Last Donation</h3>
+                            <p>Wait at least 56 days between whole-blood donations for recovery.</p>
+                        </div>
+                    </article>
+                </div>
+                <aside class="eligibility-visual">
+                    <div class="eligibility-visual-card">
+                        <div class="eligibility-visual-header">
+                            <div class="eligibility-visual-icon"><i class="fas fa-user-check"></i></div>
+                            <h3>Quick checklist</h3>
+                            <p>See if you're ready to donate today</p>
+                        </div>
+                        <ul class="eligibility-checklist">
+                            <li><i class="fas fa-check-circle"></i> Within the eligible age range</li>
+                            <li><i class="fas fa-check-circle"></i> Weigh at least 50 kg</li>
+                            <li><i class="fas fa-check-circle"></i> Feeling healthy and well rested</li>
+                            <li><i class="fas fa-check-circle"></i> 56+ days since last donation</li>
+                        </ul>
+                        <div class="eligibility-note">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Final eligibility is confirmed by a medical professional at the donation centre.</span>
+                        </div>
+                        <a href="bloodDonationFAQ.html" class="btn btn-outline eligibility-cta">View eligibility FAQ <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/main.js"></script>
+    
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-row">
+                <div class="footer-col">
+                    <h3>About CodeRed</h3>
+                    <p>CodeRed is dedicated to connecting blood donors with those in need, ensuring a steady supply of blood for patients across the country.</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="codeRed.html">About Us</a></li>
+                        <li><a href="bloodCompatibility.html">Compatibility</a></li>
+                        <li><a href="donationProcess.html">Donation Process</a></li>
+                        <li><a href="findDonor.html">Find a Donor</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Donor Resources</h3>
+                    <ul>
+                        <li><a href="bloodDonationFAQ.html">Blood Donation FAQ</a></li>
+                        <li><a href="hostBloodDrive.html">Blood Drive</a></li>
+                        <li><a href="register.html?type=blood-bank">Register Blood Bank</a></li>
+                        <li><a href="bloodBankDashboard.html">Blood Bank Portal</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Contact Us</h3>
+                    <ul class="contact-info">
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Blood Drive Ave, City, Country</li>
+                        <li><i class="fas fa-phone"></i> +1 234 567 8900</li>
+                        <li><i class="fas fa-envelope"></i> info@codered.com</li>
+                        <li><i class="fas fa-clock"></i> Mon - Fri: 9:00 AM - 6:00 PM</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="copyright">
+                    <p>Copyright &copy; 2025 - Designed & Powered by <a href="https://www.google.com/maps/search/?api=1&query=904,12th+Main,+ISRO+Layout,+Bangalore-560078" target="_blank" rel="noopener noreferrer" class="footer-credit">Purple Hue Technosoft Pvt. Ltd.</a></p>
+                </div>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Utility scripts -->
+    <script src="js/utils.js" type="module"></script>
+    <!-- API and Auth -->
+    <script src="js/api.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    
+    <script type="module">
+        // Import auth service
+        import { isAuthenticated, logout, authService } from './js/auth.js';
+        
+        // Make authService globally available for the logout link
+        window.authService = { logout };
+        
+        // Update navigation based on authentication status
+function updateNavigation() {
+            const isLoggedIn = isAuthenticated();
+            const dashboardLink = document.getElementById('dashboardLink');
+            const loginLink = document.getElementById('loginLink');
+            const logoutLink = document.getElementById('logoutLink');
+            const registerLink = document.getElementById('registerLink');
+            
+            if (isLoggedIn) {
+                // User is logged in
+                if (dashboardLink) dashboardLink.style.display = 'inline-block';
+                if (loginLink) loginLink.style.display = 'none';
+                if (logoutLink) logoutLink.style.display = 'inline-block';
+                if (registerLink) registerLink.style.display = 'none';
+            } else {
+                // User is not logged in
+                if (dashboardLink) dashboardLink.style.display = 'none';
+                if (loginLink) loginLink.style.display = 'inline-block';
+                if (logoutLink) logoutLink.style.display = 'none';
+                if (registerLink) registerLink.style.display = 'inline-block';
+            }
+        }
+        
+        // Simple animation for stats
+        function animateStats() {
+            const stats = document.querySelectorAll('.stat h3');
+            if (!stats.length) return;
+            
+            stats.forEach(stat => {
+                const target = parseInt(stat.getAttribute('data-count') || '0');
+                let count = 0;
+                const duration = 2000; // 2 seconds
+                const increment = target / (duration / 16); // 60fps
+                
+                const updateCount = () => {
+                    count += increment;
+                    if (count < target) {
+                        stat.textContent = Math.ceil(count) + '+';
+                        requestAnimationFrame(updateCount);
+                    } else {
+                        stat.textContent = target + '+';
+                    }
+                };
+                
+                updateCount();
+            });
+        }
+
+        // Run when page loads
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateNavigation();
+            animateStats();
+
+            try {
+                await authService.initPromise;
+                updateNavigation();
+            } catch (_) {}
+        });
+    </script>
+    <script src="js/ui.js" defer></script>
+</body>
+</html>
+
+

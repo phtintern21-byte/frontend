@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Blood Donation Process</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+.process-container {
+            max-width: 1200px;
+            padding: 30px;
+            padding-top: calc(var(--navbar-height) + 30px);
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .process-header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .process-header h1 {
+            color: var(--primary-color);
+            font-size: 3rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .process-header p {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .process-section {
+            margin-bottom: 60px;
+        }
+
+        .step-container {
+            display: flex;
+            gap: 30px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .blood-type-info {
+            background: linear-gradient(135deg, var(--primary-light), #f5c6cb);
+            padding: 30px;
+            border-radius: 12px;
+            margin: 25px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .blood-type-info h3 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .post-care-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .post-care-list li {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .post-care-list li:hover {
+            transform: translateX(10px);
+        }
+
+        .post-care-list i {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .post-care-list span {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .step-card {
+            flex: 1;
+            min-width: 250px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .step-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .step-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .step-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .process-timeline {
+            position: relative;
+            padding: 40px 0;
+            margin: 40px 0;
+        }
+
+        .process-timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: var(--primary-color);
+            z-index: 1;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--primary-color);
+            border: 3px solid var(--primary-color);
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .timeline-content {
+            flex: 1;
+            padding-left: 20px;
+        }
+
+        .timeline-content h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .timeline-content p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .process-container {
+                padding: 20px;
+                margin: 40px 10px;
+            }
+
+            .process-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .step-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .step-card {
+                min-width: 100%;
+            }
+
+            .process-timeline::before {
+                left: 20px;
+                transform: none;
+            }
+
+            .timeline-item::before {
+                left: 0;
+                transform: none;
+            }
+
+            .timeline-content {
+                padding-left: 40px;
+            }
+        }
+
+        /* Animations */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" aria-label="Primary">
+        <a href="index.html" class="logo">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <div class="logo-text">
+                <span class="logo-name">Code<strong class="brand-accent">Red</strong></span>
+                <span class="logo-tagline">Blood donation network</span>
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="codeRed.html"><i class="fas fa-circle-info"></i> About</a>
+            <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
+            <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
+            <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
+            <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
+            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="process-container">
+            <div class="process-header">
+                <h1>How to Donate Blood</h1>
+                <p>Learn about the simple steps involved in donating blood and how you can save lives.</p>
+            </div>
+
+            <div class="process-section">
+                <h2 class="animate-on-scroll">The Donation Process</h2>
+                
+                <div class="step-container">
+                    <div class="step-card animate-on-scroll">
+                        <div class="step-number">1</div>
+                        <h3>Register</h3>
+                        <p>Sign up on our platform and create your profile. Complete the registration form with your basic information.</p>
+                    </div>
+
+                    <div class="step-card animate-on-scroll">
+                        <div class="step-number">2</div>
+                        <h3>Health Check</h3>
+                        <p>Complete a brief health questionnaire to ensure you're eligible to donate. Our team will review your responses.</p>
+                    </div>
+
+                    <div class="step-card animate-on-scroll">
+                        <div class="step-number">3</div>
+                        <h3>Schedule Donation</h3>
+                        <p>Choose a convenient time and location for your donation. We'll help you find the nearest blood donation center.</p>
+                    </div>
+
+                    <div class="step-card animate-on-scroll">
+                        <div class="step-number">4</div>
+                        <h3>Donate Blood</h3>
+                        <p>Visit the donation center and follow the simple steps. The actual donation process takes about 10-15 minutes.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="process-section">
+                <h2 class="animate-on-scroll">What to Expect During Donation</h2>
+                <div class="process-timeline">
+                    <div class="timeline-item animate-on-scroll">
+                        <div class="timeline-content">
+                            <h4>Registration</h4>
+                            <p>Sign in and complete a brief medical history questionnaire.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item animate-on-scroll">
+                        <div class="timeline-content">
+                            <h4>Health Screening</h4>
+                            <p>Our medical staff will check your vital signs and hemoglobin level.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item animate-on-scroll">
+                        <div class="timeline-content">
+                            <h4>Blood Donation</h4>
+                            <p>Relax while we collect your blood. The process takes about 10-15 minutes.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item animate-on-scroll">
+                        <div class="timeline-content">
+                            <h4>Rest & Refreshments</h4>
+                            <p>Take a short break and enjoy some refreshments before leaving.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="process-section">
+                <h2 class="animate-on-scroll">After Donation</h2>
+                <div class="blood-type-info animate-on-scroll">
+                    <h3>Post-Donation Care</h3>
+                    <ul class="post-care-list">
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span>Drink plenty of fluids</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span>Eat a healthy meal</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span>Avoid strenuous activities for 24 hours</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span>Keep the bandage on for at least 4 hours</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span>Report any unusual symptoms to our team</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Add scroll animation
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            },
+            { threshold: 0.1 }
+        );
+
+        // Observe all elements with animate-on-scroll class
+        document.querySelectorAll('.animate-on-scroll').forEach((el) => {
+            observer.observe(el);
+        });
+    </script>
+    <script src="js/ui.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Blood Bank Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link rel="stylesheet" href="css/app-shell.css">
+    <link rel="stylesheet" href="css/blood-bank.css">
+</head>
+<body class="app-shell">
+    <div class="app-layout">
+        <aside class="app-sidebar">
+            <a href="index.html" class="app-brand">
+                <i class="fas fa-hospital"></i>
+                <div class="app-brand-text">
+                    <span class="app-brand-name">Code<em>Red</em></span>
+                    <span class="app-brand-sub">Blood bank portal</span>
+                </div>
+            </a>
+            <p class="app-sidebar-label">Facility</p>
+            <nav class="sidebar-nav">
+                <a href="#overview" class="sidebar-link active"><i class="fas fa-chart-pie"></i> Overview</a>
+                <a href="#needs" class="sidebar-link"><i class="fas fa-exclamation-triangle"></i> Blood Needs</a>
+                <a href="#provisions" class="sidebar-link"><i class="fas fa-hand-holding-medical"></i> Provisions</a>
+                <a href="#drives" class="sidebar-link"><i class="fas fa-calendar-check"></i> Blood Drives</a>
+                <a href="#profile" class="sidebar-link"><i class="fas fa-building"></i> Profile</a>
+                <a href="#inventory" class="sidebar-link"><i class="fas fa-vials"></i> Inventory</a>
+            </nav>
+            <div class="app-sidebar-foot">
+                <a href="index.html" class="sidebar-back"><i class="fas fa-arrow-left"></i> Back to site</a>
+                <button type="button" class="sidebar-logout" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <main class="app-main blood-bank-dashboard">
+            <section class="bb-hero">
+                <div class="bb-hero-copy">
+                    <span class="bb-eyebrow">Bank Operations Dashboard</span>
+                    <h1 id="dashboardTitle">Blood Bank Overview</h1>
+                    <p id="dashboardSubtitle">Monitor shortages, manage supply, and coordinate with blood drives from one place.</p>
+                </div>
+                <div class="bb-hero-actions">
+                    <a href="#inventory" class="btn btn-primary btn-sm">Update Inventory</a>
+                    <a href="#drives" class="btn btn-outline btn-sm">View Drives</a>
+                </div>
+            </section>
+
+            <div id="overview" class="bb-panel section-anchor">
+                <div id="statusBanner" class="bb-status-banner pending" role="status">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <h3>Loading…</h3>
+                        <p>Please wait while we fetch your facility status.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bb-stats" id="inventoryStats">
+                <div class="bb-stat">
+                    <strong id="statTotalUnits">—</strong>
+                    <span>Total Units</span>
+                    <small>Current recorded stock</small>
+                </div>
+                <div class="bb-stat">
+                    <strong id="statProvidingUnits">—</strong>
+                    <span>Providing</span>
+                    <small>Units ready to supply</small>
+                </div>
+                <div class="bb-stat bb-stat-alert">
+                    <strong id="statCriticalNeeds">—</strong>
+                    <span>Critical Needs</span>
+                    <small>Blood types below safe level</small>
+                </div>
+                <div class="bb-stat">
+                    <strong id="statActiveDrives">—</strong>
+                    <span>Active Drives</span>
+                    <small>Current collaborations</small>
+                </div>
+                <div class="bb-stat">
+                    <strong id="statFacilityStatus">—</strong>
+                    <span>Status</span>
+                    <small>Approval and access state</small>
+                </div>
+            </div>
+
+            <div id="needs" class="bb-panel section-anchor">
+                <div class="bb-section-head">
+                    <div>
+                        <h3><i class="fas fa-exclamation-triangle"></i> Blood Type Needs</h3>
+                        <p class="bb-section-desc">How urgently your facility needs each blood type based on stock vs. your target threshold and regional demand.</p>
+                    </div>
+                    <div class="bb-inline-tip">
+                        <i class="fas fa-hand-pointer"></i>
+                        <span>Click a blood type card to prefill the inventory form.</span>
+                    </div>
+                </div>
+                <div id="needsGrid" class="bb-needs-grid">
+                    <p class="text-muted">Loading blood type needs…</p>
+                </div>
+            </div>
+
+            <div id="provisions" class="bb-panel section-anchor">
+                <h3><i class="fas fa-hand-holding-medical"></i> What You're Providing</h3>
+                <p class="bb-section-desc">Available units your facility can supply right now, plus commitments to ongoing drives.</p>
+                <div class="bb-provisions-split">
+                    <div>
+                        <h4 class="bb-subheading">Available Inventory</h4>
+                        <div class="table-responsive">
+                            <table class="bb-inventory-table">
+                                <thead>
+                                    <tr>
+                                        <th>Blood Type</th>
+                                        <th>Units Providing</th>
+                                        <th>Status</th>
+                                        <th>Expiry</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="provisionsTableBody">
+                                    <tr><td colspan="4">Loading…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="bb-subheading">Drive Commitments</h4>
+                        <div id="driveCommitmentsList" class="bb-commitments-list">
+                            <p class="text-muted">Loading…</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="drives" class="bb-panel section-anchor">
+                <h3><i class="fas fa-calendar-check"></i> Blood Drive Collaboration</h3>
+                <p class="bb-section-desc">Partner with ongoing and upcoming blood drives — specify which types you'll collect and how many units you'll commit.</p>
+
+                <div id="drivesLockMsg" class="bb-lock-msg" style="display:none;">
+                    <i class="fas fa-lock"></i> Drive collaboration unlocks after admin approval.
+                </div>
+
+                <h4 class="bb-subheading">Your Collaborations</h4>
+                <div id="collaborationsList" class="bb-drive-cards">
+                    <p class="text-muted">Loading…</p>
+                </div>
+
+                <h4 class="bb-subheading" style="margin-top: 1.5rem;">Join a Drive</h4>
+                <p class="bb-subcopy">Choose your role, set committed units, and mark the blood types your bank can support.</p>
+                <div id="openDrivesList" class="bb-drive-cards">
+                    <p class="text-muted">Loading…</p>
+                </div>
+            </div>
+
+            <div id="profile" class="bb-panel section-anchor">
+                <h3><i class="fas fa-building"></i> Facility Profile</h3>
+                <form id="profileForm">
+                    <div class="bb-form-grid">
+                        <div class="form-group full-width">
+                            <label for="editFacilityName">Facility Name</label>
+                            <input type="text" id="editFacilityName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editLicense">License Number</label>
+                            <input type="text" id="editLicense">
+                        </div>
+                        <div class="form-group">
+                            <label for="editContact">Contact Person</label>
+                            <input type="text" id="editContact" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editPhone">Phone</label>
+                            <input type="tel" id="editPhone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editHours">Operating Hours</label>
+                            <input type="text" id="editHours">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="editAddress">Address</label>
+                            <input type="text" id="editAddress" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCity">City</label>
+                            <input type="text" id="editCity" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editState">State</label>
+                            <input type="text" id="editState" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editPostal">Postal Code</label>
+                            <input type="text" id="editPostal">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="editDescription">Description</label>
+                            <textarea id="editDescription" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions" style="margin-top: 1.25rem;">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="inventory" class="bb-panel section-anchor">
+                <h3><i class="fas fa-vials"></i> Blood Inventory</h3>
+                <p class="bb-section-desc">Update your stock per blood type, set a target level, and keep expiry tracking ready for operations.</p>
+                <p id="inventoryLockMsg" class="bb-lock-msg" style="display:none;">
+                    Inventory management unlocks after your registration is approved by an administrator.
+                </p>
+                <form id="inventoryForm" class="bb-inventory-form">
+                    <div class="form-group">
+                        <label for="invBloodType">Blood Type</label>
+                        <select id="invBloodType" required>
+                            <option value="">Select</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="invUnits">Units</label>
+                        <input type="number" id="invUnits" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="invThreshold">Target Stock</label>
+                        <input type="number" id="invThreshold" min="1" value="10" title="Minimum units you want to maintain">
+                    </div>
+                    <div class="form-group">
+                        <label for="invExpiry">Expiry Date</label>
+                        <input type="date" id="invExpiry">
+                    </div>
+                    <div class="form-group">
+                        <label for="invStatus">Status</label>
+                        <select id="invStatus">
+                            <option value="available">Available</option>
+                            <option value="reserved">Reserved</option>
+                            <option value="pending_test">Pending Test</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </form>
+                <div class="table-responsive">
+                    <table class="bb-inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Blood Type</th>
+                                <th>Units</th>
+                                <th>Target</th>
+                                <th>Need</th>
+                                <th>Expiry</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody">
+                            <tr><td colspan="6">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="js/bloodBankDashboard.js"></script>
+    <script src="js/ui.js" defer></script>
+</body>
+</html>

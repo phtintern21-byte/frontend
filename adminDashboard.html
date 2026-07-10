@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link rel="stylesheet" href="css/app-shell.css">
+    <link rel="stylesheet" href="css/admin-dashboard.css">
+    <script src="js/api.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+</head>
+<body class="app-shell">
+    <div class="app-layout">
+        <aside class="app-sidebar">
+            <a href="index.html" class="app-brand">
+                <i class="fas fa-user-shield"></i>
+                <div class="app-brand-text">
+                    <span class="app-brand-name">Code<em>Red</em></span>
+                    <span class="app-brand-sub">Admin console</span>
+                </div>
+            </a>
+            <p class="app-sidebar-label">Operations</p>
+            <nav class="sidebar-nav">
+                <a href="#donor-management" class="sidebar-link active"><i class="fas fa-user-plus"></i> Donors</a>
+                <a href="#blood-bank" class="sidebar-link"><i class="fas fa-tint"></i> Blood Banks</a>
+                <a href="#requests" class="sidebar-link"><i class="fas fa-clipboard-list"></i> Drives</a>
+                <a href="#user-management" class="sidebar-link"><i class="fas fa-users"></i> Users</a>
+                <a href="#system-usage" class="sidebar-link"><i class="fas fa-microchip"></i> Monitoring</a>
+                <a href="#security" class="sidebar-link"><i class="fas fa-shield-alt"></i> Security</a>
+                <a href="donorManagement.html" class="sidebar-link"><i class="fas fa-external-link-alt"></i> Donor Page</a>
+                <a href="security.html" class="sidebar-link"><i class="fas fa-external-link-alt"></i> Security Page</a>
+            </nav>
+            <div class="app-sidebar-foot">
+                <a href="index.html" class="sidebar-back"><i class="fas fa-arrow-left"></i> Back to site</a>
+                <button type="button" class="sidebar-logout" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <main class="app-main admin-main">
+            <section class="admin-hero">
+                <div>
+                    <span class="admin-eyebrow">Admin Dashboard</span>
+                    <h1>Operations Overview</h1>
+                    <p>Monitor donors, blood banks, drives, users, and platform health from one place.</p>
+                </div>
+                <div class="admin-hero-meta">
+                    <span class="admin-pill"><i class="fas fa-circle" style="font-size:0.5rem;"></i> Live</span>
+                    <span class="admin-pill"><i class="fas fa-server"></i> CodeRed</span>
+                </div>
+            </section>
+
+            <section id="donor-management" class="dashboard-section section-panel">
+                <div class="section-head">
+                    <div>
+                        <h3 class="section-title">Donor Management</h3>
+                        <p class="section-desc">Track donor counts, activity, and blood type distribution across the network.</p>
+                    </div>
+                </div>
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-user-plus"></i></div>
+                        <div class="stat-number" id="total-donors">0</div>
+                        <div class="stat-label">Total Donors</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="stat-number" id="active-donors">0</div>
+                        <div class="stat-label">Active Donors</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                        <div class="stat-number" id="upcoming-donations">0</div>
+                        <div class="stat-label">Upcoming Donations</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-tasks"></i></div>
+                        <div class="stat-number" id="pending-verifications">0</div>
+                        <div class="stat-label">Pending Verifications</div>
+                    </div>
+                </div>
+                <div class="stat-cards" id="blood-type-stats"></div>
+                <div class="table-container">
+                    <h3 class="chart-title">Donors</h3>
+                    <table class="admin-table" id="donors-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Blood Type</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="blood-bank" class="dashboard-section section-panel">
+                <div class="section-head">
+                    <div>
+                        <h3 class="section-title">Blood Bank Management</h3>
+                        <p class="section-desc">Overview of inventory levels, transfers, and testing status across facilities.</p>
+                    </div>
+                </div>
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-tint"></i></div>
+                        <div class="stat-number" id="total-units">0</div>
+                        <div class="stat-label">Total Blood Units</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-exchange-alt"></i></div>
+                        <div class="stat-number" id="units-transferred">0</div>
+                        <div class="stat-label">Units Transferred</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-flask"></i></div>
+                        <div class="stat-number" id="expired-units">0</div>
+                        <div class="stat-label">Expired Units</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-sync"></i></div>
+                        <div class="stat-number" id="pending-tests">0</div>
+                        <div class="stat-label">Pending Tests</div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <h3 class="chart-title">Blood Inventory Status</h3>
+                    <table class="admin-table" id="blood-inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Blood Type</th>
+                                <th>Available Units</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="requests" class="dashboard-section section-panel">
+                <div class="section-head">
+                    <div>
+                        <h3 class="section-title">Drive Management</h3>
+                        <p class="section-desc">Monitor upcoming, active, and completed blood drives across the platform.</p>
+                    </div>
+                </div>
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+                        <div class="stat-number" id="total-requests">0</div>
+                        <div class="stat-label">Total Drives</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+                        <div class="stat-number" id="pending-requests">0</div>
+                        <div class="stat-label">Upcoming</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-number" id="completed-requests">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+                        <div class="stat-number" id="cancelled-requests">0</div>
+                        <div class="stat-label">Cancelled</div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <h3 class="chart-title">Recent Drives</h3>
+                    <table class="admin-table" id="recent-requests-table">
+                        <thead>
+                            <tr>
+                                <th>Drive ID</th>
+                                <th>Initiator</th>
+                                <th>Location</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                                <th>Team Size</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="system-usage" class="dashboard-section section-panel">
+                <div class="section-head">
+                    <div>
+                        <h3 class="section-title">CodeRed Project Usage Monitoring</h3>
+                        <p class="section-desc">Live app CPU, RAM, and server network activity for production health checks.</p>
+                    </div>
+                </div>
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-microchip"></i></div>
+                        <div class="stat-number" id="cpu-usage">0%</div>
+                        <div class="stat-label">App CPU Usage</div>
+                        <div class="usage-bar">
+                            <div class="usage-fill" id="cpu-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-memory"></i></div>
+                        <div class="stat-number" id="ram-usage">0%</div>
+                        <div class="stat-label">App RAM Usage</div>
+                        <div class="usage-bar">
+                            <div class="usage-fill" id="ram-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-network-wired"></i></div>
+                        <div class="stat-number" id="bandwidth-usage">0 MB/s</div>
+                        <div class="stat-label">Server Network Activity</div>
+                        <div class="usage-bar">
+                            <div class="usage-fill" id="bandwidth-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="user-management" class="dashboard-section section-panel">
+                <div class="section-head">
+                    <div>
+                        <h3 class="section-title">User Management</h3>
+                        <p class="section-desc">View, filter, edit roles, and manage all registered platform users.</p>
+                    </div>
+                </div>
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-number" id="total-users">0</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-user-shield"></i></div>
+                        <div class="stat-number" id="admin-users">0</div>
+                        <div class="stat-label">Admins</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-user-tie"></i></div>
+                        <div class="stat-number" id="manager-users">0</div>
+                        <div class="stat-label">Managers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-hospital"></i></div>
+                        <div class="stat-number" id="blood-bank-users">0</div>
+                        <div class="stat-label">Blood Banks</div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <div class="user-toolbar">
+                        <h3 class="chart-title" style="margin:0;border:0;background:transparent;padding:0;">All Users</h3>
+                        <select id="user-role-filter" aria-label="Filter users by role">
+                            <option value="">All Roles</option>
+                            <option value="donor">Donor</option>
+                            <option value="admin">Admin</option>
+                            <option value="manager">Manager</option>
+                            <option value="blood_bank">Blood Bank</option>
+                        </select>
+                    </div>
+                    <table class="admin-table" id="users-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="security" class="dashboard-section section-panel">
+                <div class="section-head">
+                    <div>
+                        <h3 class="section-title">Login Activity</h3>
+                        <p class="section-desc">Recent authentication events and access attempts across the platform.</p>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table class="admin-table" id="login-activity-table">
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Login Time</th>
+                                <th>IP Address</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="userEditModal" class="user-modal" aria-hidden="true">
+        <div class="user-modal-content">
+            <h4>Edit User</h4>
+            <form id="userEditForm">
+                <input type="hidden" id="edit-user-id">
+                <div class="user-modal-grid">
+                    <div>
+                        <label for="edit-user-name">Full Name</label>
+                        <input type="text" id="edit-user-name" required>
+                    </div>
+                    <div>
+                        <label for="edit-user-email">Email</label>
+                        <input type="email" id="edit-user-email" disabled>
+                    </div>
+                    <div>
+                        <label for="edit-user-phone">Phone</label>
+                        <input type="text" id="edit-user-phone" required>
+                    </div>
+                    <div>
+                        <label for="edit-user-role">Role</label>
+                        <select id="edit-user-role" required>
+                            <option value="donor">Donor</option>
+                            <option value="admin">Admin</option>
+                            <option value="manager">Manager</option>
+                            <option value="blood_bank">Blood Bank</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="user-modal-actions">
+                    <button type="button" class="btn-secondary" id="closeUserModalBtn">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/adminDashboard.js" type="module"></script>
+    <script src="js/ui.js" defer></script>
+</body>
+</html>

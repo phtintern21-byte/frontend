@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Donor Management</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Admin Dashboard Styles */
+        :root {
+            --primary-color: #dc2626;
+            --primary-light: #fee2e2;
+            --secondary-color: #991b1b;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --background: #FFF5F7;
+            --card-bg: white;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* View Action Button */
+        .action-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 100px;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .action-btn i {
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        /* Donor Details Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .donor-details {
+            padding: 20px;
+        }
+
+        .donor-details h4 {
+            margin: 0 0 25px 0;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-align: center;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 15px;
+        }
+
+        .donor-details .row {
+            display: flex;
+            margin-bottom: 18px;
+            align-items: center;
+        }
+
+        .donor-details .label {
+            width: 200px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .donor-details .value {
+            flex: 1;
+            color: var(--text-primary);
+        }
+
+        .donor-details .blood-type {
+            color: #FF6B6B;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .donor-details .status {
+            color: #4ECDC4;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            background: rgba(78, 205, 196, 0.1);
+        }
+
+        .donor-details .last-donation {
+            color: #FF6B6B;
+            font-weight: 500;
+        }
+
+        .close-modal {
+            width: 100%;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            margin-top: 25px;
+            transition: all 0.2s ease;
+        }
+
+        .close-modal:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: var(--background-section);
+            border-radius: 4px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--background);
+            position: relative;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(145deg, #ffffff, var(--primary-light));
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            position: fixed;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar-item {
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--text-primary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sidebar-link:hover {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            transform: translateX(5px);
+        }
+
+        .sidebar-link.active {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: var(--card-shadow);
+        }
+
+        .sidebar-link.active i {
+            color: white;
+        }
+
+        .sidebar-link i {
+            color: var(--primary-color);
+        }
+
+        .sidebar-link:hover {
+            background: var(--primary-light);
+            color: #991b1b;
+        }
+
+        .sidebar-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px 30px;
+            background: var(--background);
+            overflow-y: auto;
+            min-height: calc(100vh - 60px);
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0 0 20px 0;
+        }
+
+        .section-content {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 120px;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            font-size: 28px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1);
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: var(--card-shadow);
+            overflow-x: auto;
+        }
+
+        .table-container h4 {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 10px;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.95rem;
+        }
+
+        .admin-table th {
+            background-color: var(--primary-light);
+            color: var(--text-primary);
+            font-weight: 600;
+            border-bottom-width: 2px;
+            border-bottom-color: #e0e0e0;
+            font-size: 1rem;
+        }
+
+        .admin-table tr:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-1px);
+            transition: all 0.2s ease;
+        }
+
+        .admin-table .status-pending {
+            color: #FF6B6B;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .admin-table .status-completed {
+            color: #4ECDC4;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .admin-table .status-cancelled {
+            color: #FFEEAD;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .admin-table td:first-child {
+            border-left: 2px solid var(--primary-color);
+        }
+
+        .admin-table td:last-child {
+            border-right: 2px solid var(--primary-color);
+        }
+
+        .admin-table th:first-child,
+        .admin-table td:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .admin-table th:last-child,
+        .admin-table td:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .donor-details {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .donor-details h4 {
+            margin-bottom: 15px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .donor-details .row {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .donor-details .label {
+            width: 200px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .donor-details .value {
+            flex: 1;
+            color: var(--text-primary);
+        }
+
+        .donor-details .status {
+            color: #4ECDC4;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .donor-details .last-donation {
+            color: #FF6B6B;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="app-shell">
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>CodeRed Admin</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a href="adminDashboard.html" class="sidebar-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="donorManagement.html" class="sidebar-link active">
+                        <i class="fas fa-user-plus"></i>
+                        Donor
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="bloodBank.html" class="sidebar-link">
+                        <i class="fas fa-tint"></i>
+                        Blood Bank
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="requests.html" class="sidebar-link">
+                        <i class="fas fa-clipboard-list"></i>
+                        Drives
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="security.html" class="sidebar-link">
+                        <i class="fas fa-shield-alt"></i>
+                        Security
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="section-content">
+                <h3 class="section-title">Donor Management</h3>
+
+                <!-- Overview Stats -->
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-user-plus"></i></div>
+                        <div class="stat-number" id="total-donors-count">0</div>
+                        <div class="stat-label">Total Donors</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="stat-number" id="active-donors-count">0</div>
+                        <div class="stat-label">Active Donors</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                        <div class="stat-number" id="upcoming-donations-count">0</div>
+                        <div class="stat-label">Upcoming Donations</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-tasks"></i></div>
+                        <div class="stat-number" id="pending-verifications-count">0</div>
+                        <div class="stat-label">Pending Verifications</div>
+                    </div>
+                </div>
+
+                <!-- Blood Type Distribution (dynamic) -->
+                <div class="stat-cards" id="blood-type-stats"></div>
+
+                <!-- Donors Table (dynamic) -->
+                <div class="table-container">
+                    <h4>Donors</h4>
+                    <table class="admin-table" id="donors-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Blood Type</th>
+                                <th>Joined</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donors-table-body">
+                            <tr><td colspan="7">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Donor Details Modal -->
+                <div id="donorDetailsModal" class="modal">
+                    <div class="modal-content">
+                        <div class="donor-details">
+                            <h4>Donor Details</h4>
+                            <div class="row">
+                                <div class="label">Donor ID:</div>
+                                <div class="value" id="donorId">DON12345</div>
+                            </div>
+                            <div class="row">
+                                <div class="label">Name:</div>
+                                <div class="value" id="donorName">John Doe</div>
+                            </div>
+                            <div class="row">
+                                <div class="label">Blood Type:</div>
+                                <div class="value" id="bloodType">A+</div>
+                            </div>
+                            <div class="row">
+                                <div class="label">Status:</div>
+                                <div class="value status" id="donorStatus">Active</div>
+                            </div>
+                            <div class="row">
+                                <div class="label">Last Donation:</div>
+                                <div class="value last-donation" id="lastDonation">2025-07-14</div>
+                            </div>
+                            <div class="row">
+                                <div class="label">Total Donations:</div>
+                                <div class="value" id="totalDonations">10</div>
+                            </div>
+                            <div class="row">
+                                <div class="label">Contact Number:</div>
+                                <div class="value" id="contactNumber">+1234567890</div>
+                            </div>
+                            <div class="row">
+                                <div class="label">Email:</div>
+                                <div class="value" id="email">john.doe@example.com</div>
+                            </div>
+                            <div class="row">
+                                <div class="label">Address:</div>
+                                <div class="value" id="address">123 Main Street, City</div>
+                            </div>
+                            <button class="close-modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+
+    <script type="module" src="js/api.js"></script>
+    <script type="module" src="js/donorManagement.js"></script>
+    <script src="js/ui.js" defer></script>
+</body>
+</html>

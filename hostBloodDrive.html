@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Host a Blood Drive</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+.drive-container {
+            max-width: 1200px;
+            padding: 30px;
+            padding-top: calc(var(--navbar-height) + 30px);
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .drive-header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .drive-header h1 {
+            color: var(--primary-color);
+            font-size: 3rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .drive-header p {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .drive-form {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 30px;
+            background: var(--primary-light);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .form-section h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+        }
+
+        .form-group textarea {
+            height: 150px;
+            resize: vertical;
+        }
+
+        .submit-button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-button:hover {
+            background: var(--hover-color);
+        }
+
+        .drive-info {
+            margin: 40px 0;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .drive-info h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .drive-info ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .drive-info li {
+            margin-bottom: 15px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .drive-info li::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            color: var(--primary-color);
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .drive-info p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .drive-checklist {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-top: 30px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: var(--primary-light);
+            border-radius: 8px;
+        }
+
+        .checklist-item i {
+            color: var(--primary-color);
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+
+        .checklist-item h4 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .drive-container {
+                padding: 20px;
+                margin: 40px 10px;
+            }
+
+            .drive-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .form-section {
+                margin-bottom: 30px;
+            }
+
+            .drive-info {
+                margin: 30px 0;
+            }
+
+            .checklist-item {
+                margin-bottom: 10px;
+            }
+        }
+
+        /* Animations */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" aria-label="Primary">
+        <a href="index.html" class="logo">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <div class="logo-text">
+                <span class="logo-name">Code<strong class="brand-accent">Red</strong></span>
+                <span class="logo-tagline">Blood donation network</span>
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="codeRed.html"><i class="fas fa-circle-info"></i> About</a>
+            <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
+            <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
+            <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
+            <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
+            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="drive-container">
+            <div class="drive-header">
+                <h1>Host a Blood Drive</h1>
+                <p>Organize a blood drive in your community and help save lives. We'll guide you through the process.</p>
+            </div>
+
+            <div class="drive-info animate-on-scroll">
+                <h2>Why Host a Blood Drive?</h2>
+                <ul>
+                    <li>Help meet the constant need for blood donations</li>
+                    <li>Engage your community in a meaningful cause</li>
+                    <li>Support local hospitals and healthcare facilities</li>
+                    <li>Build awareness about blood donation</li>
+                    <li>Make a lasting impact on people's lives</li>
+                </ul>
+            </div>
+
+            <div class="form-section animate-on-scroll">
+                <h2>Event Details</h2>
+                <form class="drive-form">
+                    <div class="form-group">
+                        <label for="initiator">Initiator</label>
+                        <input type="text" id="initiator" placeholder="Enter initiator's name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="initiatorEmail">Initiator Email</label>
+                        <input type="email" id="initiatorEmail" placeholder="Enter initiator's email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="coordinator">Co-ordinator</label>
+                        <input type="text" id="coordinator" placeholder="Enter co-ordinator's name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" placeholder="Enter drive location" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unitsTarget">Units Target</label>
+                        <input type="number" id="unitsTarget" placeholder="Enter target blood units" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Preferred Dates (Select up to 3)</label>
+                        <div id="date-selection-container">
+                            <input type="date" class="date-input" required>
+                            <input type="date" class="date-input">
+                            <input type="date" class="date-input">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-button">Submit Blood Drive Request</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Add scroll animation
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            },
+            { threshold: 0.1 }
+        );
+
+        // Observe all elements with animate-on-scroll class
+        document.querySelectorAll('.animate-on-scroll').forEach((el) => {
+            observer.observe(el);
+        });
+
+        // Form submission handling
+        const driveForm = document.querySelector('.drive-form');
+        if (driveForm) {
+            driveForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // Get selected dates (up to 3)
+                const dateInputs = document.querySelectorAll('.date-input');
+                const selectedDates = [];
+                dateInputs.forEach(input => {
+                    if (input.value) {
+                        selectedDates.push(input.value);
+                    }
+                });
+                
+                if (selectedDates.length === 0) {
+                    alert('Please select at least one preferred date.');
+                    return;
+                }
+                
+                // Prepare the data for submission
+                const driveData = {
+                    manager_name: "Manager", // This would typically be the current user's name
+                    initiator_name: document.getElementById('initiator').value,
+                    initiator_email: document.getElementById('initiatorEmail').value, // Include initiator's email
+                    location: document.getElementById('location').value,
+                    start_date: selectedDates[0], // First selected date as start date
+                    end_date: selectedDates[selectedDates.length - 1], // Last selected date as end date
+                    blood_units_collected: 0, // Initial value, will be updated after the drive
+                    team_size: 1, // Default value
+                    coordinators: [document.getElementById('coordinator').value],
+                    status: "upcoming",
+                    units_target: document.getElementById('unitsTarget').value
+                };
+                
+                try {
+                    // Send the data to the server
+                    const response = await fetch('/api/drives', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(driveData),
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error('Failed to submit blood drive request');
+                    }
+                    
+                    // Show success message and reset form
+                    alert('Thank you for submitting your blood drive request! We will contact you shortly.');
+                    driveForm.reset();
+                } catch (error) {
+                    console.error('Error submitting blood drive request:', error);
+                    alert('There was an error submitting your request. Please try again.');
+                }
+            });
+        }
+    </script>
+    <script src="js/ui.js" defer></script>
+</body>
+</html>

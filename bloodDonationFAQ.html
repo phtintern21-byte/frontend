@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Blood Donation FAQs</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+.faq-container {
+            max-width: 1200px;
+            padding: 30px;
+            padding-top: calc(var(--navbar-height) + 30px);
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .faq-header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .faq-header h1 {
+            color: var(--primary-color);
+            font-size: 3rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .faq-header p {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .faq-section {
+            margin-bottom: 60px;
+        }
+
+        .faq-category {
+            margin-bottom: 40px;
+        }
+
+        .category-header {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .faq-accordion {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .faq-item {
+            border-bottom: 1px solid #eee;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-question {
+            padding: 20px;
+            background: var(--primary-light);
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .faq-question h3 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        .faq-question:hover h3 {
+            color: white;
+        }
+
+        .faq-icon {
+            color: var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .faq-answer {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            background: white;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            opacity: 0;
+        }
+
+        .faq-answer.active {
+            max-height: 500px;
+            padding: 20px;
+            opacity: 1;
+        }
+
+        .faq-icon.active {
+            transform: rotate(180deg);
+        }
+
+        .faq-item.active .faq-question {
+            background: var(--primary-color);
+        }
+
+        .faq-item.active .faq-question h3 {
+            color: white;
+        }
+
+        .faq-item.active .faq-icon {
+            color: white;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .faq-container {
+                padding: 20px;
+                margin: 40px 10px;
+            }
+
+            .faq-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .faq-category {
+                margin-bottom: 30px;
+            }
+
+            .faq-question {
+                padding: 15px;
+            }
+
+            .faq-answer {
+                padding: 15px;
+            }
+        }
+
+        /* Animations */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" aria-label="Primary">
+        <a href="index.html" class="logo">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <div class="logo-text">
+                <span class="logo-name">Code<strong class="brand-accent">Red</strong></span>
+                <span class="logo-tagline">Blood donation network</span>
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="codeRed.html"><i class="fas fa-circle-info"></i> About</a>
+            <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
+            <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
+            <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
+            <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
+            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="faq-container">
+            <div class="faq-header">
+                <h1>Blood Donation FAQs</h1>
+                <p>Find answers to your questions about blood donation and becoming a donor.</p>
+            </div>
+
+            <div class="faq-section">
+                <div class="faq-category">
+                    <h2 class="category-header">General Information</h2>
+                    <div class="faq-accordion">
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h3>Why is blood donation important?</h3>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Blood donation is crucial for saving lives. Every two seconds, someone in the world needs blood. Donated blood helps treat various medical conditions and emergencies, including surgeries, cancer treatments, chronic illnesses, and trauma cases.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h3>How often can I donate blood?</h3>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Men can donate blood every 8 weeks (56 days), while women can donate every 12 weeks (84 days). This allows enough time for your body to regenerate the blood cells.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h3>How long does blood donation take?</h3>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>The entire process takes about 1 hour, with the actual donation taking only 10-15 minutes. The rest of the time is for registration, health screening, and post-donation rest.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-category">
+                    <h2 class="category-header">Eligibility</h2>
+                    <div class="faq-accordion">
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h3>Who can donate blood?</h3>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Generally, anyone aged 17-65 (16 with parental consent), weighing at least 110 pounds, and in good health can donate blood. However, eligibility may vary based on medical history and lifestyle factors.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h3>Can I donate if I have a tattoo?</h3>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Yes, you can donate blood after getting a tattoo as long as it was done at a licensed facility using sterile needles. You may need to wait 12 months if the facility wasn't licensed.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h3>What medications disqualify me from donating?</h3>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Certain medications may temporarily disqualify you from donating. Common examples include antibiotics (wait 7-14 days), blood thinners, and some acne medications. Always check with the donation center about your specific medications.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-category">
+                    <h2 class="category-header">Health & Safety</h2>
+                    <div class="faq-accordion">
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h3>Is blood donation safe?</h3>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Yes, blood donation is very safe. All equipment is sterile and used only once. The needle is new and sealed until the moment of donation. The staff are trained professionals who follow strict safety protocols.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h3>What should I do before donating?</h3>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <ul>
+                                    <li>Get a good night's sleep</li>
+                                    <li>Eat a healthy meal</li>
+                                    <li>Drink plenty of fluids</li>
+                                    <li>Bring a photo ID</li>
+                                    <li>Know your blood type (if you know it)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h3>What happens after I donate?</h3>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>After donating, you'll rest for about 15 minutes while enjoying refreshments. Then you can resume your normal activities. Avoid heavy lifting or strenuous exercise for the rest of the day.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Ensure all FAQ answers are hidden on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide all FAQ answers initially
+            document.querySelectorAll('.faq-answer').forEach(answer => {
+                answer.classList.remove('active');
+            });
+            
+            // Remove active class from all FAQ items and icons
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.faq-icon').forEach(icon => {
+                icon.classList.remove('active');
+            });
+        });
+
+        // Add scroll animation
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            },
+            { threshold: 0.1 }
+        );
+
+        // Observe all elements with animate-on-scroll class
+        document.querySelectorAll('.animate-on-scroll').forEach((el) => {
+            observer.observe(el);
+        });
+
+        // FAQ accordion functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const item = question.parentElement;
+                const answer = item.querySelector('.faq-answer');
+                const icon = question.querySelector('.faq-icon');
+
+                // Close all other FAQ items
+                document.querySelectorAll('.faq-item').forEach(otherItem => {
+                    if (otherItem !== item) {
+                        otherItem.classList.remove('active');
+                        otherItem.querySelector('.faq-answer').classList.remove('active');
+                        otherItem.querySelector('.faq-icon').classList.remove('active');
+                    }
+                });
+
+                // Toggle current item
+                item.classList.toggle('active');
+                answer.classList.toggle('active');
+                icon.classList.toggle('active');
+            });
+        });
+    </script>
+    <script src="js/ui.js" defer></script>
+</body>
+</html>

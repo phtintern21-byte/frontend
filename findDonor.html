@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Find Donor</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+</head>
+<body>
+    <nav class="navbar" aria-label="Primary">
+        <a href="index.html" class="logo">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <div class="logo-text">
+                <span class="logo-name">Code<strong class="brand-accent">Red</strong></span>
+                <span class="logo-tagline">Blood donation network</span>
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="codeRed.html"><i class="fas fa-circle-info"></i> About</a>
+            <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
+            <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
+            <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
+            <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
+            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <main>
+        <section aria-labelledby="filters-heading">
+            <div class="section-content">
+                <h1 id="filters-heading">Find a Donor</h1>
+
+                <div id="location-panel" class="location-panel" role="region" aria-labelledby="location-heading">
+                    <div class="location-panel-header">
+                        <h2 id="location-heading" class="location-heading">
+                            <i class="fas fa-location-crosshairs" aria-hidden="true"></i>
+                            Your Location
+                        </h2>
+                        <button type="button" id="refresh-location-btn" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-sync-alt" aria-hidden="true"></i>
+                            Update GPS
+                        </button>
+                    </div>
+                    <p id="location-status" class="location-status" role="status" aria-live="polite">
+                        Detecting your location…
+                    </p>
+                    <p class="location-note">
+                        Only donors actively sharing live GPS (updated in the last 12 hours) appear in nearby results.
+                    </p>
+                    <div class="form-group location-radius-group">
+                        <label for="filter-radius">Search radius</label>
+                        <select id="filter-radius" name="radius_km" aria-describedby="location-status">
+                            <option value="3" selected>3 km</option>
+                            <option value="5">5 km</option>
+                            <option value="10">10 km</option>
+                            <option value="25">25 km</option>
+                        </select>
+                    </div>
+                </div>
+
+                <form id="donor-filter-form">
+                    <fieldset>
+                        <legend>Filters</legend>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="filter-blood-type">Blood Type</label>
+                                <select id="filter-blood-type" name="blood_type">
+                                    <option value="">All</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="filter-city">City</label>
+                                <input id="filter-city" name="city" type="text" placeholder="Enter city" autocomplete="address-level2">
+                            </div>
+                            <div class="form-group">
+                                <label for="filter-hospital">Hospital</label>
+                                <input id="filter-hospital" name="hospital" type="text" placeholder="Enter hospital name">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search" aria-hidden="true"></i>
+                                <span>Search</span>
+                            </button>
+                            <button type="reset" class="btn">
+                                <i class="fas fa-rotate-left" aria-hidden="true"></i>
+                                <span>Reset</span>
+                            </button>
+                        </div>
+                    </fieldset>
+                </form>
+            </div>
+        </section>
+
+        <section aria-labelledby="results-heading">
+            <div class="section-content">
+                <h2 id="results-heading">Results</h2>
+                <p id="results-status" role="status" aria-live="polite" class="visually-hidden"></p>
+                <div class="table-container">
+                    <table class="admin-table" id="donor-results-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">Blood Type</th>
+                                <th scope="col">City</th>
+                                <th scope="col">Hospital</th>
+                                <th scope="col" id="distance-col-header" class="distance-col">Distance</th>
+                                <th scope="col">Contact</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donor-results-body">
+                            <tr>
+                                <td colspan="6">Use the filters above and select Search to find donors.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function(){
+            var y = document.getElementById('year');
+            if (y) y.textContent = new Date().getFullYear();
+        })();
+    </script>
+    <script src="js/api.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <script src="js/findDonor.js" type="module"></script>
+    
+    <script src="js/ui.js" defer></script>
+</body>
+</html>
+
