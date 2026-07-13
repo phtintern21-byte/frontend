@@ -30,8 +30,6 @@
                 <a href="#user-management" class="sidebar-link"><i class="fas fa-users"></i> Users</a>
                 <a href="#system-usage" class="sidebar-link"><i class="fas fa-microchip"></i> Monitoring</a>
                 <a href="#security" class="sidebar-link"><i class="fas fa-shield-alt"></i> Security</a>
-                <a href="donorManagement.html" class="sidebar-link"><i class="fas fa-external-link-alt"></i> Donor Page</a>
-                <a href="security.html" class="sidebar-link"><i class="fas fa-external-link-alt"></i> Security Page</a>
             </nav>
             <div class="app-sidebar-foot">
                 <a href="index.html" class="sidebar-back"><i class="fas fa-arrow-left"></i> Back to site</a>
@@ -44,9 +42,9 @@
         <main class="app-main admin-main">
             <section class="admin-hero">
                 <div>
-                    <span class="admin-eyebrow">Admin Dashboard</span>
-                    <h1>Operations Overview</h1>
-                    <p>Monitor donors, blood banks, drives, users, and platform health from one place.</p>
+                    <span class="admin-eyebrow" id="admin-hero-eyebrow">Admin Dashboard</span>
+                    <h1 id="admin-hero-title">Donor Management</h1>
+                    <p id="admin-hero-desc">Track donor counts, activity, and blood type distribution across the network.</p>
                 </div>
                 <div class="admin-hero-meta">
                     <span class="admin-pill"><i class="fas fa-circle" style="font-size:0.5rem;"></i> Live</span>
@@ -54,7 +52,7 @@
                 </div>
             </section>
 
-            <section id="donor-management" class="dashboard-section section-panel">
+            <section id="donor-management" class="dashboard-section section-panel is-active">
                 <div class="section-head">
                     <div>
                         <h3 class="section-title">Donor Management</h3>
@@ -91,12 +89,14 @@
                             <tr>
                                 <th>ID</th>
                                 <th>Name</th>
-                                <th>Email</th>
                                 <th>Blood Type</th>
+                                <th>Joined</th>
+                                <th>Phone</th>
                                 <th>Status</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody></tbody>
+                        <tbody id="donors-table-body"></tbody>
                     </table>
                 </div>
             </section>
@@ -289,25 +289,71 @@
             <section id="security" class="dashboard-section section-panel">
                 <div class="section-head">
                     <div>
-                        <h3 class="section-title">Login Activity</h3>
-                        <p class="section-desc">Recent authentication events and access attempts across the platform.</p>
+                        <h3 class="section-title">Security Management</h3>
+                        <p class="section-desc">Monitor login activity, security alerts, and platform integrity from one view.</p>
                     </div>
                 </div>
-                <div class="table-scroll">
-                    <table class="admin-table" id="login-activity-table">
-                        <thead>
-                            <tr>
-                                <th>User ID</th>
-                                <th>Login Time</th>
-                                <th>IP Address</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-user-shield"></i></div>
+                        <div class="stat-number" id="active-users-count">0</div>
+                        <div class="stat-label">Active Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-lock"></i></div>
+                        <div class="stat-number" id="login-attempts-count">0</div>
+                        <div class="stat-label">Login Attempts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-bell"></i></div>
+                        <div class="stat-number" id="security-alerts-count">0</div>
+                        <div class="stat-label">Security Alerts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-shield-check"></i></div>
+                        <div class="stat-number" id="system-integrity">0%</div>
+                        <div class="stat-label">System Integrity</div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <h3 class="chart-title">Audit Log</h3>
+                    <div class="table-scroll">
+                        <table class="admin-table" id="audit-log-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>IP Address</th>
+                                    <th>Status</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-log-body"></tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
         </main>
+    </div>
+
+    <div id="donorDetailsModal" class="user-modal" aria-hidden="true">
+        <div class="user-modal-content donor-modal-content">
+            <h4>Donor Details</h4>
+            <div class="donor-detail-grid">
+                <div><span class="donor-detail-label">Donor ID</span><span class="donor-detail-value" id="donorId">—</span></div>
+                <div><span class="donor-detail-label">Name</span><span class="donor-detail-value" id="donorName">—</span></div>
+                <div><span class="donor-detail-label">Blood Type</span><span class="donor-detail-value" id="bloodType">—</span></div>
+                <div><span class="donor-detail-label">Status</span><span class="donor-detail-value" id="donorStatus">—</span></div>
+                <div><span class="donor-detail-label">Last Donation</span><span class="donor-detail-value" id="lastDonation">—</span></div>
+                <div><span class="donor-detail-label">Total Donations</span><span class="donor-detail-value" id="totalDonations">—</span></div>
+                <div><span class="donor-detail-label">Contact Number</span><span class="donor-detail-value" id="contactNumber">—</span></div>
+                <div><span class="donor-detail-label">Email</span><span class="donor-detail-value" id="email">—</span></div>
+                <div><span class="donor-detail-label">City</span><span class="donor-detail-value" id="address">—</span></div>
+            </div>
+            <div class="user-modal-actions">
+                <button type="button" class="btn-secondary" id="closeDonorModalBtn">Close</button>
+            </div>
+        </div>
     </div>
 
     <div id="userEditModal" class="user-modal" aria-hidden="true">

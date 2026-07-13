@@ -59,7 +59,9 @@ function formatRoleLabel(role) {
 }
 
 let allUsers = [];
+let allDonors = [];
 let currentAdminId = null;
+const userNameById = new Map();
 
 
 // --- Data Population Functions ---
@@ -86,19 +88,321 @@ async function populateStats() {
 }
 
 async function populateDonorsTable() {
-    const donors = await fetchData('/api/admin/donors');
-    const tableBody = document.querySelector('#donors-table tbody');
-    if (!tableBody) return;
-    tableBody.innerHTML = '';
-    donors.forEach(donor => {
-        const row = tableBody.insertRow();
+    const tbody = document.getElementById('donors-table-body');
+    if (!tbody) return;
+
+    tbody.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
+
+    try {
+        const [donors, stats] = await Promise.all([
+            adminApi.getDonors(),
+            adminApi.getStats().catch(() => null),
+        ]);
+        allDonors = Array.isArray(donors) ? donors : [];
+        renderDonorStats(allDonors, stats);
+        renderBloodTypeStats(allDonors);
+        renderDonorsTable(allDonors);
+    } catch (error) {
+        console.error('Failed to load donor data:', error);
+        tbody.innerHTML = '<tr><td colspan="7">Failed to load donors. Please refresh.</td></tr>';
+        throw error;
+    }
+}
+
+function renderDonorStats(donors, stats = null) {
+    const total = donors.length;
+    const active = donors.filter(
+        (d) => d.last_donated && new Date(Date.now() - 365 * 24 * 60 * 60 * 1000) < new Date(d.last_donated)
+    ).length;
+    const upcoming = stats?.upcoming_donations ?? donors.reduce((sum, d) => sum + (d.upcoming_donations || 0), 0);
+
+    const totalEl = document.getElementById('total-donors');
+    const activeEl = document.getElementById('active-donors');
+    const upcomingEl = document.getElementById('upcoming-donations');
+    const pendingEl = document.getElementById('pending-verifications');
+
+    if (totalEl) totalEl.textContent = String(total);
+    if (activeEl) activeEl.textContent = String(active);
+    if (upcomingEl) upcomingEl.textContent = String(upcoming);
+    if (pendingEl) pendingEl.textContent = String(stats?.pending_verifications ?? 0);
+}
+
+function renderBloodTypeStats(donors) {
+    const container = document.getElementById('blood-type-stats');
+    if (!container) return;
+
+    container.innerHTML = '';
+    const counts = donors.reduce((acc, d) => {
+        const bt = d.blood_type || 'Unknown';
+        acc[bt] = (acc[bt] || 0) + 1;
+        return acc;
+    }, {});
+
+    const colorMap = {
+        'A+': '#FF6B6B', 'A-': '#FF8E8E',
+        'B+': '#45B7D1', 'B-': '#6ECFF5',
+        'AB+': '#FFEEAD', 'AB-': '#FFF3C4',
+        'O+': '#4ECDC4', 'O-': '#7BDFD9',
+        Unknown: '#9CA3AF',
+    };
+
+    Object.entries(counts).forEach(([bloodType, count]) => {
+        const card = document.createElement('div');
+        card.className = 'stat-card';
+        const color = colorMap[bloodType] || '#9CA3AF';
+        card.innerHTML = `
+            <div class="stat-icon"><i class="fas fa-tint" style="color: ${color};"></i></div>
+            <div class="stat-number">${count}</div>
+            <div class="stat-label">${escapeHtml(bloodType)}</div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function renderDonorsTable(donors) {
+    const tbody = document.getElementById('donors-table-body');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+    if (!donors.length) {
+        tbody.innerHTML = '<tr><td colspan="7">No donors found.</td></tr>';
+        return;
+    }
+
+    donors.forEach((donor) => {
+        const row = tbody.insertRow();
+        const joined = donor.created_at ? new Date(donor.created_at).toLocaleDateString() : 'N/A';
+        const isActive = donor.last_donated
+            && new Date(Date.now() - 365 * 24 * 60 * 60 * 1000) < new Date(donor.last_donated);
+        const statusClass = isActive ? 'status-completed' : 'status-pending';
+
         row.innerHTML = `
             <td>${donor.id}</td>
-            <td>${donor.full_name}</td>
-            <td>${donor.email}</td>
-            <td>${donor.blood_type}</td>
-            <td><span class="status-badge status-active">Active</span></td>
+            <td>${escapeHtml(donor.full_name)}</td>
+            <td>${escapeHtml(donor.blood_type || 'N/A')}</td>
+            <td>${joined}</td>
+            <td>${escapeHtml(donor.phone_number || 'N/A')}</td>
+            <td><span class="status-badge ${statusClass}">${isActive ? 'Active' : 'Inactive'}</span></td>
+            <td>
+                <button type="button" class="action-btn view-btn" data-donor-id="${donor.id}">
+                    <i class="fas fa-eye"></i> View
+                </button>
+            </td>
         `;
+    });
+}
+
+function openDonorDetailsModal(donorId) {
+    const donor = allDonors.find((item) => item.id === donorId);
+    if (!donor) return;
+
+    const lastDonated = donor.last_donated
+        ? new Date(donor.last_donated).toLocaleDateString()
+        : 'Never';
+    const isActive = donor.last_donated
+        && new Date(Date.now() - 365 * 24 * 60 * 60 * 1000) < new Date(donor.last_donated);
+
+    document.getElementById('donorId').textContent = donor.id;
+    document.getElementById('donorName').textContent = donor.full_name || 'N/A';
+    document.getElementById('bloodType').textContent = donor.blood_type || 'N/A';
+    document.getElementById('donorStatus').textContent = isActive ? 'Active' : 'Inactive';
+    document.getElementById('lastDonation').textContent = lastDonated;
+    document.getElementById('totalDonations').textContent = String(donor.total_donations ?? 0);
+    document.getElementById('contactNumber').textContent = donor.phone_number || 'N/A';
+    document.getElementById('email').textContent = donor.email || 'N/A';
+    document.getElementById('address').textContent = donor.city || 'N/A';
+
+    const modal = document.getElementById('donorDetailsModal');
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeDonorDetailsModal() {
+    const modal = document.getElementById('donorDetailsModal');
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+}
+
+function setupDonorManagement() {
+    const donorsTable = document.getElementById('donors-table');
+    const closeDonorModalBtn = document.getElementById('closeDonorModalBtn');
+    const donorModal = document.getElementById('donorDetailsModal');
+
+    if (donorsTable) {
+        donorsTable.addEventListener('click', (event) => {
+            const viewBtn = event.target.closest('.view-btn');
+            if (viewBtn) {
+                openDonorDetailsModal(Number(viewBtn.dataset.donorId));
+            }
+        });
+    }
+
+    if (closeDonorModalBtn) {
+        closeDonorModalBtn.addEventListener('click', closeDonorDetailsModal);
+    }
+
+    if (donorModal) {
+        donorModal.addEventListener('click', (event) => {
+            if (event.target === donorModal) {
+                closeDonorDetailsModal();
+            }
+        });
+    }
+}
+
+async function populateSecuritySection() {
+    await Promise.all([
+        populateSecurityStats(),
+        populateAuditLogs(),
+    ]);
+}
+
+async function populateSecurityStats() {
+    try {
+        const stats = await adminApi.getSecurityStats();
+        document.getElementById('active-users-count').textContent = stats.active_users || 0;
+        document.getElementById('login-attempts-count').textContent = stats.total_login_attempts || 0;
+        document.getElementById('security-alerts-count').textContent = stats.recent_security_alerts || 0;
+        document.getElementById('system-integrity').textContent = `${stats.system_integrity || 0}%`;
+    } catch (error) {
+        console.error('Failed to fetch security stats:', error);
+        ['active-users-count', 'login-attempts-count', 'security-alerts-count', 'system-integrity']
+            .forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '—';
+            });
+        throw error;
+    }
+}
+
+async function populateAuditLogs() {
+    const tbody = document.getElementById('audit-log-body');
+    if (!tbody) return;
+
+    try {
+        const users = await adminApi.getUsers();
+        userNameById.clear();
+        (Array.isArray(users) ? users : []).forEach((user) => {
+            if (user && typeof user.id !== 'undefined') {
+                userNameById.set(user.id, user.full_name || user.email || `User #${user.id}`);
+            }
+        });
+
+        const logs = await adminApi.getRecentSecurityEvents(20);
+        const filtered = (Array.isArray(logs) ? logs : []).filter((log) => log && log.location !== 'logout');
+        renderAuditLogs(filtered);
+    } catch (error) {
+        console.error('Failed to fetch audit logs:', error);
+        tbody.innerHTML = '<tr><td colspan="5">Failed to load audit logs. Please refresh.</td></tr>';
+        throw error;
+    }
+}
+
+function renderAuditLogs(logs) {
+    const tbody = document.getElementById('audit-log-body');
+    if (!tbody) return;
+
+    if (!logs.length) {
+        tbody.innerHTML = '<tr><td colspan="5">No audit logs found.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = logs.map((log) => {
+        const date = log.login_time ? new Date(log.login_time) : new Date();
+        const isSuccess = String(log.status).toLowerCase() === 'success';
+        const statusClass = isSuccess ? 'status-success' : 'status-failed';
+        const displayName = userNameById.get(log.user_id) || (log.user_id ? `User #${log.user_id}` : 'System');
+
+        return `
+            <tr>
+                <td>${log.id ?? '—'}</td>
+                <td>${escapeHtml(displayName)}</td>
+                <td>${escapeHtml(log.ip_address || 'N/A')}</td>
+                <td><span class="status-badge ${statusClass}">${isSuccess ? 'Success' : 'Failed'}</span></td>
+                <td>${formatDateTime(log.login_time)}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+const SECTION_META = {
+    'donor-management': {
+        title: 'Donor Management',
+        description: 'Track donor counts, activity, and blood type distribution across the network.',
+    },
+    'blood-bank': {
+        title: 'Blood Bank Management',
+        description: 'Overview of inventory levels, transfers, and testing status across facilities.',
+    },
+    requests: {
+        title: 'Drive Management',
+        description: 'Monitor upcoming, active, and completed blood drives across the platform.',
+    },
+    'user-management': {
+        title: 'User Management',
+        description: 'View, filter, edit roles, and manage all registered platform users.',
+    },
+    'system-usage': {
+        title: 'System Monitoring',
+        description: 'Live app CPU, RAM, and server network activity for production health checks.',
+    },
+    security: {
+        title: 'Security Management',
+        description: 'Monitor login activity, security alerts, and platform integrity from one view.',
+    },
+};
+
+function updateAdminHero(sectionId) {
+    const meta = SECTION_META[sectionId] || SECTION_META['donor-management'];
+    const titleEl = document.getElementById('admin-hero-title');
+    const descEl = document.getElementById('admin-hero-desc');
+    const eyebrowEl = document.getElementById('admin-hero-eyebrow');
+
+    if (titleEl) titleEl.textContent = meta.title;
+    if (descEl) descEl.textContent = meta.description;
+    if (eyebrowEl) eyebrowEl.textContent = 'Admin Dashboard';
+}
+
+function showDashboardSection(sectionId) {
+    const sections = document.querySelectorAll('.dashboard-section');
+    const links = document.querySelectorAll('.sidebar-nav .sidebar-link[href^="#"]');
+    const targetId = SECTION_META[sectionId] ? sectionId : 'donor-management';
+
+    sections.forEach((section) => {
+        section.classList.toggle('is-active', section.id === targetId);
+    });
+
+    links.forEach((link) => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${targetId}`);
+    });
+
+    updateAdminHero(targetId);
+    history.replaceState(null, '', `#${targetId}`);
+
+    if (targetId === 'system-usage') {
+        startSystemMonitoring();
+    } else {
+        stopSystemMonitoring();
+    }
+}
+
+function setupSidebarNavigation() {
+    const links = document.querySelectorAll('.sidebar-nav .sidebar-link[href^="#"]');
+    const initialSection = window.location.hash.slice(1) || 'donor-management';
+
+    links.forEach((link) => {
+        link.addEventListener('click', (event) => {
+            event.preventDefault();
+            const targetId = link.getAttribute('href').slice(1);
+            if (!document.getElementById(targetId)) return;
+            showDashboardSection(targetId);
+        });
+    });
+
+    showDashboardSection(initialSection);
+
+    window.addEventListener('hashchange', () => {
+        showDashboardSection(window.location.hash.slice(1) || 'donor-management');
     });
 }
 
@@ -139,19 +443,7 @@ async function populateRequestsTable() {
 }
 
 async function populateLoginActivityTable() {
-    const activities = await fetchData('/api/admin/login-activity');
-    const tableBody = document.querySelector('#login-activity-table tbody');
-    if (!tableBody) return;
-    tableBody.innerHTML = '';
-    activities.forEach(activity => {
-        const row = tableBody.insertRow();
-        row.innerHTML = `
-            <td>${activity.user_id ?? '—'}</td>
-            <td>${formatDateTime(activity.login_time)}</td>
-            <td>${activity.ip_address || 'N/A'}</td>
-            <td><span class="status-badge status-${(activity.status || '').toLowerCase()}">${activity.status || ''}</span></td>
-        `;
-    });
+    await populateSecuritySection();
 }
 
 function renderUserStats(users) {
@@ -399,12 +691,9 @@ function stopSystemMonitoring() {
     }
 }
 
-// Scroll to section function
+// Show a dashboard section by id (used for deep links)
 function scrollToSection(sectionId) {
-    const section = document.getElementById(sectionId);
-    if (section) {
-        section.scrollIntoView({ behavior: 'smooth' });
-    }
+    showDashboardSection(sectionId);
 }
 
 // --- Dashboard Initialization ---
@@ -424,9 +713,11 @@ async function initializeDashboard() {
         console.warn('Some dashboard widgets failed to load:', failures);
         showMessage('Some dashboard data failed to load. Other sections are shown.', 'warning');
     }
-    
-    // Start system monitoring
-    startSystemMonitoring();
+
+    // Monitoring starts only when the Monitoring section is active
+    if (document.getElementById('system-usage')?.classList.contains('is-active')) {
+        startSystemMonitoring();
+    }
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -446,6 +737,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     currentAdminId = user.id;
     setupUserManagement();
+    setupDonorManagement();
+    setupSidebarNavigation();
 
     // Attach logout listener
     document.getElementById('logoutBtn').addEventListener('click', async (e) => {

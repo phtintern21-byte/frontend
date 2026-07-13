@@ -60,7 +60,24 @@
 }
 
 .dashboard-section {
+    display: none;
     scroll-margin-top: 1.25rem;
+}
+
+.dashboard-section.is-active {
+    display: block;
+    animation: adminSectionIn 0.22s ease;
+}
+
+@keyframes adminSectionIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .section-panel {
@@ -348,6 +365,35 @@
 .action-btn.delete-btn {
     background: #fee2e2;
     color: #991b1b;
+}
+
+.action-btn.view-btn {
+    background: rgba(var(--primary-rgb), 0.1);
+    color: var(--primary-color);
+}
+
+.donor-modal-content {
+    max-width: 560px;
+}
+
+.donor-detail-grid {
+    display: grid;
+    gap: 0.85rem;
+    margin-bottom: 1.1rem;
+}
+
+.donor-detail-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 0.2rem;
+}
+
+.donor-detail-value {
+    display: block;
+    color: var(--text-primary);
+    font-size: 0.92rem;
 }
 
 .user-modal {
