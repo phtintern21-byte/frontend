@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Donate Blood</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <style>
+        .donate-hero {
+            padding: calc(var(--navbar-height, 70px) + 40px) 20px 40px;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe3e3 100%);
+            text-align: center;
+            border-bottom: 1px solid var(--border-color, #e9ecef);
+        }
+
+        .donate-hero .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            color: var(--primary-color, #c81e2b);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(200, 30, 43, 0.15);
+            margin-bottom: 16px;
+        }
+
+        .donate-hero h1 {
+            color: #1a1a1a;
+            font-size: 2.75rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .donate-hero h1 span {
+            color: var(--primary-color, #c81e2b);
+        }
+
+        .donate-hero p {
+            color: var(--text-secondary, #495057);
+            font-size: 1.15rem;
+            max-width: 650px;
+            margin: 0 auto 24px;
+            line-height: 1.6;
+        }
+
+        .donate-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .donate-container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 40px 20px 60px;
+        }
+
+        .donate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .donate-card {
+            background: #fff;
+            border: 1px solid var(--border-color, #e9ecef);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .donate-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+            border-color: rgba(200, 30, 43, 0.3);
+        }
+
+        .donate-card-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: rgba(200, 30, 43, 0.1);
+            color: var(--primary-color, #c81e2b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .donate-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+
+        .donate-card p {
+            color: var(--text-secondary, #495057);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .impact-strip {
+            background: linear-gradient(135deg, var(--primary-color, #c81e2b) 0%, #a1141f 100%);
+            color: #fff;
+            border-radius: 16px;
+            padding: 36px 30px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 12px 30px rgba(200, 30, 43, 0.25);
+        }
+
+        .impact-strip h2 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .impact-strip p {
+            font-size: 1.05rem;
+            max-width: 700px;
+            margin: 0 auto 20px;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .impact-strip .btn-white {
+            background: #fff;
+            color: var(--primary-color, #c81e2b);
+            font-weight: 700;
+            padding: 10px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .impact-strip .btn-white:hover {
+            background: #f8f9fa;
+            transform: scale(1.03);
+        }
+
+        @media (max-width: 600px) {
+            .donate-hero h1 { font-size: 2rem; }
+            .donate-hero p { font-size: 1rem; }
+            .donate-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" aria-label="Primary">
+        <a href="index.html" class="logo">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <div class="logo-text">
+                <span class="logo-name">Code<strong class="brand-accent">Red</strong></span>
+                <span class="logo-tagline">Blood donation network</span>
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="codeRed.html"><i class="fas fa-circle-info"></i> About</a>
+            <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
+            <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
+            <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="tel:1800123733" class="btn btn-outline nav-helpline" title="24/7 Emergency Blood Helpline"><i class="fas fa-phone-alt"></i> Helpline</a>
+            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
+            <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
+            <a href="#" id="logoutLink" class="btn btn-outline nav-cta" style="display: none;"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="donate-hero">
+        <div class="hero-badge">
+            <i class="fas fa-hand-holding-heart"></i>
+            <span>Life Saver Network</span>
+        </div>
+        <h1>Donate Blood & <span>Save Lives</span></h1>
+        <p>Every donation can save up to 3 lives. Join our community of voluntary donors and help those in critical need.</p>
+        <div class="donate-actions">
+            <a href="findDonor.html" class="btn btn-primary">
+                <i class="fas fa-search-location"></i> Find Nearest Blood Drive
+            </a>
+            <a href="donationProcess.html" class="btn btn-outline">
+                <i class="fas fa-book-medical"></i> Donation Guidelines
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="donate-container">
+        <!-- 3 Pathway Cards -->
+        <div class="donate-grid">
+            <div class="donate-card">
+                <div>
+                    <div class="donate-card-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <h3>1. Eligibility Check</h3>
+                    <p>Learn about age (18–65), minimum weight (45 kg), and simple health criteria before stepping into a donation booth.</p>
+                </div>
+                <a href="donationProcess.html" class="btn btn-outline btn-sm">Check Criteria <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+            <div class="donate-card">
+                <div>
+                    <div class="donate-card-icon">
+                        <i class="fas fa-hospital-user"></i>
+                    </div>
+                    <h3>2. Connect with Patients</h3>
+                    <p>Search active urgent patient blood requests or registered blood banks in your locality needing your blood type right now.</p>
+                </div>
+                <a href="findDonor.html" class="btn btn-primary btn-sm">Find Requests <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+            <div class="donate-card">
+                <div>
+                    <div class="donate-card-icon">
+                        <i class="fas fa-dna"></i>
+                    </div>
+                    <h3>3. Blood Compatibility</h3>
+                    <p>Discover who you can safely donate blood to and who can receive your platelets or red blood cells.</p>
+                </div>
+                <a href="bloodCompatibility.html" class="btn btn-outline btn-sm">View Chart <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <!-- Impact Strip -->
+        <section class="impact-strip">
+            <h2>Your Single Donation Makes All the Difference</h2>
+            <p>Every two seconds, someone in India needs blood. From accident victims to cancer patients and emergency surgeries, your blood donation keeps families together.</p>
+            <a href="hostBloodDrive.html" class="btn-white">
+                <i class="fas fa-calendar-plus"></i> Host or Join a Blood Drive
+            </a>
+        </section>
+    </main>
+
+    <!-- Utility & UI Scripts -->
+    <script src="js/utils.js" type="module"></script>
+    <script src="js/api.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <script src="js/ui.js" defer></script>
+</body>
+</html>

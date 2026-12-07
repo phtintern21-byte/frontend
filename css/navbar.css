@@ -232,22 +232,80 @@
     transform: translateY(-2px);
 }
 
-.nav-actions #logoutLink {
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    font-weight: 500;
-    padding: 0.45rem 0.75rem;
-    border-radius: var(--radius-sm);
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    transition: all 0.3s var(--ease-out);
+/* ── Top Navigation Bar: Dashboard & Sign Out Buttons (White Background + CodeRed Dark Red Text/Icons) ── */
+.navbar .nav-actions #navDashboardLink,
+.navbar .nav-actions #logoutLink,
+.nav-actions #navDashboardLink,
+.nav-actions #logoutLink,
+.navbar #navDashboardLink,
+.navbar #logoutLink,
+#navDashboardLink,
+#logoutLink {
+    background: #ffffff !important;
+    color: var(--primary-color, #B3263A) !important;
+    border: 1.5px solid rgba(var(--primary-rgb, 179, 38, 58), 0.32) !important;
+    font-size: 0.825rem !important;
+    font-weight: 600 !important;
+    padding: 0.5rem 1.15rem !important;
+    border-radius: var(--radius-full, 9999px) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(179, 38, 58, 0.08) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.4rem !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    transition: all 0.3s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) !important;
 }
 
-.nav-actions #logoutLink:hover {
-    color: var(--primary-color);
-    background: var(--primary-light);
+.navbar .nav-actions #navDashboardLink i,
+.navbar .nav-actions #logoutLink i,
+.nav-actions #navDashboardLink i,
+.nav-actions #logoutLink i,
+.navbar #navDashboardLink i,
+.navbar #logoutLink i,
+#navDashboardLink i,
+#logoutLink i {
+    color: var(--primary-color, #B3263A) !important;
+    transition: color 0.3s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) !important;
+}
+
+.navbar .nav-actions #navDashboardLink:hover,
+.navbar .nav-actions #logoutLink:hover,
+.nav-actions #navDashboardLink:hover,
+.nav-actions #logoutLink:hover,
+.navbar #navDashboardLink:hover,
+.navbar #logoutLink:hover,
+#navDashboardLink:hover,
+#logoutLink:hover {
+    background: var(--primary-light, #FCECEF) !important;
+    color: var(--primary-hover, #972132) !important;
+    border-color: var(--primary-color, #B3263A) !important;
+    box-shadow: 0 6px 18px rgba(179, 38, 58, 0.18) !important;
+    transform: translateY(-2px) !important;
+}
+
+.navbar .nav-actions #navDashboardLink:hover i,
+.navbar .nav-actions #logoutLink:hover i,
+.nav-actions #navDashboardLink:hover i,
+.nav-actions #logoutLink:hover i,
+.navbar #navDashboardLink:hover i,
+.navbar #logoutLink:hover i,
+#navDashboardLink:hover i,
+#logoutLink:hover i {
+    color: var(--primary-hover, #972132) !important;
+}
+
+.navbar .nav-actions #navDashboardLink:active,
+.navbar .nav-actions #logoutLink:active,
+.nav-actions #navDashboardLink:active,
+.nav-actions #logoutLink:active,
+.navbar #navDashboardLink:active,
+.navbar #logoutLink:active,
+#navDashboardLink:active,
+#logoutLink:active {
+    transform: translateY(0) !important;
+    box-shadow: 0 2px 6px rgba(179, 38, 58, 0.12) !important;
 }
 
 /* ── Hamburger ── */

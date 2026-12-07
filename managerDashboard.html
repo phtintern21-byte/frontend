@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRed - Manager Console & Email Automation</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link rel="stylesheet" href="css/app-shell.css">
+    <link rel="stylesheet" href="css/manager.css">
+</head>
+<body class="app-shell">
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <a href="index.html" class="app-brand">
+                <i class="fas fa-heartbeat" style="color: var(--primary-color);"></i>
+                <div class="app-brand-text">
+                    <span class="app-brand-name">Code<em>Red</em></span>
+                    <span class="app-brand-sub">Manager Console</span>
+                </div>
+            </a>
+            <p class="app-sidebar-label">Operations</p>
+            <nav class="sidebar-nav">
+                <a href="#overview" class="sidebar-link active"><i class="fas fa-chart-line"></i> Overview</a>
+                <a href="#email-management-section" class="sidebar-link"><i class="fas fa-envelope-open-text"></i> Email Control</a>
+                <a href="#template-preview-section" class="sidebar-link"><i class="fas fa-eye"></i> Template Previews</a>
+                <a href="#email-history-section" class="sidebar-link"><i class="fas fa-history"></i> Email Delivery Log</a>
+                <a href="#drive-form-section" class="sidebar-link"><i class="fas fa-calendar-plus"></i> Blood Drives</a>
+                <a href="dashboard.html" class="sidebar-link"><i class="fas fa-id-badge"></i> Donor Dashboard</a>
+                <a href="findDonor.html" class="sidebar-link"><i class="fas fa-search-location"></i> Find Donors</a>
+                <a href="adminDashboard.html" class="sidebar-link"><i class="fas fa-user-shield"></i> Admin Console</a>
+                <a href="adminDashboard.html#outreach" class="sidebar-link"><i class="fas fa-bullhorn"></i> Outreach Hub</a>
+            </nav>
+            <div class="app-sidebar-foot">
+                <button type="button" class="sidebar-logout" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="app-main admin-main" style="padding: 2rem 2.5rem;">
+            
+            <!-- Dashboard Hero -->
+            <section class="admin-hero" style="margin-bottom: 2rem;">
+                <div>
+                    <span class="admin-eyebrow">Manager Operations & Automation</span>
+                    <h1>Manager Console</h1>
+                    <p>Manage automatic donor email notifications, configure reminder intervals, and review delivery logs.</p>
+                </div>
+                <div class="admin-hero-meta">
+                    <span class="gmail-status-badge">
+                        <i class="fas fa-check-circle"></i> Gmail Active: <strong id="hero-gmail-address" style="margin-left: 3px;">shrushtikulkarni570@gmail.com</strong>
+                    </span>
+                    <span class="admin-pill"><i class="fas fa-user-shield"></i> Manager Role</span>
+                </div>
+            </section>
+
+            <!-- 1. Stats Overview -->
+            <section id="overview" class="mb-4">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-users">0</span>
+                            <span class="stat-label">Registered Donors</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-paper-plane" style="color: #16a34a;"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-emails-sent" style="color: #16a34a;">0</span>
+                            <span class="stat-label">Emails Delivered</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-tint"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-donations">0</span>
+                            <span class="stat-label">Units Collected</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-hand-holding-heart"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="blood-requests">0</span>
+                            <span class="stat-label">Blood Requests</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Email Management & Configuration Section -->
+            <section id="email-management-section" class="email-mgmt-card">
+                <div class="email-mgmt-header">
+                    <div>
+                        <h2><i class="fas fa-cogs" style="color: var(--primary-color);"></i> Automatic Email Triggers & Settings</h2>
+                        <p style="margin: 4px 0 0; color: #64748b; font-size: 0.9rem;">
+                            Configure reminder schedules and automatic triggers. Emails are sent via the official CodeRed Gmail account.
+                        </p>
+                    </div>
+                    <div>
+                        <span class="gmail-status-badge">
+                            <i class="fas fa-envelope"></i> SMTP: smtp.gmail.com (TLS 587)
+                        </span>
+                    </div>
+                </div>
+
+                <form id="emailSettingsForm">
+                    <div class="email-config-grid">
+                        <div class="email-field">
+                            <label for="reminder-interval-select"><i class="fas fa-clock"></i> Routine Reminder Interval</label>
+                            <select id="reminder-interval-select">
+                                <option value="30">Every 30 Days (1 Month)</option>
+                                <option value="60">Every 60 Days (2 Months)</option>
+                                <option value="90" selected>Every 90 Days (3 Months - Standard)</option>
+                                <option value="120">Every 120 Days (4 Months)</option>
+                                <option value="180">Every 180 Days (6 Months)</option>
+                            </select>
+                            <small style="color: #64748b; font-size: 0.8rem; margin-top: 3px;">
+                                Reminders are sent only to eligible donors without recorded donations in this period.
+                            </small>
+                        </div>
+
+                        <div class="email-field">
+                            <label><i class="fas fa-calendar-check"></i> Last Automatic Reminder Run</label>
+                            <input type="text" id="last-reminder-run-display" value="Never" readonly style="background: #f8fafc; color: #475569;">
+                            <small style="color: #64748b; font-size: 0.8rem; margin-top: 3px;">
+                                Background scheduler checks and delivers reminders automatically.
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Toggles for automated trigger types -->
+                    <div class="email-toggle-row">
+                        <label class="email-toggle-item">
+                            <input type="checkbox" id="toggle-welcome-emails" checked>
+                            <span>Immediate Welcome Email (Trigger on Registration)</span>
+                        </label>
+                        <label class="email-toggle-item">
+                            <input type="checkbox" id="toggle-donation-reminders" checked>
+                            <span>Automatic Donation Reminders</span>
+                        </label>
+                        <label class="email-toggle-item">
+                            <input type="checkbox" id="toggle-camp-invites" checked>
+                            <span>Blood Camp Invitations</span>
+                        </label>
+                        <label class="email-toggle-item">
+                            <input type="checkbox" id="toggle-urgent-alerts" checked>
+                            <span>Urgent Blood Request Alerts</span>
+                        </label>
+                    </div>
+
+                    <div class="email-actions-bar">
+                        <button type="submit" class="btn-email-primary" id="saveEmailSettingsBtn">
+                            <i class="fas fa-save"></i> Save Email Settings
+                        </button>
+                        <button type="button" class="btn-email-secondary" id="runRemindersNowBtn">
+                            <i class="fas fa-bolt" style="color: #eab308;"></i> Run Reminder Check Now
+                        </button>
+                        <span id="settings-status-msg" style="font-size: 0.88rem; font-weight: 600; color: #16a34a; display: none;"></span>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 3. Live Template Preview & Test Email Delivery -->
+            <section id="template-preview-section" class="email-mgmt-card">
+                <div class="email-mgmt-header">
+                    <div>
+                        <h2><i class="fas fa-eye" style="color: var(--primary-color);"></i> Responsive Template Previews & Real Test Send</h2>
+                        <p style="margin: 4px 0 0; color: #64748b; font-size: 0.9rem;">
+                            Inspect branded email templates and test live delivery directly to any inbox before automatic broadcast.
+                        </p>
+                    </div>
+                    <!-- Viewport Toggle -->
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <button type="button" class="btn-email-secondary" id="btnPreviewDesktop" style="padding: 0.45rem 0.85rem; font-size: 0.82rem;">
+                            <i class="fas fa-desktop"></i> Desktop (650px)
+                        </button>
+                        <button type="button" class="btn-email-secondary" id="btnPreviewMobile" style="padding: 0.45rem 0.85rem; font-size: 0.82rem;">
+                            <i class="fas fa-mobile-alt"></i> Mobile (380px)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Template Selector Tabs -->
+                <div class="template-tab-bar">
+                    <button type="button" class="template-tab-btn active" data-type="welcome">
+                        <i class="fas fa-heart"></i> 1. Welcome Email
+                    </button>
+                    <button type="button" class="template-tab-btn" data-type="donation_reminder">
+                        <i class="fas fa-bell"></i> 2. Donation Reminder
+                    </button>
+                    <button type="button" class="template-tab-btn" data-type="camp_invitation">
+                        <i class="fas fa-calendar-alt"></i> 3. Camp Invitation
+                    </button>
+                    <button type="button" class="template-tab-btn" data-type="urgent_request">
+                        <i class="fas fa-exclamation-triangle"></i> 4. Urgent Blood Alert
+                    </button>
+                </div>
+
+                <!-- Live Test Send Bar -->
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <label for="test-recipient-email" style="font-size: 0.85rem; font-weight: 600; color: #1e293b; display: block; margin-bottom: 0.3rem;">
+                            <i class="fas fa-paper-plane" style="color: var(--primary-color);"></i> Send Live Test to Real Email:
+                        </label>
+                        <input type="email" id="test-recipient-email" placeholder="e.g. yourname@gmail.com" style="width: 100%; padding: 0.55rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem;">
+                    </div>
+                    <div style="align-self: flex-end;">
+                        <button type="button" class="btn-email-primary" id="sendTestEmailBtn">
+                            <i class="fas fa-envelope-circle-check"></i> Send Real Test Email
+                        </button>
+                    </div>
+                    <div id="test-email-status-msg" style="width: 100%; font-size: 0.85rem; font-weight: 600; display: none;"></div>
+                </div>
+
+                <!-- Preview Frame Stage -->
+                <div class="preview-stage-box">
+                    <div class="preview-frame-wrap desktop" id="previewFrameWrap">
+                        <iframe id="templatePreviewIframe" class="email-preview-iframe" title="CodeRed Branded Email Preview"></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Email Delivery Audit Log Table -->
+            <section id="email-history-section" class="email-mgmt-card">
+                <div class="email-mgmt-header">
+                    <div>
+                        <h2><i class="fas fa-history" style="color: var(--primary-color);"></i> Real Email Delivery History</h2>
+                        <p style="margin: 4px 0 0; color: #64748b; font-size: 0.9rem;">
+                            Live audit trail of all emails dispatched via Gmail SMTP with delivery status, recipient, and timestamps.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        <select id="filter-log-type" style="padding: 0.4rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem;">
+                            <option value="">All Email Types</option>
+                            <option value="welcome">Welcome Emails</option>
+                            <option value="donation_reminder">Donation Reminders</option>
+                            <option value="camp_invitation">Camp Invitations</option>
+                            <option value="urgent_request">Urgent Blood Alerts</option>
+                            <option value="test_welcome">Test Emails</option>
+                        </select>
+                        <button type="button" class="btn-email-secondary" id="refreshEmailLogsBtn" style="padding: 0.45rem 0.85rem; font-size: 0.82rem;">
+                            <i class="fas fa-sync-alt"></i> Refresh Log
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Recipient</th>
+                                <th>Type</th>
+                                <th>Subject</th>
+                                <th>Delivery Status</th>
+                                <th>Dispatched At</th>
+                                <th>Notes / Error</th>
+                            </tr>
+                        </thead>
+                        <tbody id="email-logs-tbody">
+                            <tr><td colspan="6" style="text-align: center; color: #94a3b8; padding: 2rem;">Loading email logs...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 5. Blood Drive Management Section -->
+            <section id="drive-form-section" class="dashboard-main">
+                <h2><i class="fas fa-calendar-plus" style="color: var(--primary-color);"></i> Schedule New Blood Drive</h2>
+                <form id="create-drive-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="manager-name">Manager Name *</label>
+                            <input type="text" id="manager-name" placeholder="e.g. Dr. Rajesh Kumar" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="initiator-name">Initiator / Organization *</label>
+                            <input type="text" id="initiator-name" placeholder="e.g. Red Cross Bangalore Chapter" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="location">Drive Location *</label>
+                            <input type="text" id="location" placeholder="e.g. City Health Center, MG Road" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="start-date">Start Date *</label>
+                            <input type="date" id="start-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="end-date">End Date *</label>
+                            <input type="date" id="end-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="blood-units-collected">Expected / Collected Units</label>
+                            <input type="number" id="blood-units-collected" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="team-size">Team Size (Volunteers)</label>
+                            <input type="number" id="team-size" min="1" value="5">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="coordinators">Coordinators (Comma-separated)</label>
+                            <input type="text" id="coordinators" placeholder="e.g. Anita Sharma, Vikram Singh, Dr. Priya">
+                        </div>
+                    </div>
+                    <button type="submit"><i class="fas fa-plus-circle"></i> Create Blood Drive</button>
+                </form>
+            </section>
+
+            <!-- 6. Existing Blood Drives Table -->
+            <section id="drive-list-section" class="dashboard-main">
+                <h2><i class="fas fa-list-alt" style="color: var(--primary-color);"></i> Existing Blood Drives</h2>
+                <div class="table-container">
+                    <table id="drives-table">
+                        <thead>
+                            <tr>
+                                <th>Manager</th>
+                                <th>Initiator</th>
+                                <th>Location</th>
+                                <th>Date Range</th>
+                                <th>Units</th>
+                                <th>Team Size</th>
+                                <th>Coordinators</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="drives-table-body">
+                            <tr><td colspan="8" style="text-align: center; color: #94a3b8; padding: 1.5rem;">Loading drives...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/ui.js" defer></script>
+    <script type="module" src="js/managerDashboard.js"></script>
+</body>
+</html>

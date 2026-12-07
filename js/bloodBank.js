@@ -1,7 +1,7 @@
 // Try to import from api.js, but fall back to window.API_BASE_URL if needed
 // Import auth service along with API
 import { adminApi, API_BASE_URL as importedBaseUrl } from './api.js';
-import { authService, isAuthenticated } from './auth.js';
+import { authService, isAuthenticated, logout } from './auth.js';
 
 // Use the imported value or fall back to the global one
 const API_BASE_URL = importedBaseUrl || window.API_BASE_URL;
@@ -15,9 +15,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Check if user is authenticated
         if (!isAuthenticated()) {
             // Redirect to login page if not authenticated
-            window.location.href = 'login.html?redirect=bloodBank.html';
+            window.location.replace('login.html?redirect=bloodBank.html');
             return;
         }
+
+        document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+            try {
+                await logout();
+            } catch (error) {
+                console.error('Logout error:', error);
+                sessionStorage.removeItem('currentUser');
+                window.location.replace('login.html');
+            }
+        });
         
         // Only load inventory data if authenticated
         Promise.all([loadBloodBankStats()]).catch(err => {
@@ -25,7 +35,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     } catch (err) {
         console.error('Authentication check failed:', err);
-        window.location.href = 'login.html?redirect=bloodBank.html';
+        window.location.replace('login.html?redirect=bloodBank.html');
     }
 });
 

@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    var BLOOD_TYPES = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+    var BLOOD_TYPES = ['AB+', 'O+', 'A+', 'B+', 'AB-', 'O-', 'A-', 'B-'];
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var backdrop = null;
 
@@ -32,39 +32,249 @@
         });
     }
 
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     function initAuthNav() {
         var loginLink = document.getElementById('loginLink');
         var logoutLink = document.getElementById('logoutLink');
         var registerLink = document.getElementById('registerLink');
+
         if (!loginLink && !logoutLink) return;
 
-        function sync() {
-            var loggedIn = !!sessionStorage.getItem('currentUser');
+        function sync(loggedIn, user) {
+            if (typeof loggedIn !== 'boolean') {
+                loggedIn = !!sessionStorage.getItem('currentUser') || !!localStorage.getItem('currentUser');
+            }
+            if (!user) {
+                try {
+                    user = JSON.parse(sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || 'null');
+                } catch (_) {}
+            }
+
             if (loginLink) loginLink.style.display = loggedIn ? 'none' : '';
-            if (logoutLink) logoutLink.style.display = loggedIn ? 'inline-flex' : 'none';
             if (registerLink) registerLink.style.display = loggedIn ? 'none' : '';
+
+            // Clean up old badges or dashboard links
+            var oldUserBadge = document.getElementById('navUserBadge');
+            if (oldUserBadge) oldUserBadge.remove();
+            var oldDashboardLink = document.getElementById('navDashboardLink');
+            if (oldDashboardLink) oldDashboardLink.remove();
+            var staleNavDashboards = document.querySelectorAll('#dashboardLink, .nav-dashboard-link, .nav-dashboard');
+            staleNavDashboards.forEach(function (el) { el.remove(); });
+
+            if (logoutLink) {
+                logoutLink.style.display = loggedIn ? 'inline-flex' : 'none';
+                if (!logoutLink.classList.contains('nav-cta')) {
+                    logoutLink.classList.add('btn', 'btn-outline', 'nav-cta');
+                }
+                if (!logoutLink.innerHTML.includes('Sign Out')) {
+                    logoutLink.innerHTML = '<i class="fas fa-sign-out-alt"></i> Sign Out';
+                }
+            }
+
+            if (loggedIn && user) {
+                var parentNav = (logoutLink && logoutLink.parentNode) || (loginLink && loginLink.parentNode);
+                if (parentNav) {
+                    // 1. Add user account name / greeting badge
+                    var badge = document.createElement('span');
+                    badge.id = 'navUserBadge';
+                    badge.className = 'nav-user-badge';
+                    badge.style.display = 'inline-flex';
+                    badge.style.alignItems = 'center';
+                    badge.style.gap = '0.4rem';
+                    badge.style.fontWeight = '600';
+                    badge.style.fontSize = '0.88rem';
+                    badge.style.color = 'var(--text-primary, #1e293b)';
+                    badge.style.padding = '0.35rem 0.65rem';
+                    badge.style.borderRadius = '20px';
+                    badge.style.background = 'rgba(179, 38, 58, 0.08)';
+
+                    var displayName = user.full_name || (user.email ? user.email.split('@')[0] : 'Account');
+                    var role = user.role || (user.is_admin ? 'admin' : (user.is_manager ? 'manager' : (user.is_blood_bank ? 'blood_bank' : 'donor')));
+                    badge.innerHTML = '<i class="fas fa-user-circle" style="color: #b3263a; font-size: 1.05rem;"></i> <span>' + escapeHtml(displayName) + '</span>';
+
+                    // 2. Add role-appropriate dashboard shortcut link
+                    var dashLink = document.createElement('a');
+                    dashLink.id = 'navDashboardLink';
+                    dashLink.className = 'btn btn-outline nav-cta';
+                    dashLink.style.display = 'inline-flex';
+                    dashLink.style.alignItems = 'center';
+                    dashLink.style.gap = '0.35rem';
+
+                    if (role === 'admin' || role === 'manager') {
+                        dashLink.href = 'adminDashboard.html';
+                        dashLink.innerHTML = '<i class="fas fa-shield-alt"></i> Console';
+                    } else if (role === 'blood_bank') {
+                        dashLink.href = 'bloodBankDashboard.html';
+                        dashLink.innerHTML = '<i class="fas fa-hospital"></i> Bank Dashboard';
+                    } else {
+                        dashLink.href = 'dashboard.html';
+                        dashLink.innerHTML = '<i class="fas fa-gauge"></i> Dashboard';
+                    }
+
+                    if (logoutLink) {
+                        parentNav.insertBefore(badge, logoutLink);
+                        parentNav.insertBefore(dashLink, logoutLink);
+                    } else {
+                        parentNav.appendChild(badge);
+                        parentNav.appendChild(dashLink);
+                    }
+                }
+            }
         }
 
         sync();
-        window.addEventListener('storage', sync);
+        window.addEventListener('storage', function () { sync(); });
+
+        // Verify with backend session to keep navbar accurately synced across tabs
+        var token = null;
+        try {
+            token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        } catch (_) {}
+        var reqHeaders = { 'Cache-Control': 'no-cache' };
+        if (token) {
+            reqHeaders['Authorization'] = 'Bearer ' + token;
+        }
+
+        fetch('/api/me', { credentials: 'include', cache: 'no-store', headers: reqHeaders })
+            .then(function (res) {
+                if (res.ok) {
+                    return res.json().then(function (user) {
+                        try {
+                            var serialized = JSON.stringify(user);
+                            sessionStorage.setItem('currentUser', serialized);
+                            localStorage.setItem('currentUser', serialized);
+                            var tokenVal = user.token || user.session_token;
+                            if (tokenVal) {
+                                sessionStorage.setItem('token', tokenVal);
+                                localStorage.setItem('token', tokenVal);
+                            }
+                        } catch (_) {}
+                        sync(true, user);
+                    });
+                } else {
+                    try {
+                        sessionStorage.removeItem('currentUser');
+                        localStorage.removeItem('currentUser');
+                        localStorage.removeItem('token');
+                    } catch (_) {}
+                    sync(false, null);
+                    // Check if unauthenticated or session has expired while on a protected page
+                    if (res.status === 401) {
+                        var page = getCurrentPage();
+                        var protectedPages = [
+                            'dashboard.html', 'admindashboard.html', 'managerdashboard.html',
+                            'bloodbankdashboard.html', 'donormanagement.html', 'security.html',
+                            'bloodbank.html', 'requests.html'
+                        ];
+                        if (protectedPages.indexOf(page) !== -1) {
+                            res.json().then(function (err) {
+                                var isExpired = err && (err.code === 'SESSION_EXPIRED' || (err.detail && err.detail.toLowerCase().includes('expired')));
+                                window.location.replace('login.html?redirect=' + encodeURIComponent(page) + (isExpired ? '&expired=1' : ''));
+                            }).catch(function () {
+                                window.location.replace('login.html?redirect=' + encodeURIComponent(page));
+                            });
+                        }
+                    }
+                }
+            })
+            .catch(function () {
+                // Keep local state on network error
+            });
+
+        // Browser Back / Forward button bfcache security guard
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted || (window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0]?.type === 'back_forward')) {
+                sync();
+                fetch('/api/me', { credentials: 'include', cache: 'no-store', headers: reqHeaders })
+                    .then(function (res) {
+                        if (res.ok) {
+                            return res.json().then(function (user) {
+                                sync(true, user);
+                            });
+                        } else {
+                            sync(false, null);
+                            var page = getCurrentPage();
+                            var protectedPages = [
+                                'dashboard.html', 'admindashboard.html', 'managerdashboard.html',
+                                'bloodbankdashboard.html', 'donormanagement.html', 'security.html',
+                                'bloodbank.html', 'requests.html'
+                            ];
+                            if (protectedPages.indexOf(page) !== -1) {
+                                window.location.replace('login.html?redirect=' + encodeURIComponent(page));
+                            }
+                        }
+                    }).catch(function () {});
+            }
+        });
+    }
+
+    function clearClientSession() {
+        try {
+            sessionStorage.removeItem('currentUser');
+            sessionStorage.clear();
+            var eligTime = localStorage.getItem('codered_eligibility_last_time');
+            var eligStatus = localStorage.getItem('codered_eligibility_last_status');
+            var eligState = localStorage.getItem('codered_eligibility_state');
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            localStorage.clear();
+            if (eligTime) localStorage.setItem('codered_eligibility_last_time', eligTime);
+            if (eligStatus) localStorage.setItem('codered_eligibility_last_status', eligStatus);
+            if (eligState) localStorage.setItem('codered_eligibility_state', eligState);
+            document.cookie = 'token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+            document.cookie = 'token=; Path=/; Domain=' + window.location.hostname + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+            document.cookie = 'session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+            document.cookie = 'session_token=; Path=/; Domain=' + window.location.hostname + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+        } catch (_) {}
     }
 
     function initLogoutLink() {
-        var link = document.getElementById('logoutLink');
-        if (!link || link.dataset.bound) return;
-        link.dataset.bound = '1';
-        link.addEventListener('click', function (e) {
-            e.preventDefault();
-            if (window.authService && typeof window.authService.logout === 'function') {
-                window.authService.logout();
-                return;
-            }
-            fetch('/api/logout', { method: 'POST', credentials: 'include' })
-                .catch(function () {})
-                .finally(function () {
-                    sessionStorage.removeItem('currentUser');
-                    window.location.href = 'index.html';
-                });
+        var triggers = document.querySelectorAll('#logoutLink, #logoutBtn, .sidebar-logout, .btn-logout, [data-action="logout"]');
+        triggers.forEach(function (link) {
+            if (!link || link.dataset.boundLogout) return;
+            link.dataset.boundLogout = '1';
+
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (link.dataset.loggingOut === '1') return;
+                link.dataset.loggingOut = '1';
+
+                var finishLocal = function () {
+                    clearClientSession();
+                    window.location.replace('login.html?logged_out=1');
+                };
+
+                if (typeof window.logout === 'function') {
+                    Promise.resolve(window.logout()).catch(finishLocal);
+                    return;
+                }
+
+                if (window.authService && typeof window.authService.logout === 'function') {
+                    Promise.resolve(window.authService.logout()).catch(finishLocal);
+                    return;
+                }
+
+                import('/js/auth.js')
+                    .then(function (m) {
+                        return (m && typeof m.logout === 'function') ? m.logout() : finishLocal();
+                    })
+                    .catch(function () {
+                        return fetch('/api/logout', {
+                            method: 'POST',
+                            credentials: 'include',
+                            cache: 'no-store',
+                        }).finally(finishLocal);
+                    });
+            });
         });
     }
 
@@ -107,6 +317,8 @@
                     var isAction = child.classList.contains('btn') ||
                         child.classList.contains('nav-cta') ||
                         child.classList.contains('nav-donate') ||
+                        child.classList.contains('nav-dashboard') ||
+                        child.id === 'dashboardLink' ||
                         child.id === 'logoutLink';
                     (isAction ? actions : menu).appendChild(child);
                 });
@@ -368,6 +580,18 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        try {
+            var notice = sessionStorage.getItem('login_notice');
+            if (notice) {
+                sessionStorage.removeItem('login_notice');
+                import('./utils.js').then(function (m) {
+                    if (m && typeof m.showMessage === 'function') {
+                        m.showMessage(notice, 'success');
+                    }
+                }).catch(function () {});
+            }
+        } catch (_) {}
+
         if (!isAppShell()) {
             initNavbarStructure();
             initMobileNav();
@@ -385,9 +609,198 @@
         initButtonRipple();
         initSmoothAnchors();
         initCardTilt();
+        initFloatingHelpline();
+        initCookieConsent();
     });
 
+    function initFloatingHelpline() {
+        document.addEventListener('click', function (e) {
+            var toggleBtn = e.target.closest('.floating-helpline-btn');
+            var closeBtn = e.target.closest('.floating-menu-close');
+            var menu = document.querySelector('.floating-helpline-menu');
+
+            if (toggleBtn) {
+                e.preventDefault();
+                if (menu) menu.classList.toggle('active');
+                return;
+            }
+
+            if (closeBtn) {
+                e.preventDefault();
+                if (menu) menu.classList.remove('active');
+                return;
+            }
+
+            if (menu && menu.classList.contains('active') && !e.target.closest('.floating-helpline-container')) {
+                menu.classList.remove('active');
+            }
+        });
+    }
+
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closeAllNavs();
+        if (e.key === 'Escape') {
+            closeAllNavs();
+            var menu = document.querySelector('.floating-helpline-menu');
+            if (menu) menu.classList.remove('active');
+        }
     });
+
+    function initCookieConsent() {
+        function getConsentCookie() {
+            try {
+                var match = document.cookie.match(/(?:^|;\s*)codered_cookie_consent=([^;]+)/);
+                if (match) return decodeURIComponent(match[1]);
+                return localStorage.getItem('codered_cookie_consent');
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function setConsentCookie(choice) {
+            try {
+                var maxAge = 365 * 24 * 60 * 60; // 1 year
+                document.cookie = 'codered_cookie_consent=' + encodeURIComponent(choice) + '; Path=/; Max-Age=' + maxAge + '; SameSite=Lax';
+                localStorage.setItem('codered_cookie_consent', choice);
+            } catch (_) {}
+        }
+
+        // If user has already made a choice (Accept or Reject), do not show banner
+        if (getConsentCookie()) return;
+
+        // Prevent duplicate banner insertion
+        if (document.getElementById('codered-cookie-consent-banner')) return;
+
+        var banner = document.createElement('div');
+        banner.id = 'codered-cookie-consent-banner';
+        banner.setAttribute('role', 'dialog');
+        banner.setAttribute('aria-live', 'polite');
+        banner.setAttribute('aria-label', 'Cookie Consent Notice');
+        banner.innerHTML = [
+            '<style>',
+            '#codered-cookie-consent-banner {',
+            '  position: fixed;',
+            '  bottom: 20px;',
+            '  left: 50%;',
+            '  transform: translateX(-50%);',
+            '  width: min(680px, calc(100% - 32px));',
+            '  background: #ffffff;',
+            '  color: #1e293b;',
+            '  border-radius: 12px;',
+            '  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(179, 38, 58, 0.15);',
+            '  padding: 16px 20px;',
+            '  z-index: 99999;',
+            '  display: flex;',
+            '  align-items: center;',
+            '  justify-content: space-between;',
+            '  gap: 16px;',
+            '  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;',
+            '  animation: coderedCookieSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;',
+            '}',
+            '@keyframes coderedCookieSlideUp {',
+            '  from { opacity: 0; transform: translate(-50%, 20px); }',
+            '  to { opacity: 1; transform: translate(-50%, 0); }',
+            '}',
+            '#codered-cookie-consent-banner.closing {',
+            '  opacity: 0;',
+            '  transform: translate(-50%, 20px);',
+            '  transition: opacity 0.25s ease, transform 0.25s ease;',
+            '}',
+            '.codered-cookie-content {',
+            '  font-size: 13.5px;',
+            '  line-height: 1.5;',
+            '  color: #334155;',
+            '  flex: 1;',
+            '}',
+            '.codered-cookie-title {',
+            '  font-weight: 700;',
+            '  color: #b3263a;',
+            '  margin-bottom: 3px;',
+            '  display: flex;',
+            '  align-items: center;',
+            '  gap: 6px;',
+            '}',
+            '.codered-cookie-actions {',
+            '  display: flex;',
+            '  align-items: center;',
+            '  gap: 10px;',
+            '  flex-shrink: 0;',
+            '}',
+            '.codered-cookie-btn {',
+            '  padding: 8px 18px;',
+            '  font-size: 13.5px;',
+            '  font-weight: 600;',
+            '  border-radius: 8px;',
+            '  cursor: pointer;',
+            '  border: none;',
+            '  transition: all 0.2s ease;',
+            '  outline: none;',
+            '  white-space: nowrap;',
+            '}',
+            '.codered-cookie-btn.accept {',
+            '  background: #b3263a;',
+            '  color: #ffffff;',
+            '  box-shadow: 0 2px 8px rgba(179, 38, 58, 0.25);',
+            '}',
+            '.codered-cookie-btn.accept:hover {',
+            '  background: #991b1b;',
+            '}',
+            '.codered-cookie-btn.reject {',
+            '  background: #f1f5f9;',
+            '  color: #475569;',
+            '  border: 1px solid #cbd5e1;',
+            '}',
+            '.codered-cookie-btn.reject:hover {',
+            '  background: #e2e8f0;',
+            '  color: #1e293b;',
+            '}',
+            '@media (max-width: 600px) {',
+            '  #codered-cookie-consent-banner {',
+            '    flex-direction: column;',
+            '    align-items: stretch;',
+            '    bottom: 12px;',
+            '    width: calc(100% - 24px);',
+            '    padding: 14px 16px;',
+            '  }',
+            '  .codered-cookie-actions {',
+            '    justify-content: flex-end;',
+            '  }',
+            '}',
+            '</style>',
+            '<div class="codered-cookie-content">',
+            '  <div class="codered-cookie-title">🍪 Cookie Consent</div>',
+            '  <div>We use cookies to improve your browsing experience, manage secure sessions, and ensure website functionality. Please choose your cookie preference.</div>',
+            '</div>',
+            '<div class="codered-cookie-actions">',
+            '  <button type="button" class="codered-cookie-btn reject" id="codered-cookie-reject">Reject</button>',
+            '  <button type="button" class="codered-cookie-btn accept" id="codered-cookie-accept">Accept</button>',
+            '</div>'
+        ].join('\n');
+
+        document.body.appendChild(banner);
+
+        function handleChoice(choice) {
+            setConsentCookie(choice);
+            banner.classList.add('closing');
+            setTimeout(function () {
+                if (banner && banner.parentNode) {
+                    banner.parentNode.removeChild(banner);
+                }
+            }, 250);
+        }
+
+        var acceptBtn = document.getElementById('codered-cookie-accept');
+        var rejectBtn = document.getElementById('codered-cookie-reject');
+
+        if (acceptBtn) {
+            acceptBtn.addEventListener('click', function () {
+                handleChoice('accepted');
+            });
+        }
+
+        if (rejectBtn) {
+            rejectBtn.addEventListener('click', function () {
+                handleChoice('rejected');
+            });
+        }
+    }
 })();

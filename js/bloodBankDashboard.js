@@ -1,6 +1,6 @@
 import { showError, showMessage, setLoading } from './utils.js';
 import { bloodBankApi } from './api.js';
-import { authService, isAuthenticated, logout } from './auth.js';
+import { authService, isAuthenticated, logout, enforceSessionSecurity } from './auth.js';
 import { getDashboardPath, isBloodBank } from './roles.js';
 
 let currentBank = null;
@@ -16,22 +16,17 @@ const NEED_LABELS = {
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {
-        await authService.initPromise;
-
-        if (!isAuthenticated()) {
-            window.location.href = 'login.html?redirect=bloodBankDashboard.html';
-            return;
-        }
-
-        const user = authService.currentUser;
-        if (!isBloodBank(user)) {
-            window.location.href = getDashboardPath(user);
-            return;
-        }
+        const user = await enforceSessionSecurity(['blood_bank']);
+        if (!user) return;
 
         document.getElementById('logoutBtn')?.addEventListener('click', async () => {
-            await logout();
-            window.location.href = 'index.html';
+            try {
+                await logout();
+            } catch (error) {
+                console.error('Logout error:', error);
+                sessionStorage.removeItem('currentUser');
+                window.location.replace('login.html');
+            }
         });
 
         document.getElementById('profileForm')?.addEventListener('submit', handleProfileSave);

@@ -1,16 +1,32 @@
 /* Site-wide fluid motion — not nav-specific */
 
 @media (prefers-reduced-motion: no-preference) {
-    a, button, .btn, input, select, textarea,
-    .process-step, .reason-card, .feature-card,
-    .user-profile, .donation-history, .drive-card,
-    .request-card, .faq-item, .stat-card {
+
+    a,
+    button,
+    .btn,
+    input,
+    select,
+    textarea,
+    .process-step,
+    .reason-card,
+    .feature-card,
+    .user-profile,
+    .donation-history,
+    .drive-card,
+    .request-card,
+    .faq-item,
+    .stat-card {
         transition-timing-function: var(--ease-out);
     }
 
     /* Cards lift smoothly */
-    .process-step, .reason-card, .feature-card,
-    .drive-card, .request-card, .faq-item {
+    .process-step,
+    .reason-card,
+    .feature-card,
+    .drive-card,
+    .request-card,
+    .faq-item {
         transition-duration: 0.45s;
         transition-property: transform, box-shadow, border-color, background;
     }
@@ -18,16 +34,19 @@
     /* Form focus bloom */
     .form-control,
     input:not([type="checkbox"]):not([type="radio"]),
-    select, textarea {
+    select,
+    textarea {
         transition:
             border-color 0.35s var(--ease-out),
+
             box-shadow 0.35s var(--ease-out),
             transform 0.35s var(--ease-out);
     }
 
     .form-control:focus,
     input:focus:not([type="checkbox"]):not([type="radio"]),
-    select:focus, textarea:focus {
+    select:focus,
+    textarea:focus {
         transform: translateY(-1px);
     }
 
@@ -45,10 +64,21 @@
         animation: panelIn 0.55s var(--ease-out) both;
     }
 
-    body.app-shell .user-profile { animation-delay: 0.05s; }
-    body.app-shell .health-conditions { animation-delay: 0.1s; }
-    body.app-shell #editProfileSection { animation-delay: 0.15s; }
-    body.app-shell .donation-history { animation-delay: 0.2s; }
+    body.app-shell .user-profile {
+        animation-delay: 0.05s;
+    }
+
+    body.app-shell .health-conditions {
+        animation-delay: 0.1s;
+    }
+
+    body.app-shell #editProfileSection {
+        animation-delay: 0.15s;
+    }
+
+    body.app-shell .donation-history {
+        animation-delay: 0.2s;
+    }
 }
 
 @keyframes panelIn {
@@ -56,6 +86,7 @@
         opacity: 0;
         transform: translateY(16px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -87,28 +118,53 @@
 }
 
 @keyframes btnRipple {
-    to { transform: scale(4); opacity: 0; }
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
 }
 
 /* Subtle section flow on public pages */
-.hero-content > * {
+.hero-content>* {
     animation: fadeUp 0.7s var(--ease-out) both;
 }
 
-.hero-badge { animation-delay: 0.05s; }
-.hero h1 { animation-delay: 0.12s; }
-.hero p { animation-delay: 0.2s; }
-.hero-buttons { animation-delay: 0.28s; }
-.hero-stats { animation-delay: 0.36s; }
+.hero-badge {
+    animation-delay: 0.05s;
+}
+
+.hero h1 {
+    animation-delay: 0.12s;
+}
+
+.hero p {
+    animation-delay: 0.2s;
+}
+
+.hero-buttons {
+    animation-delay: 0.28s;
+}
+
+.hero-stats {
+    animation-delay: 0.36s;
+}
 
 @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .reveal-on-scroll,
-    .hero-content > * {
+    .hero-content>* {
         animation: none !important;
         opacity: 1;
         transform: none;

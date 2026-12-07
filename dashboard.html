@@ -1,17 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CodeRed - User Dashboard</title>
+    <title>CodeRed - Blood Donation User Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Great+Vibes&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet CSS for Live Location Map Preview -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <!-- CodeRed Styles -->
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="css/app-shell.css">
+    <link rel="stylesheet" href="css/modal.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <!-- html2pdf for Client-Side PDF Certificate Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+        integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
-<body class="app-shell">
+
+<body class="app-shell user-dashboard-body">
     <div class="app-layout">
-        <aside class="app-sidebar">
+        <!-- 1. Left Sidebar -->
+        <aside class="app-sidebar" id="appSidebar">
             <a href="index.html" class="app-brand">
                 <i class="fas fa-heart"></i>
                 <div class="app-brand-text">
@@ -19,168 +38,807 @@
                     <span class="app-brand-sub">Donors portal</span>
                 </div>
             </a>
-            <p class="app-sidebar-label">My account</p>
+            <p class="app-sidebar-label">Navigation</p>
             <nav class="sidebar-nav">
                 <a href="#userProfile" class="sidebar-link active"><i class="fas fa-id-badge"></i> Profile</a>
-                <a href="#locationSharingSection" class="sidebar-link"><i class="fas fa-location-crosshairs"></i> Location</a>
+                <a href="#locationSharingSection" class="sidebar-link"><i class="fas fa-location-crosshairs"></i>
+                    Location</a>
                 <a href="#healthConditionsSection" class="sidebar-link"><i class="fas fa-notes-medical"></i> Health</a>
                 <a href="#editProfileSection" class="sidebar-link"><i class="fas fa-user-edit"></i> Edit Profile</a>
                 <a href="#donationHistorySection" class="sidebar-link"><i class="fas fa-history"></i> History</a>
+                <a href="#upcomingCampsSection" class="sidebar-link"><i class="fas fa-calendar-check"></i> Blood
+                    Camps</a>
+                <a href="#emailRemindersSection" class="sidebar-link"><i class="fas fa-envelope-open-text"></i> Email Alerts</a>
             </nav>
             <div class="app-sidebar-foot">
-                <a href="index.html" class="sidebar-back"><i class="fas fa-arrow-left"></i> Back to site</a>
                 <button type="button" class="sidebar-logout" id="logoutBtn">
                     <i class="fas fa-sign-out-alt"></i> Sign Out
                 </button>
             </div>
         </aside>
 
+        <!-- Main Dashboard Viewport -->
         <main class="app-main dashboard-main">
-            <section class="dash-hero">
-                <div>
-                    <span class="dash-eyebrow">Donor Portal</span>
-                    <h1 id="dashHeroTitle">Your Dashboard</h1>
-                    <p>Track donations, manage your profile, and keep your location updated so others can find you when you can help.</p>
-                </div>
-                <span class="dash-hero-badge" id="dashHeroBloodType"><i class="fas fa-tint"></i> Blood Type —</span>
-            </section>
-
-        <div class="user-profile section-anchor" id="userProfile" aria-labelledby="profileSection">
-            <div class="profile-header">
-                <div class="profile-avatar free" id="profileAvatar">
-                    <i class="fas fa-user"></i>
-                </div>
-                <div class="profile-info">
-                    <div class="name-indicator">
-                        <h2 id="userName">&nbsp;</h2>
-                        <div class="eligibility-indicator" id="eligibilityIndicator" aria-hidden="true"></div>
-                    </div>
-                    <p id="eligibilityStatus" class="eligibility-status-line" role="status" aria-live="polite">Checking eligibility…</p>
-                    <p id="userBloodType">Blood Type: —</p>
-                    <p id="userDonationSummary">Last Donation: —</p>
-                </div>
-            </div>
-            <div class="profile-stats">
-                <div class="stat-card">
-                    <h3>Total Donations</h3>
-                    <p id="statTotalDonations">—</p>
-                </div>
-                <div class="stat-card">
-                    <h3>My Requests</h3>
-                    <p id="statMyRequests">—</p>
-                </div>
-                <div class="stat-card">
-                    <h3>Last Donation</h3>
-                    <p id="statLastDonation">—</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="location-sharing section-anchor" id="locationSharingSection" aria-labelledby="locationSharingHeading">
-            <h3 id="locationSharingHeading"><i class="fas fa-location-crosshairs"></i> Live Location Sharing</h3>
-            <p class="panel-desc">Share your live location while logged in so nearby blood requests can reach you faster.</p>
-            <div class="location-sharing-card" id="donorLocationCard" data-state="pending">
-                <p id="donorLocationStatus" class="donor-location-status" role="status" aria-live="polite">
-                    Checking location sharing…
-                </p>
-                <p class="location-sharing-hint">
-                    When you are logged in, your live GPS is shared so people searching for blood can find you nearby.
-                    Keep this tab open or visit the site while available to donate.
-                </p>
-                <button type="button" class="btn btn-outline btn-sm" id="refreshDonorLocationBtn">
-                    <i class="fas fa-sync-alt"></i> Refresh location now
+            <!-- Mobile Navigation Toggle Header -->
+            <header class="mobile-topbar" id="mobileTopbar">
+                <button type="button" class="btn-icon-toggle" id="mobileSidebarToggle"
+                    aria-label="Toggle Navigation Menu">
+                    <i class="fas fa-bars"></i>
                 </button>
-            </div>
-        </div>
-
-        <div class="health-conditions section-anchor" id="healthConditionsSection" aria-labelledby="healthSection">
-            <h3><i class="fas fa-notes-medical"></i> Health Conditions</h3>
-            <p class="panel-desc">Medical notes on file help coordinators match you safely to donation opportunities.</p>
-            <div class="health-conditions-container">
-                <div class="no-health-conditions" id="noHealthConditions">
-                    <i class="fas fa-check-circle"></i>
-                    <span>No health conditions on file.</span>
+                <div class="mobile-topbar-brand">
+                    <i class="fas fa-heart text-red"></i>
+                    <span>Code<strong>Red</strong></span>
                 </div>
-                <div class="health-conditions-list" id="healthConditionsList" style="display:none;"></div>
-            </div>
-        </div>
-
-        <div class="user-profile section-anchor" id="editProfileSection" aria-labelledby="editProfileSection">
-            <h3><i class="fas fa-user-edit"></i> Edit Profile</h3>
-            <p class="panel-desc">Update your contact details and health information anytime.</p>
-            <div class="edit-profile-form-wrap">
-            <form id="editProfileForm">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="full_name">Full Name</label>
-                        <input id="full_name" name="full_name" type="text" class="form-control" />
-                    </div>
-                    <div class="form-group">
-                        <label for="phone_number">Phone Number</label>
-                        <input id="phone_number" name="phone_number" type="text" class="form-control" />
-                    </div>
-                    <div class="form-group">
-                        <label for="gender">Gender</label>
-                        <input id="gender" name="gender" type="text" class="form-control" />
-                    </div>
-                    <div class="form-group">
-                        <label for="city">City</label>
-                        <input id="city" name="city" type="text" class="form-control" />
-                    </div>
-                    <div class="form-group">
-                        <label for="state">State</label>
-                        <input id="state" name="state" type="text" class="form-control" />
-                    </div>
-                    <div class="form-group">
-                        <label for="postal_code">Postal Code</label>
-                        <input id="postal_code" name="postal_code" type="text" class="form-control" />
-                    </div>
-                    <div class="form-group" style="grid-column: 1 / -1;">
-                        <label for="address">Address</label>
-                        <input id="address" name="address" type="text" class="form-control" />
-                    </div>
-                    <div class="form-group" style="grid-column: 1 / -1;">
-                        <label for="health_conditions">Health Conditions (comma separated)</label>
-                        <input id="health_conditions" name="health_conditions" type="text" class="form-control" placeholder="e.g., anemia, diabetes" />
-                    </div>
+                <div class="mobile-topbar-user" id="mobileUserBloodBadge">
+                    <span class="badge-blood-mini">A+</span>
                 </div>
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary" id="saveProfileBtn"><i class="fas fa-save"></i> Save Changes</button>
-                    <button type="button" class="btn btn-outline" id="resetProfileBtn"><i class="fas fa-undo"></i> Reset</button>
-                </div>
-            </form>
-            </div>
-        </div>
+            </header>
 
-        <div class="donation-history section-anchor" id="donationHistorySection" aria-labelledby="donationHistorySection">
-            <h3><i class="fas fa-history"></i> Donation History</h3>
-            <p class="panel-desc">A record of your past donations and request activity.</p>
-            <div class="table-responsive">
-                <table class="donation-table">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Blood Type</th>
-                            <th>Units</th>
-                            <th>Status</th>
-                            <th>Verified By</th>
-                        </tr>
-                    </thead>
-                    <tbody id="donationHistoryBody"></tbody>
-                </table>
+            <div class="dashboard-content-grid">
+                <!-- Center Column: Primary User Dashboard -->
+                <div class="dashboard-center-column">
+
+                    <!-- 2. Welcome Banner -->
+                    <section class="welcome-banner" id="userProfile">
+                        <div class="welcome-banner-content">
+                            <div class="welcome-banner-badges">
+                                <span class="badge-donor-portal"><i class="fas fa-shield-heart"></i> Donor Portal</span>
+                                <span class="badge-blood-group" id="dashHeroBloodType">
+                                    <i class="fas fa-tint"></i> Blood Group <strong id="userBloodBadgeText">—</strong>
+                                </span>
+                            </div>
+                            <h1 class="welcome-banner-title">Welcome back, <span id="dashHeroName">Donor</span>!</h1>
+                            <p class="welcome-banner-message" id="welcomeBannerDesc">
+                                Your selfless donations save lives every single day. Keep your location sharing active
+                                so nearby emergency patients can reach you when every second counts.
+                            </p>
+                            <div class="welcome-banner-actions">
+                                <a href="requests.html" class="btn btn-banner-primary" id="btnFindRequests">
+                                    <i class="fas fa-search"></i> Find Blood Requests
+                                </a>
+                                <a href="donationProcess.html" class="btn btn-banner-outline" id="btnDonateBlood">
+                                    <i class="fas fa-hand-holding-heart"></i> Donate Blood
+                                </a>
+                            </div>
+                        </div>
+                        <div class="welcome-banner-illustration" aria-hidden="true">
+                            <svg viewBox="0 0 200 200" class="blood-drop-svg" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="dropGradRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                                        <stop offset="45%" stop-color="#ffebee" stop-opacity="0.9" />
+                                        <stop offset="100%" stop-color="#ffcdd2" stop-opacity="0.8" />
+                                    </linearGradient>
+                                    <filter id="softGlowDrop" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feGaussianBlur stdDeviation="6" result="blur" />
+                                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                    </filter>
+                                </defs>
+                                <!-- Outer Pulse Rings -->
+                                <circle cx="100" cy="110" r="76" fill="rgba(255, 255, 255, 0.12)"
+                                    class="pulse-ring ring-1" />
+                                <circle cx="100" cy="110" r="58" fill="rgba(255, 255, 255, 0.18)"
+                                    class="pulse-ring ring-2" />
+                                <!-- Stylized Blood Drop -->
+                                <path
+                                    d="M 100 28 C 100 28, 52 94, 52 128 C 52 155, 73 176, 100 176 C 127 176, 148 155, 148 128 C 148 94, 100 28, 100 28 Z"
+                                    fill="url(#dropGradRed)" filter="url(#softGlowDrop)" />
+                                <!-- Inner Lifesaver Heart -->
+                                <path
+                                    d="M 100 114 C 95 106, 82 107, 82 119 C 82 131, 100 144, 100 144 C 100 144, 118 131, 118 119 C 118 107, 105 106, 100 114 Z"
+                                    fill="#B3263A" />
+                                <!-- Specular Arc Highlight -->
+                                <path d="M 72 98 C 65 113, 65 128, 68 138" stroke="rgba(255, 255, 255, 0.75)"
+                                    stroke-width="4.5" stroke-linecap="round" fill="none" />
+                                <!-- Orbiting Sparkles -->
+                                <circle cx="148" cy="62" r="3" fill="#ffffff" class="sparkle sparkle-1" />
+                                <circle cx="48" cy="85" r="2.5" fill="#ffffff" class="sparkle sparkle-2" />
+                                <circle cx="144" cy="158" r="2.5" fill="#ffffff" class="sparkle sparkle-3" />
+                            </svg>
+                        </div>
+                    </section>
+
+                    <!-- Hidden compatibility elements for existing script references -->
+                    <div style="display:none;" aria-hidden="true">
+                        <span id="userName"></span>
+                        <span id="userBloodType"></span>
+                        <span id="userDonationSummary"></span>
+                        <span id="statLastDonation"></span>
+                        <span id="statMyRequests"></span>
+                        <h1 id="dashHeroTitle"></h1>
+                    </div>
+
+                    <!-- 3. Statistics Cards -->
+                    <section class="stats-cards-grid">
+                        <!-- Total Donations -->
+                        <div class="dash-stat-card">
+                            <div class="stat-card-icon stat-icon-red">
+                                <i class="fas fa-hand-holding-droplet"></i>
+                            </div>
+                            <div class="stat-card-content">
+                                <span class="stat-card-label">Total Donations</span>
+                                <h3 class="stat-card-value" id="statTotalDonations">0</h3>
+                                <span class="stat-card-desc"><i class="fas fa-check-circle text-success"></i> Completed
+                                    donations</span>
+                            </div>
+                        </div>
+
+                        <!-- Lives Potentially Helped -->
+                        <div class="dash-stat-card">
+                            <div class="stat-card-icon stat-icon-pink">
+                                <i class="fas fa-heart-pulse"></i>
+                            </div>
+                            <div class="stat-card-content">
+                                <span class="stat-card-label">Lives Helped</span>
+                                <h3 class="stat-card-value" id="statLivesHelped">0</h3>
+                                <span class="stat-card-desc"><i class="fas fa-user-shield text-info"></i> Up to 3 per
+                                    donation</span>
+                            </div>
+                        </div>
+
+                        <!-- Next Eligible Donation -->
+                        <div class="dash-stat-card">
+                            <div class="stat-card-icon stat-icon-amber">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-card-content">
+                                <span class="stat-card-label">Next Eligible</span>
+                                <h3 class="stat-card-value stat-val-sm" id="statNextEligible">Eligible Now</h3>
+                                <div class="eligibility-indicator-row">
+                                    <span class="eligibility-indicator eligible" id="eligibilityIndicator"></span>
+                                    <span class="stat-card-desc" id="eligibilityStatus">Eligible to donate</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Location Sharing Status -->
+                        <div class="dash-stat-card">
+                            <div class="stat-card-icon stat-icon-green">
+                                <i class="fas fa-satellite-dish"></i>
+                            </div>
+                            <div class="stat-card-content">
+                                <span class="stat-card-label">Location Sharing</span>
+                                <h3 class="stat-card-value stat-val-sm" id="statLocationStatus">Active</h3>
+                                <span class="stat-card-desc" id="statLocationSub"><i
+                                        class="fas fa-crosshairs text-success"></i> Nearby donor radius</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 4. Live Location Sharing -->
+                    <section class="dash-card section-anchor" id="locationSharingSection">
+                        <div class="card-header-bar">
+                            <div class="card-header-titles">
+                                <h3><i class="fas fa-location-crosshairs text-red"></i> Live Location Sharing</h3>
+                                <p class="card-subtitle">Share your live GPS position while logged in so emergency blood
+                                    requests can match you quickly.</p>
+                            </div>
+                            <div class="location-status-badge" id="locationLiveBadge">
+                                <span class="status-pulse-dot"></span>
+                                <span id="locationBadgeText">Live GPS Active</span>
+                            </div>
+                        </div>
+
+                        <div class="location-sharing-panel" id="donorLocationCard" data-state="pending">
+                            <!-- Interactive Map Preview Container -->
+                            <div class="map-preview-wrap">
+                                <div id="donorMapPreview" class="donor-map-container"
+                                    aria-label="Live Donor Map Preview"></div>
+                                <div class="map-overlay-guide" id="mapOverlayGuide" style="display: none;">
+                                    <i class="fas fa-map-location-dot"></i>
+                                    <p>Live GPS sharing is currently paused or pending permission.</p>
+                                    <button type="button" class="btn btn-sm btn-primary" id="mapOverlayEnableBtn">
+                                        <i class="fas fa-location-arrow"></i> Enable Location Now
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Location Information Strip -->
+                            <div class="location-info-grid">
+                                <div class="loc-info-item">
+                                    <span class="loc-label"><i class="fas fa-compass"></i> Coordinates</span>
+                                    <strong class="loc-value" id="donorCoordsText">—</strong>
+                                </div>
+                                <div class="loc-info-item">
+                                    <span class="loc-label"><i class="fas fa-bullseye"></i> Accuracy</span>
+                                    <strong class="loc-value" id="donorAccuracyText">High (GPS)</strong>
+                                </div>
+                                <div class="loc-info-item">
+                                    <span class="loc-label"><i class="fas fa-city"></i> City / Area</span>
+                                    <strong class="loc-value" id="donorCityText">—</strong>
+                                </div>
+                                <div class="loc-info-item">
+                                    <span class="loc-label"><i class="fas fa-clock"></i> Last Synced</span>
+                                    <strong class="loc-value" id="donorSyncTimeText">Just now</strong>
+                                </div>
+                            </div>
+
+                            <p id="donorLocationStatus" class="donor-location-status" role="status" aria-live="polite">
+                                Checking location sharing…
+                            </p>
+
+                            <!-- Actions Row -->
+                            <div class="location-actions-row">
+                                <button type="button" class="btn btn-primary btn-sm" id="toggleLocationBtn">
+                                    <i class="fas fa-power-off"></i> Stop Sharing
+                                </button>
+                                <button type="button" class="btn btn-outline btn-sm" id="refreshDonorLocationBtn">
+                                    <i class="fas fa-sync-alt"></i> Refresh Location
+                                </button>
+                                <span class="location-privacy-note">
+                                    <i class="fas fa-shield-halved"></i> Only approximate proximity is shown to verified
+                                    requestors.
+                                </span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5. Donation History -->
+                    <section class="dash-card section-anchor" id="donationHistorySection">
+                        <div class="card-header-bar">
+                            <div class="card-header-titles">
+                                <h3><i class="fas fa-history text-red"></i> Donation History</h3>
+                                <p class="card-subtitle">Complete record of your past blood donations and official
+                                    certificates.</p>
+                            </div>
+                            <span class="history-count-badge" id="historyCountBadge">0 Records</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="donation-table" id="donationTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Blood Type</th>
+                                        <th>Units</th>
+                                        <th>Status</th>
+                                        <th>Verified By</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="donationHistoryBody"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Friendly Empty State for Donation History -->
+                        <div id="noDonations" class="friendly-empty-state">
+                            <div class="empty-icon-bubble">
+                                <i class="fas fa-hand-holding-medical"></i>
+                            </div>
+                            <h4>No Donation History Found</h4>
+                            <p>You haven't logged any donations yet. Schedule a donation or attend a nearby blood drive
+                                to start your lifesaver journey!</p>
+                            <a href="donationProcess.html" class="btn btn-primary btn-sm">
+                                <i class="fas fa-heart"></i> Schedule First Donation
+                            </a>
+                        </div>
+                    </section>
+
+                    <!-- 6. Upcoming Blood Camps -->
+                    <section class="dash-card section-anchor" id="upcomingCampsSection">
+                        <div class="card-header-bar">
+                            <div class="card-header-titles">
+                                <h3><i class="fas fa-campground text-red"></i> Upcoming Blood Camps</h3>
+                                <p class="card-subtitle">Volunteer, donate blood, or connect with community blood drives
+                                    near you.</p>
+                            </div>
+                            <a href="drivePortal.html" class="view-all-link">
+                                View all drives <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="upcoming-camps-grid" id="upcomingCampsContainer">
+                            <!-- Populated dynamically via drivesApi.getAll() -->
+                        </div>
+
+                        <!-- Friendly Empty State for Blood Camps -->
+                        <div id="noUpcomingCamps" class="friendly-empty-state" style="display: none;">
+                            <div class="empty-icon-bubble">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                            <h4>No Blood Camps Scheduled Today</h4>
+                            <p>There are no active community blood drives right now. Organize one for your neighborhood
+                                or college campus!</p>
+                            <a href="hostBloodDrive.html" class="btn btn-outline btn-sm">
+                                <i class="fas fa-plus"></i> Host a Blood Drive
+                            </a>
+                        </div>
+                    </section>
+
+                    <!-- 7. Automatic Donor Email Alerts & Reminders -->
+                    <section class="dash-card section-anchor" id="emailRemindersSection">
+                        <div class="card-header-bar">
+                            <div class="card-header-titles">
+                                <h3><i class="fas fa-envelope-open-text text-red"></i> Automatic Email Alerts & Reminders</h3>
+                                <p class="card-subtitle">Official CodeRed communications sent directly from <strong>shrushtikulkarni570@gmail.com</strong>.</p>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <span class="admin-pill" style="background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; font-size: 0.8rem; padding: 0.35rem 0.75rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.35rem;">
+                                    <i class="fas fa-check-circle"></i> Gmail Active
+                                </span>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                            <!-- Active Automated Triggers Card -->
+                            <div style="background: #FFF5F7; border: 1px solid #FED7E2; border-radius: 10px; padding: 1.25rem;">
+                                <h4 style="margin: 0 0 0.5rem 0; color: #991B1B; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-bell"></i> Active Automated Triggers
+                                </h4>
+                                <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.85rem; color: #334155; line-height: 1.6;">
+                                    <li><strong>Welcome Lifesaver Guide:</strong> Sent automatically when you register.</li>
+                                    <li><strong>Routine Donation Reminders:</strong> Friendly reminders sent when eligible (interval: 90 days).</li>
+                                    <li><strong>Camp Invitations:</strong> Notifications for upcoming blood donation drives.</li>
+                                    <li><strong>Urgent Blood Appeals:</strong> High-priority emergency alerts matching your blood group.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Preferences & Live Test Email Card -->
+                            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+                                <div>
+                                    <h4 style="margin: 0 0 0.5rem 0; color: #1E293B; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="fas fa-user-shield"></i> Your Inbox & Preferences
+                                    </h4>
+                                    <p style="margin: 0 0 0.75rem 0; font-size: 0.85rem; color: #64748B;">
+                                        Registered to: <strong id="donorRegisteredEmailSpan">Loading...</strong>
+                                    </p>
+                                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; margin-bottom: 0.75rem;">
+                                        <span style="font-size: 0.85rem; font-weight: 500; color: #1E293B;">Donation Reminders</span>
+                                        <button type="button" class="btn btn-sm" id="donorOptOutToggleBtn" style="font-size: 0.8rem; padding: 0.25rem 0.6rem; border-radius: 4px; cursor: pointer;">
+                                            <i class="fas fa-toggle-on"></i> Opted In
+                                        </button>
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                    <button type="button" class="btn btn-primary btn-sm" id="donorSendTestEmailBtn" style="font-size: 0.8rem;">
+                                        <i class="fas fa-paper-plane"></i> Send Me a Test Reminder
+                                    </button>
+                                    <a href="adminDashboard.html#email-sender" class="btn btn-outline btn-sm" style="font-size: 0.8rem;">
+                                        <i class="fas fa-shield-alt"></i> Admin Console
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </section>
+
+                    <!-- 7. Health Conditions -->
+                    <section class="dash-card section-anchor" id="healthConditionsSection">
+                        <div class="card-header-bar">
+                            <div class="card-header-titles">
+                                <h3><i class="fas fa-notes-medical text-red"></i> Health Conditions</h3>
+                                <p class="card-subtitle">Medical notes on file help coordinators match you safely to
+                                    donation opportunities.</p>
+                            </div>
+                            <button type="button" class="btn btn-outline btn-sm" id="editHealthBtn">
+                                <i class="fas fa-pencil"></i> Edit Health Info
+                            </button>
+                        </div>
+
+                        <div class="health-conditions-container">
+                            <div class="no-health-conditions" id="noHealthConditions">
+                                <div class="health-status-icon"><i class="fas fa-circle-check"></i></div>
+                                <div>
+                                    <strong>No health restrictions on file</strong>
+                                    <p>Your medical record indicates you are in good general health for blood donation.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="health-conditions-list" id="healthConditionsList" style="display:none;"></div>
+                        </div>
+                    </section>
+
+                    <!-- Edit Profile Section -->
+                    <section class="dash-card section-anchor" id="editProfileSection">
+                        <div class="card-header-bar">
+                            <div class="card-header-titles">
+                                <h3><i class="fas fa-user-pen text-red"></i> Edit Profile</h3>
+                                <p class="card-subtitle">Keep your contact information, address, and medical notes up to
+                                    date.</p>
+                            </div>
+                        </div>
+
+                        <div class="edit-profile-form-wrap">
+                            <form id="editProfileForm">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="full_name">Full Name</label>
+                                        <input id="full_name" name="full_name" type="text" class="form-control"
+                                            placeholder="Your Full Name" required />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="phone_number">Phone Number</label>
+                                        <input id="phone_number" name="phone_number" type="tel" class="form-control"
+                                            placeholder="e.g., 9876543210" required />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="gender">Gender</label>
+                                        <select id="gender" name="gender" class="form-control">
+                                            <option value="">Select Gender</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="date_of_birth">Date of Birth</label>
+                                        <input id="date_of_birth" name="date_of_birth" type="date"
+                                            class="form-control" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="city">City</label>
+                                        <input id="city" name="city" type="text" class="form-control"
+                                            placeholder="e.g., Bengaluru" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="state">State</label>
+                                        <input id="state" name="state" type="text" class="form-control"
+                                            placeholder="e.g., Karnataka" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="postal_code">Postal Code</label>
+                                        <input id="postal_code" name="postal_code" type="text" class="form-control"
+                                            placeholder="e.g., 560001" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="address">Address</label>
+                                        <input id="address" name="address" type="text" class="form-control"
+                                            placeholder="Street Address / Area" />
+                                    </div>
+                                    <div class="form-group full-span">
+                                        <label for="health_conditions">Health Conditions (comma-separated)</label>
+                                        <input id="health_conditions" name="health_conditions" type="text"
+                                            class="form-control"
+                                            placeholder="e.g., anemia, hypertension, allergy (leave blank if none)" />
+                                        <small class="field-hint">Medical disclosures help verify donor safety under
+                                            blood bank guidelines.</small>
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+                                        <i class="fas fa-save"></i> Save Changes
+                                    </button>
+                                    <button type="button" class="btn btn-outline" id="resetProfileBtn">
+                                        <i class="fas fa-undo"></i> Reset
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 8. Right Sidebar -->
+                <aside class="dashboard-right-sidebar">
+                    <!-- Donor Profile Card -->
+                    <div class="sidebar-card donor-profile-widget">
+                        <div class="donor-avatar-wrapper">
+                            <div class="donor-avatar" id="rightSidebarAvatar">KN</div>
+                            <span class="avatar-active-pulse" title="Active Donor"></span>
+                        </div>
+                        <h3 class="donor-widget-name" id="rightSidebarName">Krupa N</h3>
+                        <div class="donor-widget-blood">
+                            <span class="blood-type-pill" id="rightSidebarBlood"><i class="fas fa-tint"></i> A+</span>
+                            <span class="donor-tier-pill" id="rightSidebarTier"><i class="fas fa-award"></i> Bronze
+                                Donor</span>
+                        </div>
+                        <div class="donor-contact-strip">
+                            <span id="rightSidebarEmail"><i class="fas fa-envelope"></i> donor@codered.org</span>
+                            <span id="rightSidebarPhone"><i class="fas fa-phone"></i> +91 —</span>
+                        </div>
+                        <div class="donor-eligibility-strip" id="rightSidebarEligibilityWrap">
+                            <span class="eligibility-chip eligible" id="rightSidebarEligibility">
+                                <i class="fas fa-check-circle"></i> Eligible to Donate
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Donor Badges & Milestones -->
+                    <div class="sidebar-card rewards-widget">
+                        <div class="widget-header-row">
+                            <h4><i class="fas fa-award text-amber"></i> Badges & Milestones</h4>
+                            <span class="points-badge" id="userPointsBadge">Bronze</span>
+                        </div>
+                        <p class="widget-sub">Complete donations to unlock lifesaver badges & official certificates.
+                        </p>
+                        <div class="rewards-progress-block">
+                            <div class="progress-labels">
+                                <span id="rewardsCurrentTierLabel">Bronze (1 Donation)</span>
+                                <span id="rewardsNextTierLabel">Silver (3 Donations)</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" id="rewardsProgressFill" style="width: 33%;"></div>
+                            </div>
+                            <small class="progress-info-text" id="rewardsProgressText">1 more donation to Silver Lifesaver
+                                badge</small>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm w-100" id="btnViewRewards">
+                            <i class="fas fa-award"></i> View Badges & Milestones
+                        </button>
+                    </div>
+
+                    <!-- Emergency SOS Card -->
+                    <div class="sidebar-card emergency-widget">
+                        <div class="emergency-widget-header">
+                            <div class="emergency-icon-glow-ring">
+                                <div class="emergency-icon-circle">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path d="M12 4V20M4 12H20" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="emergency-header-text">
+                                <h4>Emergency SOS</h4>
+                                <p>24/7 National Blood Helpline &amp; Urgent Dispatch</p>
+                            </div>
+                        </div>
+
+                        <!-- Subtle Heartbeat Line Decoration -->
+                        <div class="emergency-heartbeat-decoration" aria-hidden="true">
+                            <svg viewBox="0 0 280 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M0 10 H80 L88 3 L96 17 L104 6 L112 14 L120 10 H280" stroke="url(#sosHeartbeat)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <defs>
+                                    <linearGradient id="sosHeartbeat" x1="0" y1="0" x2="280" y2="0" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#fda4af" stop-opacity="0.15"/>
+                                        <stop offset="0.45" stop-color="#e11d48"/>
+                                        <stop offset="0.6" stop-color="#be123c"/>
+                                        <stop offset="1" stop-color="#fda4af" stop-opacity="0.15"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+
+                        <div class="emergency-buttons-stack">
+                            <a href="tel:108" class="emergency-action-btn ambulance-btn">
+                                <i class="fas fa-phone-alt"></i>
+                                <span>Call 108 Emergency</span>
+                            </a>
+                            <a href="tel:104" class="emergency-action-btn helpline-btn">
+                                <i class="fas fa-headset"></i>
+                                <span>Call 104 Blood Helpline</span>
+                            </a>
+                            <a href="requests.html" class="emergency-action-btn urgent-btn">
+                                <i class="fas fa-bell"></i>
+                                <span>View Urgent Blood Requests</span>
+                            </a>
+                        </div>
+                    </div>
+
+
+                </aside>
             </div>
-            <div id="noDonations" class="no-data" style="display: block;">
-                <i class="fas fa-tint"></i>
-                <p>No donation history found</p>
-            </div>
-        </div>
         </main>
     </div>
 
+    <!-- Certificate Modal -->
+    <div id="certificateModal" class="modal" role="dialog" aria-hidden="true">
+        <div class="modal-content certificate-modal-content">
+            <button type="button" class="close" id="closeCertModal" aria-label="Close">&times;</button>
+            <div class="certificate-paper" id="certificatePaper">
+                <div class="cert-outer-frame">
+                    <div class="cert-inner-frame">
+                        <!-- Corner Filigree Ornaments -->
+                        <span class="cert-corner tl"></span>
+                        <span class="cert-corner tr"></span>
+                        <span class="cert-corner bl"></span>
+                        <span class="cert-corner br"></span>
+
+                        <!-- Subtle Watermark -->
+                        <div class="cert-watermark" aria-hidden="true">
+                            <i class="fas fa-heart"></i>
+                        </div>
+
+                        <!-- Top Header Bar -->
+                        <div class="cert-header-bar">
+                            <div class="cert-brand-wrapper">
+                                <div class="cert-logo-mark">
+                                    <i class="fas fa-heart text-red"></i>
+                                </div>
+                                <div>
+                                    <div class="cert-brand-title">Code<strong class="text-red">Red</strong></div>
+                                    <div class="cert-brand-motto">National Blood Donation & Lifesaver Registry</div>
+                                </div>
+                            </div>
+                            <div class="cert-id-badge">
+                                <span class="cert-id-lbl">Certificate ID</span>
+                                <strong id="certUniqueId" class="cert-id-val">CR-CERT-2026-00001</strong>
+                            </div>
+                        </div>
+
+                        <!-- Certificate Main Titles -->
+                        <div class="cert-main-title-block">
+                            <h2 class="cert-honor-title">Certificate of Appreciation</h2>
+                            <div class="cert-ribbon-sub">
+                                <span>HONORING VOLUNTARY BLOOD DONATION</span>
+                            </div>
+                        </div>
+
+                        <p class="cert-salutation">This certificate is proudly awarded to</p>
+
+                        <!-- Donor Name -->
+                        <div class="cert-donor-wrap">
+                            <h3 class="cert-donor-name" id="certDonorName">Krupa N</h3>
+                            <div class="cert-name-underline"></div>
+                        </div>
+
+                        <!-- Certificate Body Description -->
+                        <p class="cert-body-text">
+                            in profound recognition and gratitude for voluntary blood donation in service of humanity.
+                            Your selfless contribution provides hope, healing, and life to critical patients in need.
+                        </p>
+
+                        <!-- Key Donation Metadata Grid -->
+                        <div class="cert-meta-grid">
+                            <div class="cert-meta-card">
+                                <span class="cert-meta-label">Blood Group</span>
+                                <strong class="cert-meta-value cert-blood-chip" id="certBloodGroup">A+</strong>
+                            </div>
+                            <div class="cert-meta-card">
+                                <span class="cert-meta-label">Units Donated</span>
+                                <strong class="cert-meta-value" id="certUnits">1 Unit (450 ml)</strong>
+                            </div>
+                            <div class="cert-meta-card">
+                                <span class="cert-meta-label">Donation Date</span>
+                                <strong class="cert-meta-value" id="certDonationDate">August 15, 2026</strong>
+                            </div>
+                            <div class="cert-meta-card">
+                                <span class="cert-meta-label">Donation Center</span>
+                                <strong class="cert-meta-value" id="certLocation">Apollo Blood Center,
+                                    Bangalore</strong>
+                            </div>
+                        </div>
+
+                        <!-- Footer: Seal + Signatures -->
+                        <div class="cert-foot-block">
+                            <!-- Left Signature: Attending Medical Officer -->
+                            <div class="cert-sign-col">
+                                <div class="cert-sign-specimen">
+                                    <span class="cert-script-signature">Dr. S. Sharma</span>
+                                </div>
+                                <div class="cert-sign-divider"></div>
+                                <strong class="cert-signer-name" id="certVerifiedBy">Dr. S. Sharma (Medical
+                                    Officer)</strong>
+                                <span class="cert-signer-title">Authorized Medical Officer</span>
+                            </div>
+
+                            <!-- Golden Certified Medal / Seal -->
+                            <div class="cert-gold-seal">
+                                <div class="seal-outer-circle">
+                                    <div class="seal-inner-circle">
+                                        <i class="fas fa-medal seal-icon"></i>
+                                        <span class="seal-text-top">OFFICIAL SEAL</span>
+                                        <span class="seal-text-bot">VERIFIED</span>
+                                    </div>
+                                </div>
+                                <div class="seal-ribbon left"></div>
+                                <div class="seal-ribbon right"></div>
+                            </div>
+
+                            <!-- Right Signature: Registry Director -->
+                            <div class="cert-sign-col">
+                                <div class="cert-sign-specimen">
+                                    <span class="cert-script-signature">R. Kulkarni</span>
+                                </div>
+                                <div class="cert-sign-divider"></div>
+                                <strong class="cert-signer-name">Registry Director</strong>
+                                <span class="cert-signer-title">CodeRed Lifesaver Network</span>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Security Note -->
+                        <div class="cert-security-bar">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Digitally Authenticated & Stored in CodeRed National Health Registry • Valid
+                                Document</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions cert-actions">
+                <button type="button" class="btn btn-primary btn-download-pdf-glow" id="downloadCertPdfBtn">
+                    <i class="fas fa-file-pdf"></i> Download Certificate (PDF)
+                </button>
+                <button type="button" class="btn btn-outline" id="printCertBtn">
+                    <i class="fas fa-print"></i> Print
+                </button>
+                <button type="button" class="btn btn-outline" id="closeCertBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Camp Details Modal -->
+    <div id="campDetailsModal" class="modal" role="dialog" aria-hidden="true">
+        <div class="modal-content">
+            <button type="button" class="close" id="closeCampModal" aria-label="Close">&times;</button>
+            <div class="camp-modal-header">
+                <span class="badge-camp-tag"><i class="fas fa-campground"></i> Community Blood Camp</span>
+                <h3 id="modalCampName">Blood Donation Drive</h3>
+            </div>
+            <div class="camp-modal-body">
+                <div class="camp-info-row">
+                    <i class="fas fa-map-location-dot text-red"></i>
+                    <div>
+                        <strong>Venue / Location</strong>
+                        <p id="modalCampLocation">—</p>
+                    </div>
+                </div>
+                <div class="camp-info-row">
+                    <i class="fas fa-calendar-alt text-red"></i>
+                    <div>
+                        <strong>Dates & Timings</strong>
+                        <p id="modalCampDates">—</p>
+                    </div>
+                </div>
+                <div class="camp-info-row">
+                    <i class="fas fa-user-shield text-red"></i>
+                    <div>
+                        <strong>Camp Organizer & Team</strong>
+                        <p id="modalCampManager">—</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <a href="#" target="_blank" class="btn btn-primary" id="modalCampDirectionsBtn">
+                    <i class="fas fa-diamond-turn-right"></i> Open in Maps
+                </a>
+                <button type="button" class="btn btn-outline" id="closeCampDetailsBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rewards & Badges Modal -->
+    <div id="rewardsModal" class="modal" role="dialog" aria-hidden="true">
+        <div class="modal-content">
+            <button type="button" class="close" id="closeRewardsModal" aria-label="Close">&times;</button>
+            <div class="rewards-modal-header">
+                <i class="fas fa-award text-amber"></i>
+                <h3>CodeRed Donor Badges & Milestones</h3>
+                <p>Celebrate your lifesaver milestones and unlock official badges for every verified donation.</p>
+            </div>
+            <div class="milestones-tiers-list">
+                <div class="milestone-card tier-bronze active">
+                    <div class="tier-icon"><i class="fas fa-award"></i></div>
+                    <div class="tier-details">
+                        <h4>Bronze Lifesaver</h4>
+                        <p>Awarded after your 1st verified blood donation. Unlocks verified donor profile badge &
+                            digital certificate.</p>
+                    </div>
+                    <span class="tier-status unlocked" id="modalTierBronzeStatus"><i class="fas fa-check"></i> Unlocked</span>
+                </div>
+                <div class="milestone-card tier-silver" id="modalTierSilver">
+                    <div class="tier-icon"><i class="fas fa-medal"></i></div>
+                    <div class="tier-details">
+                        <h4>Silver Hero</h4>
+                        <p>Awarded after 3 verified donations. Unlocks priority helpline dispatch and silver hero
+                            recognition.</p>
+                    </div>
+                    <span class="tier-status locked" id="modalTierSilverStatus">1 more donation to unlock</span>
+                </div>
+                <div class="milestone-card tier-gold" id="modalTierGold">
+                    <div class="tier-icon"><i class="fas fa-crown"></i></div>
+                    <div class="tier-details">
+                        <h4>Gold Champion</h4>
+                        <p>Awarded after 5 verified donations. Unlocks VIP community lifesaver recognition and annual
+                            donor medal.</p>
+                    </div>
+                    <span class="tier-status locked" id="modalTierGoldStatus">3 more donations to unlock</span>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-primary" id="closeRewardsBtn">Got It</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Leaflet JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+        onerror="var s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';document.head.appendChild(s);"></script>
     <script src="js/ui.js" defer></script>
     <script src="js/utils.js" type="module"></script>
     <script src="js/api.js" type="module"></script>
     <script src="js/auth.js" type="module"></script>
     <script src="js/dashboard.js" type="module"></script>
 </body>
+
 </html>

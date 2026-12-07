@@ -4,6 +4,12 @@ import { getUserRole, hasRole, ROLES } from './roles.js';
 class AuthService {
     constructor() {
         this.currentUser = null;
+        try {
+            const raw = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+            if (raw) {
+                this.currentUser = JSON.parse(raw);
+            }
+        } catch (_) {}
         this.initPromise = this.init(); // Expose the init promise
     }
 
@@ -21,7 +27,7 @@ class AuthService {
 
     async checkAuth() {
         try {
-            const user = await this.getCurrentUser();
+            const user = await this.getCurrentUser(true);
             this.currentUser = user;
             return user;
         } catch (error) {
@@ -49,10 +55,19 @@ class AuthService {
             const user = await response.json();
             this.currentUser = user;
             
-            // Store user in session storage
-            sessionStorage.setItem('currentUser', JSON.stringify(user));
-            await this._syncDonorLocation();
+            // Store user and token in both session storage and local storage
+            try {
+                const serialized = JSON.stringify(user);
+                sessionStorage.setItem('currentUser', serialized);
+                localStorage.setItem('currentUser', serialized);
+                const tokenVal = user.token || user.session_token;
+                if (tokenVal) {
+                    sessionStorage.setItem('token', tokenVal);
+                    localStorage.setItem('token', tokenVal);
+                }
+            } catch (_) {}
             
+            // Live location sync initializes on the dashboard after redirect
             return user;
         } catch (error) {
             console.error('Login error:', error);
@@ -102,38 +117,93 @@ class AuthService {
     async logout() {
         try {
             const { stopDonorLocationSync } = await import('./locationSync.js');
-            stopDonorLocationSync();
+            await stopDonorLocationSync({ persistPause: false, notifyServer: false });
+        } catch (_) {
+            // Non-blocking — still clear the session even if location sync fails.
+        }
+
+        try {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            const headers = {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
 
             await fetch('/api/logout', {
                 method: 'POST',
-                credentials: 'include'
+                credentials: 'include',
+                cache: 'no-store',
+                headers: headers
             });
-            
-            this.currentUser = null;
-            sessionStorage.removeItem('currentUser');
-            
-            // Redirect to login page
-            window.location.href = '/login.html';
         } catch (error) {
             console.error('Logout error:', error);
-            throw error;
+        } finally {
+            // Completely clear local and session storage (preserving user preference cooldowns like eligibility popup)
+            this.currentUser = null;
+            try {
+                sessionStorage.removeItem('currentUser');
+                sessionStorage.removeItem('token');
+                sessionStorage.clear();
+                const eligTime = localStorage.getItem('codered_eligibility_last_time');
+                const eligStatus = localStorage.getItem('codered_eligibility_last_status');
+                const eligState = localStorage.getItem('codered_eligibility_state');
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+                localStorage.clear();
+                if (eligTime) localStorage.setItem('codered_eligibility_last_time', eligTime);
+                if (eligStatus) localStorage.setItem('codered_eligibility_last_status', eligStatus);
+                if (eligState) localStorage.setItem('codered_eligibility_state', eligState);
+            } catch (_) {}
+
+            // Expire cookies on client side as an extra safeguard
+            try {
+                document.cookie = 'token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+                document.cookie = 'token=; Path=/; Domain=' + window.location.hostname + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+                document.cookie = 'session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+                document.cookie = 'session_token=; Path=/; Domain=' + window.location.hostname + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+            } catch (_) {}
+
+            window.location.replace('login.html?logged_out=1');
         }
     }
 
-    async getCurrentUser() {
-        if (this.currentUser) {
+    async getCurrentUser(forceRefresh = false) {
+        if (this.currentUser && !forceRefresh) {
             return this.currentUser;
         }
 
         try {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            const headers = {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
             const response = await fetch('/api/me', {
                 credentials: 'include',
+                cache: 'no-store',
+                headers: headers
             });
 
             if (!response.ok) {
                 this.currentUser = null;
-                sessionStorage.removeItem('currentUser');
+                try {
+                    sessionStorage.removeItem('currentUser');
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('token');
+                } catch (_) {}
                 if (response.status === 401) {
+                    const errorData = await response.json().catch(() => ({}));
+                    if (errorData.code === 'SESSION_EXPIRED' || (errorData.detail && errorData.detail.toLowerCase().includes('expired'))) {
+                        throw new Error('Session expired');
+                    }
                     throw new Error('Not authenticated');
                 }
                 throw new Error(`Failed to get user: ${response.status}`);
@@ -141,7 +211,16 @@ class AuthService {
 
             const user = await response.json();
             this.currentUser = user;
-            sessionStorage.setItem('currentUser', JSON.stringify(user));
+            try {
+                const serialized = JSON.stringify(user);
+                sessionStorage.setItem('currentUser', serialized);
+                localStorage.setItem('currentUser', serialized);
+                const tokenVal = user.token || user.session_token;
+                if (tokenVal) {
+                    sessionStorage.setItem('token', tokenVal);
+                    localStorage.setItem('token', tokenVal);
+                }
+            } catch (_) {}
             return user;
         } catch (error) {
             this.currentUser = null;
@@ -186,9 +265,78 @@ export const authService = new AuthService();
 export const login = (credentials) => authService.login(credentials);
 export const register = (userData) => authService.register(userData);
 export const logout = () => authService.logout();
-export const getCurrentUser = () => authService.getCurrentUser();
+export const getCurrentUser = (forceRefresh = false) => authService.getCurrentUser(forceRefresh);
 export const isAuthenticated = () => authService.isAuthenticated();
 export const isAdmin = () => authService.isAdmin();
 export const isManager = () => authService.isManager();
 export const isBloodBank = () => authService.isBloodBank();
 export const getRole = () => authService.getRole();
+
+/**
+ * Strictly protects pages on the client side:
+ * 1. Checks and validates session against backend /api/me.
+ * 2. Enforces role restrictions (donor vs admin/manager).
+ * 3. Binds to 'pageshow' so browser Back/Forward (bfcache) navigation is immediately validated.
+ * 4. Redirects unauthorized or expired sessions to login.
+ */
+export async function enforceSessionSecurity(allowedRoles = null) {
+    const currentPage = window.location.pathname.split('/').pop().toLowerCase() || 'index.html';
+
+    async function evaluateAuth() {
+        try {
+            const user = await authService.getCurrentUser(true);
+            if (!user) {
+                authService.currentUser = null;
+                window.location.replace(`login.html?redirect=${encodeURIComponent(currentPage)}`);
+                return null;
+            }
+
+            if (Array.isArray(allowedRoles) && allowedRoles.length > 0) {
+                const userRole = authService.getRole();
+                const isAdminOrManager = user.is_admin || user.is_manager || userRole === 'admin' || userRole === 'manager';
+                const isDonor = !isAdminOrManager && userRole !== 'blood_bank';
+
+                let isAllowed = allowedRoles.includes(userRole);
+                if (!isAllowed) {
+                    if (allowedRoles.includes('admin') || allowedRoles.includes('manager')) {
+                        isAllowed = isAdminOrManager;
+                    } else if (allowedRoles.includes('donor')) {
+                        isAllowed = isDonor;
+                    }
+                }
+
+                if (!isAllowed) {
+                    const destination = isAdminOrManager ? 'adminDashboard.html' : 'dashboard.html';
+                    if (currentPage !== destination.toLowerCase()) {
+                        window.location.replace(destination);
+                    }
+                    return null;
+                }
+            }
+            return user;
+        } catch (error) {
+            authService.currentUser = null;
+            const isExpired = error.message === 'Session expired' || (error.detail && error.detail.toLowerCase().includes('expired'));
+            let target = `login.html?redirect=${encodeURIComponent(currentPage)}`;
+            if (isExpired) target += '&expired=1';
+            window.location.replace(target);
+            return null;
+        }
+    }
+
+    // Attach pageshow handler to catch Back/Forward browser navigation (including bfcache)
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted || (window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0]?.type === 'back_forward')) {
+            evaluateAuth();
+        }
+    });
+
+    return await evaluateAuth();
+}
+
+// Expose globally so standard scripts & event handlers can call logout reliably
+if (typeof window !== 'undefined') {
+    window.authService = authService;
+    window.logout = logout;
+    window.enforceSessionSecurity = enforceSessionSecurity;
+}

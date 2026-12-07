@@ -1,14 +1,212 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CodeRed - Blood Donation</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/about-helpline.css">
+    <link rel="stylesheet" href="css/eligibility-checker.css">
+    <link rel="stylesheet" href="css/chatbot.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <script>
+        // Check 12-hour eligibility checker cooldown before rendering to prevent UI flash
+        (function () {
+            try {
+                var last = localStorage.getItem('codered_eligibility_last_time');
+                if (!last) {
+                    var m = document.cookie.match(/(?:^|;\s*)codered_eligibility_last_time=([^;]+)/);
+                    if (m && m[1]) {
+                        last = m[1];
+                        try { localStorage.setItem('codered_eligibility_last_time', last); } catch (_) {}
+                    }
+                }
+                var cooldown = 12 * 60 * 60 * 1000; // 12 hours
+                if (!last || (Date.now() - parseInt(last, 10) >= cooldown)) {
+                    document.documentElement.classList.add('dec-checker-active');
+                    document.documentElement.classList.add('dec-first-visit-active');
+                }
+            } catch (e) { }
+        })();
+    </script>
 </head>
+
 <body>
+    <!-- Donor Eligibility Checker (First Screen on Every Visit) -->
+    <div class="dec-screen" id="donorEligibilityChecker" role="dialog" aria-modal="true"
+        aria-labelledby="decWelcomeTitle" style="display: none;">
+        <div class="dec-modal">
+            <!-- Header -->
+            <div class="dec-header">
+                <div class="dec-brand">
+                    <div class="dec-brand-icon"><i class="fas fa-heartbeat"></i></div>
+                    <div class="dec-brand-text">
+                        <div class="dec-brand-title">Code<span>Red</span></div>
+                        <div class="dec-brand-sub">Eligibility Checker</div>
+                    </div>
+                </div>
+                <div class="dec-header-actions">
+                    <button type="button" class="dec-btn-emergency dec-emergency-trigger" title="Skip to Homepage">
+                        <i class="fas fa-bolt"></i> <span>Skip / Find Blood</span>
+                    </button>
+                    <button type="button" class="dec-btn-skip-home dec-skip-home-trigger" title="Skip to Homepage">
+                        Skip
+                    </button>
+                    <button type="button" class="dec-btn-skip-home dec-skip-home-trigger" title="Close (Don't ask for 12 hours)" aria-label="Close" style="padding: 0.4rem 0.65rem; border-radius: 8px;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar (shown during questions & result) -->
+            <div class="dec-progress-wrap" id="decProgressWrap" style="display: none;">
+                <div class="dec-progress-meta">
+                    <span id="decProgressMetaStep">Question 1 of 5</span>
+                    <span id="decProgressMetaPct">20%</span>
+                </div>
+                <div class="dec-progress-track">
+                    <div class="dec-progress-bar" id="decProgressBar"></div>
+                </div>
+            </div>
+
+            <!-- Body Area with Switchable Views -->
+            <div class="dec-body">
+                <!-- VIEW 1: WELCOME SCREEN -->
+                <div class="dec-view dec-view-active" id="decWelcomeView">
+                    <div class="dec-welcome">
+                        <div class="dec-welcome-badge">
+                            <i class="fas fa-hand-holding-heart"></i> Welcome to CodeRed
+                        </div>
+                        <h2 class="dec-welcome-title" id="decWelcomeTitle">
+                            Donor Eligibility <span>Checker</span>
+                        </h2>
+                        <p class="dec-welcome-desc">
+                            Welcome! Before you explore or donate, take a quick 1-minute check to find out if you meet
+                            the preliminary requirements to donate blood and help save up to 3 lives.
+                        </p>
+                        <div class="dec-welcome-card">
+                            <ul class="dec-welcome-list">
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    <span><strong>5 Quick Questions:</strong> Check basic age, weight, health, interval,
+                                        and safety criteria.</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    <span><strong>Instant Guidance:</strong> Receive an immediate informational
+                                        readiness result.</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    <span><strong>100% Free & Confidential:</strong> No account required to check your
+                                        eligibility.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="dec-welcome-actions">
+                            <button type="button" class="dec-btn-primary" id="decStartBtn">
+                                Start Eligibility Check <i class="fas fa-arrow-right"></i>
+                            </button>
+                            <button type="button" class="dec-btn-secondary dec-skip-home-trigger">
+                                <i class="fas fa-home"></i> Skip to Homepage
+                            </button>
+                        </div>
+                        <div style="text-align: center; margin-top: 0.75rem; font-size: 0.8rem; color: #64748B;">
+                            <i class="fas fa-clock" style="color: #059669; margin-right: 0.35rem;"></i>
+                            <span>Won't ask again for <strong>12 hours</strong> once completed or skipped.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 2: QUESTION STEP -->
+                <div class="dec-view" id="decQuestionView">
+                    <div class="dec-q-header">
+                        <div class="dec-q-category" id="decQCategory">
+                            <i class="fas fa-birthday-cake"></i> Age Requirement
+                        </div>
+                        <h3 class="dec-q-title" id="decQTitle">Are you between 18 and 65 years old?</h3>
+                        <p class="dec-q-subtitle" id="decQSubtitle">Standard guidelines require donors to be within this
+                            age bracket.</p>
+                    </div>
+
+                    <div class="dec-options-group" id="decOptionsGroup" role="radiogroup"
+                        aria-label="Eligibility Options">
+                        <!-- Options injected dynamically by JS -->
+                    </div>
+
+                    <div class="dec-nav-footer">
+                        <button type="button" class="dec-btn-back" id="decBackBtn">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="dec-btn-next" id="decNextBtn" disabled>
+                            Next Question <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- VIEW 3: INFORMATIONAL RESULT -->
+                <div class="dec-view" id="decResultView">
+                    <div class="dec-result-header">
+                        <div class="dec-result-icon-wrap dec-eligible" id="decResultIconWrap">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div>
+                            <span class="dec-result-badge dec-eligible" id="decResultBadge">Preliminary Result: Likely
+                                Eligible</span>
+                        </div>
+                        <h3 class="dec-result-title" id="decResultTitle">You Appear Eligible to Donate Blood!</h3>
+                        <p class="dec-result-desc" id="decResultDesc">
+                            Great news! Based on your preliminary responses to the core criteria, you meet the initial
+                            qualifications to donate whole blood.
+                        </p>
+                    </div>
+
+                    <!-- Checklist Summary Card -->
+                    <div class="dec-summary-card">
+                        <div class="dec-summary-title">
+                            <i class="fas fa-clipboard-list"></i> Summary of Responses
+                        </div>
+                        <div class="dec-summary-grid" id="decSummaryGrid">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Mandatory Medical Disclaimer -->
+                    <div class="dec-disclaimer-box">
+                        <div class="dec-disclaimer-icon"><i class="fas fa-user-md"></i></div>
+                        <div class="dec-disclaimer-text">
+                            <strong>Official Medical Screening Notice:</strong>
+                            This preliminary check is strictly informational and does NOT guarantee medical eligibility.
+                            Certified blood bank medical staff will conduct a mandatory, confidential on-site health
+                            screening, hemoglobin test, and vitals check at the donation centre before final donation
+                            approval.
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="dec-result-actions">
+                        <button type="button" class="dec-btn-continue" id="decContinueHomeBtn">
+                            <i class="fas fa-heart"></i> Continue to CodeRed <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <div class="dec-result-secondary-row">
+                            <a href="findDonor.html" class="dec-btn-secondary">
+                                <i class="fas fa-search"></i> Find Blood / Request Donor
+                            </a>
+                            <a href="donationProcess.html" class="dec-btn-secondary">
+                                <i class="fas fa-route"></i> Donation Process
+                            </a>
+                        </div>
+                        <button type="button" class="dec-btn-retake" id="decRetakeBtn">
+                            <i class="fas fa-redo"></i> Retake Questionnaire
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Navigation -->
     <nav class="navbar" aria-label="Primary">
         <a href="index.html" class="logo">
@@ -24,11 +222,34 @@
             <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
             <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
             <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
-            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
+            <a href="tel:1800123733" class="btn btn-outline nav-helpline" title="24/7 Emergency Blood Helpline"><i
+                    class="fas fa-phone-alt"></i> Helpline</a>
+            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i>
+                Request Blood</a>
             <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
-            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="#" id="logoutLink" class="btn btn-outline nav-cta" style="display: none;"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
         </div>
     </nav>
+
+    <!-- Red Emergency Announcement Bar directly below navbar -->
+    <aside class="emergency-broadcast-bar" role="region" aria-label="Emergency blood dispatch notice">
+        <div class="broadcast-inner">
+            <div class="broadcast-content">
+                <span class="broadcast-beacon" aria-hidden="true"></span>
+                <span><strong>24/7 National Emergency Blood Helpline Active:</strong> Immediate donor matching &
+                    dispatch</span>
+            </div>
+            <div class="broadcast-actions">
+                <a href="tel:1800123733" class="broadcast-btn broadcast-btn-call" title="Call 24/7 Toll-Free Helpline">
+                    <i class="fas fa-phone-alt"></i> 1800-123-RED (733)
+                </a>
+                <button type="button" class="broadcast-btn broadcast-btn-sos emergency-connect-trigger"
+                    title="Open Emergency SOS Connect">
+                    <i class="fas fa-bolt"></i> Emergency SOS Connect
+                </button>
+            </div>
+        </div>
+    </aside>
 
     <!-- Hero Section -->
     <section class="hero">
@@ -38,10 +259,15 @@
                 <span>Trusted blood donation network</span>
             </div>
             <h1>Give the Gift of <span>Life Through Blood</span></h1>
-            <p>Your donation can save up to 3 lives. Join our community of donors and help those in need — every drop counts.</p>
+            <p>Your donation can save up to 3 lives. Join our community of donors and help those in need — every drop
+                counts.</p>
             <div class="hero-buttons">
                 <a href="findDonor.html" class="btn btn-primary btn-lg">Request Blood</a>
                 <a href="hostBloodDrive.html" class="btn btn-outline btn-lg">Host a Drive</a>
+                <button type="button" class="btn btn-outline btn-lg emergency-connect-trigger"
+                    style="border-color: #B3263A; color: #B3263A; display: inline-flex; align-items: center; gap: 0.5rem; background: #FFF5F7;">
+                    <i class="fas fa-bolt" style="color: #DC2626;"></i> Emergency SOS
+                </button>
             </div>
             <div class="hero-stats">
                 <div class="hero-stat">
@@ -63,7 +289,7 @@
                 <div class="hero-ring"></div>
                 <div class="hero-ring"></div>
                 <div class="hero-drop">
-                    <div class="blood-type" id="heroBloodType">O+</div>
+                    <div class="blood-type" id="heroBloodType">AB+</div>
                 </div>
             </div>
         </div>
@@ -75,7 +301,8 @@
             <div class="section-intro">
                 <span class="section-eyebrow"><i class="fas fa-route"></i> How it works</span>
                 <h2>Blood Donation Process</h2>
-                <p class="section-subtitle">Four simple steps from registration to refreshment — safe, quick, and rewarding.</p>
+                <p class="section-subtitle">Four simple steps from registration to refreshment — safe, quick, and
+                    rewarding.</p>
             </div>
             <div class="process-timeline">
                 <div class="process-step">
@@ -106,7 +333,8 @@
                         <span class="step-num">03</span>
                     </div>
                     <div class="step-body">
-                        <div class="step-meta"><span class="step-time"><i class="fas fa-clock"></i> 8–10 min</span></div>
+                        <div class="step-meta"><span class="step-time"><i class="fas fa-clock"></i> 8–10 min</span>
+                        </div>
                         <h3>Donation</h3>
                         <p>Relax comfortably while one unit of blood (~450ml) is collected by trained staff.</p>
                     </div>
@@ -124,7 +352,8 @@
                 </div>
             </div>
             <div class="process-cta">
-                <a href="donationProcess.html" class="btn btn-outline">Learn more about the process <i class="fas fa-arrow-right"></i></a>
+                <a href="donationProcess.html" class="btn btn-outline">Learn more about the process <i
+                        class="fas fa-arrow-right"></i></a>
             </div>
         </div>
     </section>
@@ -144,7 +373,8 @@
                         <div class="reason-highlight">3×<span>Lives saved</span></div>
                     </div>
                     <h3>Saves Lives</h3>
-                    <p>One donation can help up to three people — accident victims, surgery patients, and those fighting chronic illness.</p>
+                    <p>One donation can help up to three people — accident victims, surgery patients, and those fighting
+                        chronic illness.</p>
                     <span class="reason-tag"><i class="fas fa-check-circle"></i> Most needed gift</span>
                 </article>
                 <article class="reason-card reason-card--health">
@@ -153,7 +383,8 @@
                         <div class="reason-highlight">650<span>Calories burned</span></div>
                     </div>
                     <h3>Health Benefits</h3>
-                    <p>Donating reduces excess iron stores, supports heart health, and includes a free mini health screening.</p>
+                    <p>Donating reduces excess iron stores, supports heart health, and includes a free mini health
+                        screening.</p>
                     <span class="reason-tag"><i class="fas fa-check-circle"></i> Wellness check included</span>
                 </article>
                 <article class="reason-card reason-card--community">
@@ -162,7 +393,8 @@
                         <div class="reason-highlight">1<span>Community</span></div>
                     </div>
                     <h3>Community Impact</h3>
-                    <p>Your contribution keeps local blood banks stocked so help is always available when emergencies strike.</p>
+                    <p>Your contribution keeps local blood banks stocked so help is always available when emergencies
+                        strike.</p>
                     <span class="reason-tag"><i class="fas fa-check-circle"></i> Local hospitals rely on you</span>
                 </article>
             </div>
@@ -177,7 +409,8 @@
                     <div class="section-intro facts-intro">
                         <span class="section-eyebrow"><i class="fas fa-lightbulb"></i> Did you know?</span>
                         <h2>Facts About Blood Donation</h2>
-                        <p>Understanding the need is the first step toward making a real difference in someone's life.</p>
+                        <p>Understanding the need is the first step toward making a real difference in someone's life.
+                        </p>
                     </div>
                     <div class="facts-grid">
                         <article class="fact-card">
@@ -254,7 +487,8 @@
             <div class="section-intro">
                 <span class="section-eyebrow"><i class="fas fa-clipboard-check"></i> Before you donate</span>
                 <h2>Blood Donation Eligibility</h2>
-                <p>Most healthy adults qualify. Review these four basics — a quick health screening at the centre confirms the rest.</p>
+                <p>Most healthy adults qualify. Review these four basics — a quick health screening at the centre
+                    confirms the rest.</p>
             </div>
             <div class="eligibility-layout">
                 <div class="eligibility-grid">
@@ -306,9 +540,17 @@
                         </ul>
                         <div class="eligibility-note">
                             <i class="fas fa-info-circle"></i>
-                            <span>Final eligibility is confirmed by a medical professional at the donation centre.</span>
+                            <span>Final eligibility is confirmed by a medical professional at the donation
+                                centre.</span>
                         </div>
-                        <a href="bloodDonationFAQ.html" class="btn btn-outline eligibility-cta">View eligibility FAQ <i class="fas fa-arrow-right"></i></a>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem;">
+                            <button type="button" class="btn btn-primary" id="openEligibilityCheckerBtn"
+                                style="width: 100%; justify-content: center; gap: 0.5rem;">
+                                <i class="fas fa-clipboard-check"></i> Check Your Eligibility
+                            </button>
+                            <a href="bloodDonationFAQ.html" class="btn btn-outline eligibility-cta"
+                                style="margin-top: 0;">View eligibility FAQ <i class="fas fa-arrow-right"></i></a>
+                        </div>
                     </div>
                 </aside>
             </div>
@@ -316,22 +558,78 @@
     </section>
 
     <script src="js/main.js"></script>
-    
+
+    <!-- Floating Helpline Quick-Dial Widget -->
+    <div class="floating-helpline-container">
+        <div class="floating-helpline-menu" id="floatingHelplineMenu">
+            <div class="floating-menu-header">
+                <strong><i class="fas fa-headset" style="color: var(--primary-color);"></i> 24/7 Helpline Desk</strong>
+                <button type="button" class="floating-menu-close" aria-label="Close menu">&times;</button>
+            </div>
+            <a href="tel:1800123733" class="floating-menu-item tollfree">
+                <i class="fas fa-phone-alt"></i>
+                <div class="floating-menu-item-text">
+                    <strong>1800-123-RED (733)</strong>
+                    <span>Toll-Free Emergency Blood Desk</span>
+                </div>
+            </a>
+            <a href="https://wa.me/919880463355?text=Hello%20CodeRed%2C%20I%20urgently%20need%20blood%20assistance"
+                target="_blank" rel="noopener noreferrer" class="floating-menu-item whatsapp">
+                <i class="fab fa-whatsapp"></i>
+                <div class="floating-menu-item-text">
+                    <strong>+91 9880463355</strong>
+                    <span>WhatsApp Emergency Coordinator</span>
+                </div>
+            </a>
+            <a href="#" class="floating-menu-item tollfree emergency-connect-trigger" style="background: #FFF5F7;">
+                <i class="fas fa-bolt" style="background:#FEE2E2; color:#DC2626;"></i>
+                <div class="floating-menu-item-text">
+                    <strong style="color: #B3263A;">Emergency Connect (SOS)</strong>
+                    <span>Instant priority blood dispatch</span>
+                </div>
+            </a>
+            <a href="tel:108" class="floating-menu-item ambulance">
+                <i class="fas fa-ambulance"></i>
+                <div class="floating-menu-item-text">
+                    <strong>Dial 108 / 102</strong>
+                    <span>Ambulance & Trauma Service</span>
+                </div>
+            </a>
+        </div>
+        <button type="button" class="floating-helpline-btn" id="floatingHelplineBtn" aria-label="Emergency Helpline">
+            <span class="helpline-pulse" style="background:#fff; box-shadow: 0 0 0 0 rgba(255,255,255,0.7);"></span>
+            <i class="fas fa-phone-volume"></i>
+            <span>24/7 Helpline</span>
+        </button>
+    </div>
+
     <!-- Footer -->
     <footer class="site-footer">
         <div class="footer-container">
             <div class="footer-row">
                 <div class="footer-col">
                     <h3>About CodeRed</h3>
-                    <p>CodeRed is dedicated to connecting blood donors with those in need, ensuring a steady supply of blood for patients across the country.</p>
+                    <p>CodeRed is dedicated to connecting blood donors with those in need, ensuring a steady, rapid
+                        supply of blood for patients in every emergency.</p>
+                    <div class="social-follow-title">
+                        <i class="fas fa-share-alt"></i> Follow Our Channels:
+                    </div>
                     <div class="social-links">
-                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"
+                            class="social-instagram" aria-label="Follow on Instagram" title="Follow on Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"
+                            class="social-facebook" aria-label="Follow on Facebook" title="Follow on Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"
+                            class="social-youtube" aria-label="Subscribe on YouTube" title="Subscribe on YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
                     </div>
                 </div>
-                
+
                 <div class="footer-col">
                     <h3>Quick Links</h3>
                     <ul>
@@ -342,31 +640,39 @@
                         <li><a href="findDonor.html">Find a Donor</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-col">
                     <h3>Donor Resources</h3>
                     <ul>
                         <li><a href="bloodDonationFAQ.html">Blood Donation FAQ</a></li>
                         <li><a href="hostBloodDrive.html">Blood Drive</a></li>
                         <li><a href="register.html?type=blood-bank">Register Blood Bank</a></li>
-                        <li><a href="bloodBankDashboard.html">Blood Bank Portal</a></li>
+                        <li><a href="adminDashboard.html#email-sender"><i class="fas fa-envelope-open-text"></i> Email Sender</a></li>
+                        <li><a href="codeRed.html#helpline">Emergency Helpline</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-col">
-                    <h3>Contact Us</h3>
+                    <h3>24/7 Emergency Helpline</h3>
                     <ul class="contact-info">
-                        <li><i class="fas fa-map-marker-alt"></i> 123 Blood Drive Ave, City, Country</li>
-                        <li><i class="fas fa-phone"></i> +1 234 567 8900</li>
-                        <li><i class="fas fa-envelope"></i> info@codered.com</li>
-                        <li><i class="fas fa-clock"></i> Mon - Fri: 9:00 AM - 6:00 PM</li>
+                        <li><i class="fas fa-headset"></i> <strong>Helpline:</strong> <a href="tel:1800123733"
+                                style="color:#ffffff; text-decoration:underline;">1800-123-RED (733)</a></li>
+                        <li><i class="fab fa-whatsapp"></i> <strong>WhatsApp:</strong> <a
+                                href="https://wa.me/919880463355" target="_blank" rel="noopener noreferrer"
+                                style="color:#ffffff;">+91 9880463355</a></li>
+                        <li><i class="fas fa-envelope"></i> <strong>Email:</strong> <a href="mailto:shrushtikulkarni570@gmail.com"
+                                style="color:#ffffff; text-decoration:underline;">shrushtikulkarni570@gmail.com</a></li>
+                        <li><i class="fas fa-clock"></i> 24 Hours / 7 Days a Week</li>
                     </ul>
                 </div>
             </div>
-            
+
             <div class="footer-bottom">
                 <div class="copyright">
-                    <p>Copyright &copy; 2025 - Designed & Powered by <a href="https://www.google.com/maps/search/?api=1&query=904,12th+Main,+ISRO+Layout,+Bangalore-560078" target="_blank" rel="noopener noreferrer" class="footer-credit">Purple Hue Technosoft Pvt. Ltd.</a></p>
+                    <p>Copyright &copy; 2025 - Designed & Powered by <a
+                            href="https://www.google.com/maps/search/?api=1&query=904,12th+Main,+ISRO+Layout,+Bangalore-560078"
+                            target="_blank" rel="noopener noreferrer" class="footer-credit">Purple Hue Technosoft Pvt.
+                            Ltd.</a></p>
                 </div>
                 <div class="footer-links">
                     <a href="#">Privacy Policy</a>
@@ -381,48 +687,27 @@
     <!-- API and Auth -->
     <script src="js/api.js" type="module"></script>
     <script src="js/auth.js" type="module"></script>
-    
+
     <script type="module">
-        // Import auth service
+        // Import auth service & roles
         import { isAuthenticated, logout, authService } from './js/auth.js';
-        
-        // Make authService globally available for the logout link
-        window.authService = { logout };
-        
-        // Update navigation based on authentication status
-function updateNavigation() {
-            const isLoggedIn = isAuthenticated();
-            const dashboardLink = document.getElementById('dashboardLink');
-            const loginLink = document.getElementById('loginLink');
-            const logoutLink = document.getElementById('logoutLink');
-            const registerLink = document.getElementById('registerLink');
-            
-            if (isLoggedIn) {
-                // User is logged in
-                if (dashboardLink) dashboardLink.style.display = 'inline-block';
-                if (loginLink) loginLink.style.display = 'none';
-                if (logoutLink) logoutLink.style.display = 'inline-block';
-                if (registerLink) registerLink.style.display = 'none';
-            } else {
-                // User is not logged in
-                if (dashboardLink) dashboardLink.style.display = 'none';
-                if (loginLink) loginLink.style.display = 'inline-block';
-                if (logoutLink) logoutLink.style.display = 'none';
-                if (registerLink) registerLink.style.display = 'inline-block';
-            }
-        }
-        
+        import { getDashboardPath, getUserRole, ROLES } from './js/roles.js';
+
+        // Keep authService globally available
+        window.authService = authService;
+        window.logout = logout;
+
         // Simple animation for stats
         function animateStats() {
             const stats = document.querySelectorAll('.stat h3');
             if (!stats.length) return;
-            
+
             stats.forEach(stat => {
                 const target = parseInt(stat.getAttribute('data-count') || '0');
                 let count = 0;
                 const duration = 2000; // 2 seconds
                 const increment = target / (duration / 16); // 60fps
-                
+
                 const updateCount = () => {
                     count += increment;
                     if (count < target) {
@@ -432,24 +717,208 @@ function updateNavigation() {
                         stat.textContent = target + '+';
                     }
                 };
-                
+
                 updateCount();
             });
         }
 
         // Run when page loads
         document.addEventListener('DOMContentLoaded', async () => {
-            updateNavigation();
             animateStats();
-
             try {
                 await authService.initPromise;
-                updateNavigation();
-            } catch (_) {}
+            } catch (_) { }
         });
     </script>
     <script src="js/ui.js" defer></script>
+    <script src="js/helpline-emergency.js" defer></script>
+
+    <!-- Emergency Connect SOS Modal -->
+    <div class="sos-modal-overlay" id="emergencyConnectModal" role="dialog" aria-modal="true"
+        aria-labelledby="modalTitle">
+        <div class="sos-modal-container">
+            <div class="sos-modal-header">
+                <div class="sos-modal-title-area">
+                    <div class="broadcast-beacon" style="background:#fff; width:12px; height:12px;" aria-hidden="true">
+                    </div>
+                    <div>
+                        <h3 id="modalTitle">Emergency Blood Connect (SOS)</h3>
+                        <span>24/7 High-Priority Dispatch Desk</span>
+                    </div>
+                </div>
+                <button type="button" class="sos-modal-close-btn" aria-label="Close emergency modal">&times;</button>
+            </div>
+            <div class="sos-modal-body">
+                <div class="sos-quick-actions">
+                    <a href="tel:1800123733" class="sos-quick-action-btn call">
+                        <i class="fas fa-phone-alt"></i>
+                        <div>
+                            <strong>Call 1800-123-RED</strong>
+                            <span style="font-size: 0.75rem; display: block; opacity: 0.85;">Direct Toll-Free
+                                Line</span>
+                        </div>
+                    </a>
+                    <a href="https://wa.me/919880463355?text=Hello%20CodeRed%20Emergency%20Desk%2C%20I%20urgently%20need%20blood%20assistance"
+                        target="_blank" rel="noopener noreferrer" class="sos-quick-action-btn wa">
+                        <i class="fab fa-whatsapp"></i>
+                        <div>
+                            <strong>WhatsApp Desk</strong>
+                            <span style="font-size: 0.75rem; display: block; opacity: 0.85;">Chat with
+                                Coordinator</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="sos-divider">
+                    <span>Or Submit Instant SOS Alert</span>
+                </div>
+                <div id="sosFormView">
+                    <form id="sosConnectForm" class="sos-form">
+                        <div class="sos-form-grid">
+                            <div class="sos-field">
+                                <label for="sosPatientName">Patient Name <span class="req">*</span></label>
+                                <input type="text" id="sosPatientName" required placeholder="e.g. Ramesh Kumar">
+                            </div>
+                            <div class="sos-field">
+                                <label for="sosBloodGroup">Blood Group Needed <span class="req">*</span></label>
+                                <select id="sosBloodGroup" required>
+                                    <option value="O+">O Positive (O+)</option>
+                                    <option value="O-">O Negative (O-)</option>
+                                    <option value="A+">A Positive (A+)</option>
+                                    <option value="A-">A Negative (A-)</option>
+                                    <option value="B+">B Positive (B+)</option>
+                                    <option value="B-">B Negative (B-)</option>
+                                    <option value="AB+">AB Positive (AB+)</option>
+                                    <option value="AB-">AB Negative (AB-)</option>
+                                </select>
+                            </div>
+                            <div class="sos-field">
+                                <label for="sosUnits">Units Needed <span class="req">*</span></label>
+                                <select id="sosUnits" required>
+                                    <option value="1">1 Unit</option>
+                                    <option value="2">2 Units</option>
+                                    <option value="3">3 Units</option>
+                                    <option value="4+">4+ Units (Critical)</option>
+                                </select>
+                            </div>
+                            <div class="sos-field">
+                                <label for="sosUrgency">Urgency Level <span class="req">*</span></label>
+                                <select id="sosUrgency" required>
+                                    <option value="Immediate Critical">Immediate / Within 1 Hour</option>
+                                    <option value="Within 3 Hours">Within 3 Hours</option>
+                                    <option value="Within Today">Today (Scheduled Surgery)</option>
+                                </select>
+                            </div>
+                            <div class="sos-field full">
+                                <label for="sosHospital">Hospital Name & City <span class="req">*</span></label>
+                                <input type="text" id="sosHospital" required
+                                    placeholder="e.g. Apollo Hospital, Bangalore">
+                            </div>
+                            <div class="sos-field full">
+                                <label for="sosPhone">Attendant / Contact Phone <span class="req">*</span></label>
+                                <input type="tel" id="sosPhone" required placeholder="e.g. +91 98765 00000"
+                                    pattern="[0-9+\s-]{10,15}">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit-sos">
+                            <i class="fas fa-bolt"></i> Connect Emergency Coordinator Now
+                        </button>
+                    </form>
+                </div>
+                <div class="sos-success-view" id="sosSuccessView">
+                    <div class="sos-success-icon"><i class="fas fa-check"></i></div>
+                    <h3 style="font-size: 1.35rem; color: #166534; margin-bottom: 0.5rem;">Emergency SOS Alert Active!
+                    </h3>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1rem;">
+                        Our emergency coordinators and registered donors nearby have been notified.
+                    </p>
+                    <div class="sos-ref-box">
+                        <span style="font-size: 0.85rem; color: #64748B;">Incident Reference Number:</span>
+                        <strong id="sosGeneratedRef">#CR-SOS-4821</strong>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem;">
+                        <a href="#" id="sosSuccessWaBtn" target="_blank" rel="noopener noreferrer"
+                            class="emerg-btn btn-emerg-wa" style="width: 100%;">
+                            <i class="fab fa-whatsapp"></i> Send Details on WhatsApp Desk
+                        </a>
+                        <a href="tel:1800123733" class="emerg-btn btn-emerg-call" style="width: 100%;">
+                            <i class="fas fa-phone-alt"></i> Speak to Emergency Officer Now
+                        </a>
+                        <button type="button" class="btn-hero-outline" id="sosNewRequestBtn"
+                            style="width: 100%; justify-content: center; margin-top: 0.5rem;">
+                            Submit Another Request
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CodeRed AI Donor Assistant (ONLY on index.html) -->
+    <!-- Floating Launcher Button -->
+    <button type="button" class="cr-chatbot-launcher" id="crChatbotLauncher" aria-label="Open CodeRed Assistant"
+        aria-expanded="false" title="CodeRed Assistant">
+        <span class="cr-launcher-badge" aria-hidden="true"></span>
+        <span class="cr-chatbot-launcher-icon cr-icon-bot" aria-hidden="true"><i class="fas fa-robot"></i></span>
+        <span class="cr-chatbot-launcher-icon cr-icon-close" aria-hidden="true"><i class="fas fa-times"></i></span>
+        <span class="cr-launcher-tooltip">CodeRed Assistant</span>
+    </button>
+
+    <!-- Chatbot Window -->
+    <div class="cr-chat-window" id="crChatWindow" role="dialog" aria-modal="false" aria-labelledby="crChatTitle"
+        aria-hidden="true">
+        <!-- Header -->
+        <div class="cr-chat-header">
+            <div class="cr-header-left">
+                <div class="cr-avatar-wrap" aria-hidden="true">
+                    <i class="fas fa-robot"></i>
+                    <span class="cr-avatar-status"></span>
+                </div>
+                <div class="cr-header-info">
+                    <h3 class="cr-header-title" id="crChatTitle">
+                        CodeRed Assistant <span class="cr-header-badge">AI</span>
+                    </h3>
+                    <div class="cr-header-sub">
+                        <span class="cr-dot" aria-hidden="true"></span>
+                        <span>Live Database &bull; Online</span>
+                    </div>
+                </div>
+            </div>
+            <div class="cr-header-actions">
+                <button type="button" class="cr-header-btn" id="crChatResetBtn" title="Reset conversation"
+                    aria-label="Reset conversation">
+                    <i class="fas fa-redo-alt"></i>
+                </button>
+                <button type="button" class="cr-header-btn" id="crChatCloseBtn" title="Close chat"
+                    aria-label="Close chat">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Body (Messages Scroll Area) -->
+        <div class="cr-chat-body" id="crChatBody" role="log" aria-live="polite"></div>
+
+        <!-- Footer / Input Form -->
+        <div class="cr-chat-footer">
+            <form class="cr-chat-input-form" id="crChatForm" autocomplete="off">
+                <input type="text" class="cr-chat-input" id="crChatInput"
+                    placeholder="Type a message or select an option..." maxlength="200"
+                    aria-label="Message CodeRed Assistant">
+                <button type="submit" class="cr-chat-send-btn" id="crChatSendBtn" title="Send message"
+                    aria-label="Send message">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+            <div class="cr-chat-foot-note">
+                <i class="fas fa-shield-alt"></i> Connected to verified CodeRed donor database
+            </div>
+        </div>
+    </div>
+
+    <!-- Eligibility Checker Script -->
+    <script src="js/eligibilityChecker.js" defer></script>
+    <!-- CodeRed Assistant Script -->
+    <script src="js/chatbot.js" defer></script>
 </body>
+
 </html>
-
-

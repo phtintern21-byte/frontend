@@ -10,6 +10,8 @@
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <link rel="stylesheet" href="css/auth.css">
     <link rel="stylesheet" href="css/modal.css">
+    <!-- Leaflet CSS for Live Location Map Preview -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 </head>
 <body class="auth-page">
     <!-- Navigation -->
@@ -27,6 +29,7 @@
             <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
             <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
             <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="tel:1800123733" class="btn btn-outline nav-helpline" title="24/7 Emergency Blood Helpline"><i class="fas fa-phone-alt"></i> Helpline</a>
             <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
             <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
             <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
@@ -70,12 +73,22 @@
             </div>
             <div class="form-group">
                 <label for="password">Password <span class="required">*</span></label>
-                <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password" aria-required="true">
+                <div class="password-input-wrapper">
+                    <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password" aria-required="true">
+                    <button type="button" class="password-toggle-btn" aria-label="Show password" title="Toggle password visibility">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
                 <small class="form-text text-muted">Must be at least 8 characters long</small>
             </div>
             <div class="form-group">
                 <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
-                <input type="password" id="confirmPassword" name="confirmPassword" required minlength="8" autocomplete="new-password" aria-required="true">
+                <div class="password-input-wrapper">
+                    <input type="password" id="confirmPassword" name="confirmPassword" required minlength="8" autocomplete="new-password" aria-required="true">
+                    <button type="button" class="password-toggle-btn" aria-label="Show password" title="Toggle password visibility">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
             <div class="form-group">
                 <label for="bloodType">Blood Type <span class="required">*</span></label>
@@ -94,6 +107,28 @@
                 <div id="bloodTypeError" class="error-message" style="display: none;">Please select a valid blood type</div>
             </div>
             
+            <div class="live-location-card">
+                <div class="live-location-card-header">
+                    <div class="live-location-title">
+                        <i class="fas fa-satellite-dish"></i>
+                        <span>Live Location Verification</span>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-xs" id="detectLiveLocationBtn">
+                        <i class="fas fa-location-crosshairs"></i> Detect Live Location
+                    </button>
+                </div>
+                <div class="live-location-status" id="liveLocationStatus">
+                    <i class="fas fa-location-dot"></i>
+                    <span id="liveLocationText">Click "Detect Live Location" to verify your coordinates for emergency donor dispatch.</span>
+                </div>
+                <!-- Interactive Live Map Preview -->
+                <div class="live-map-preview-wrap" id="liveMapWrap" style="display: none; margin-top: 10px;">
+                    <div id="registerMapPreview"></div>
+                </div>
+                <input type="hidden" id="latitude" name="latitude">
+                <input type="hidden" id="longitude" name="longitude">
+            </div>
+
             <div class="form-group">
                 <label for="address">Address</label>
                 <input type="text" id="address" name="address" required autocomplete="street-address">
@@ -198,11 +233,11 @@
                         <h4>2. What is the minimum interval between two donations?</h4>
                         <div class="radio-group">
                             <div class="radio-option">
-                                <input type="radio" id="intervalYes" name="interval" value="yes">
+                                <input type="radio" id="intervalYes" name="interval" value="yes" checked>
                                 <label for="intervalYes">Yes - At least 3 months gap between donations</label>
                             </div>
                             <div class="radio-option">
-                                <input type="radio" id="intervalNo" name="interval" value="no" checked>
+                                <input type="radio" id="intervalNo" name="interval" value="no">
                                 <label for="intervalNo">No - Less than 3 months gap between donations</label>
                             </div>
                         </div>
@@ -212,11 +247,11 @@
                         <h4>3. What is the minimum weight required for blood donation?</h4>
                         <div class="radio-group">
                             <div class="radio-option">
-                                <input type="radio" id="weightYes" name="weightCheck" value="yes">
+                                <input type="radio" id="weightYes" name="weightCheck" value="yes" checked>
                                 <label for="weightYes">Yes - Weight is at least 45 kg</label>
                             </div>
                             <div class="radio-option">
-                                <input type="radio" id="weightNo" name="weightCheck" value="no" checked>
+                                <input type="radio" id="weightNo" name="weightCheck" value="no">
                                 <label for="weightNo">No - Weight is less than 45 kg</label>
                             </div>
                         </div>
@@ -226,11 +261,11 @@
                         <h4>4. What is the minimum age for blood donation?</h4>
                         <div class="radio-group">
                             <div class="radio-option">
-                                <input type="radio" id="ageMinYes" name="ageMin" value="yes">
+                                <input type="radio" id="ageMinYes" name="ageMin" value="yes" checked>
                                 <label for="ageMinYes">Yes - Age is 18 years or older</label>
                             </div>
                             <div class="radio-option">
-                                <input type="radio" id="ageMinNo" name="ageMin" value="no" checked>
+                                <input type="radio" id="ageMinNo" name="ageMin" value="no">
                                 <label for="ageMinNo">No - Age is less than 18 years</label>
                             </div>
                         </div>
@@ -240,11 +275,11 @@
                         <h4>5. What is the maximum age for blood donation?</h4>
                         <div class="radio-group">
                             <div class="radio-option">
-                                <input type="radio" id="ageMaxYes" name="ageMax" value="yes">
+                                <input type="radio" id="ageMaxYes" name="ageMax" value="yes" checked>
                                 <label for="ageMaxYes">Yes - Age is 65 years or younger</label>
                             </div>
                             <div class="radio-option">
-                                <input type="radio" id="ageMaxNo" name="ageMax" value="no" checked>
+                                <input type="radio" id="ageMaxNo" name="ageMax" value="no">
                                 <label for="ageMaxNo">No - Age is more than 65 years</label>
                             </div>
                         </div>
@@ -254,11 +289,11 @@
                         <h4>6. How long does the blood donation process take?</h4>
                         <div class="radio-group">
                             <div class="radio-option">
-                                <input type="radio" id="timeYes" name="time" value="yes">
+                                <input type="radio" id="timeYes" name="time" value="yes" checked>
                                 <label for="timeYes">Yes - Process takes about 30-45 minutes</label>
                             </div>
                             <div class="radio-option">
-                                <input type="radio" id="timeNo" name="time" value="no" checked>
+                                <input type="radio" id="timeNo" name="time" value="no">
                                 <label for="timeNo">No - Process takes longer than 45 minutes</label>
                             </div>
                         </div>
@@ -362,18 +397,45 @@
                         </div>
                         <div class="form-group">
                             <label for="bbPassword">Password <span class="required">*</span></label>
-                            <input type="password" id="bbPassword" name="bbPassword" minlength="8" autocomplete="new-password">
+                            <div class="password-input-wrapper">
+                                <input type="password" id="bbPassword" name="bbPassword" minlength="8" autocomplete="new-password">
+                                <button type="button" class="password-toggle-btn" aria-label="Show password" title="Toggle password visibility">
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
                             <small class="form-text text-muted">Must be at least 8 characters long</small>
                         </div>
                         <div class="form-group full-width">
                             <label for="bbConfirmPassword">Confirm Password <span class="required">*</span></label>
-                            <input type="password" id="bbConfirmPassword" name="bbConfirmPassword" minlength="8" autocomplete="new-password">
+                            <div class="password-input-wrapper">
+                                <input type="password" id="bbConfirmPassword" name="bbConfirmPassword" minlength="8" autocomplete="new-password">
+                                <button type="button" class="password-toggle-btn" aria-label="Show password" title="Toggle password visibility">
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="form-section">
                     <h3><i class="fas fa-map-marker-alt"></i> Location</h3>
+                    <div class="live-location-card" style="margin-bottom: 1rem;">
+                        <div class="live-location-card-header">
+                            <div class="live-location-title">
+                                <i class="fas fa-satellite-dish"></i>
+                                <span>Facility Live Location</span>
+                            </div>
+                            <button type="button" class="btn btn-outline btn-xs" id="bbDetectLocationBtn">
+                                <i class="fas fa-location-crosshairs"></i> Detect Facility Location
+                            </button>
+                        </div>
+                        <div class="live-location-status" id="bbLiveLocationStatus">
+                            <i class="fas fa-location-dot"></i>
+                            <span id="bbLiveLocationText">Facility coordinates can be auto-detected to help donors locate your center.</span>
+                        </div>
+                        <input type="hidden" id="bbLatitude" name="bbLatitude">
+                        <input type="hidden" id="bbLongitude" name="bbLongitude">
+                    </div>
                     <div class="bb-form-grid">
                         <div class="form-group full-width">
                             <label for="bbAddress">Address <span class="required">*</span></label>
@@ -409,10 +471,10 @@
             </div>
             
             <!-- Terms and Conditions Modal -->
-            <div id="termsModal" class="modal">
-                <div class="modal-content">
-                    <span class="close">&times;</span>
-                    <h2>Terms and Conditions</h2>
+            <div id="termsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+                <div class="modal-content" style="position: relative;">
+                    <button type="button" class="close" id="termsModalClose" aria-label="Close modal">&times;</button>
+                    <h2 id="termsTitle">Terms and Conditions</h2>
                     <div class="terms-content">
                         <h3>1. Eligibility</h3>
                         <p>By registering as a blood donor, you confirm that you are between 18-65 years old, weigh at least 45kg, and are in good health.</p>
@@ -434,9 +496,8 @@
                         
                         <p>By checking the box above, you acknowledge that you have read and agree to these terms and conditions.</p>
                     </div>
-                    <div style="margin-top: 20px;">
-                        <button class="btn btn-primary" onclick="document.getElementById('termsModal').style.display='none'">Close</button>
-                    </div>
+                    <div style="margin-top: 20px; text-align: right;">
+                        <button type="button" class="btn btn-primary" id="termsModalCloseBtn">Close</button>
                     </div>
                 </div>
             </div>
@@ -446,7 +507,35 @@
 
     <div id="errorMessage" class="error-message" style="display: none;"></div>
 
+    <!-- Registration Success Modal -->
+    <div id="registrationSuccessModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="regSuccessHeading" style="display: none;">
+        <div class="modal-content registration-success-content" style="position: relative;">
+            <div class="success-icon-wrap">
+                <i class="fas fa-check-circle" aria-hidden="true"></i>
+            </div>
+            <h2 id="regSuccessHeading" class="registration-success-title">
+                You have successfully registered with CodeRed!
+            </h2>
+            <div class="success-location-pill" id="successLocationPill" style="display: none;">
+                <i class="fas fa-location-dot"></i>
+                <span id="successLocationDetails">Live location verified</span>
+            </div>
+            <p class="registration-success-message">
+                Thank you for joining CodeRed! Please consider donating blood and helping save lives. Every donation can make a difference.
+            </p>
+            <div class="registration-success-actions">
+                <a href="donate.html" class="btn btn-primary" id="successDonateBloodBtn">
+                    <i class="fas fa-hand-holding-heart"></i> Donate Blood
+                </a>
+                <a href="login.html" class="btn btn-secondary" id="successLoginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Proceed to Login
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- Utility scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script src="js/utils.js" type="module"></script>
     <!-- API and Auth -->
     <script src="js/api.js" type="module"></script>

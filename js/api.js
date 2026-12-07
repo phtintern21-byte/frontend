@@ -5,11 +5,16 @@ const API_BASE_URL = window.location.origin;
 export { API_BASE_URL };
 
 async function request(endpoint, method = 'GET', data = null) {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    const headers = {
+        'Content-Type': 'application/json',
+    };
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
     const options = {
         method,
-        headers: {
-            'Content-Type': 'application/json',
-        },
+        headers,
         credentials: 'include',  // This ensures cookies are sent with the request
     };
 
@@ -27,6 +32,30 @@ async function request(endpoint, method = 'GET', data = null) {
             : null;
 
         if (!response.ok) {
+            // Automatically handle unauthenticated / expired sessions on protected pages
+            if (response.status === 401 && !endpoint.includes('/login')) {
+                const detail = String(responseData?.detail || '');
+                const code = String(responseData?.code || '');
+                const isExpired = code === 'SESSION_EXPIRED' || detail.toLowerCase().includes('expired');
+                try {
+                    sessionStorage.removeItem('currentUser');
+                    localStorage.removeItem('currentUser');
+                    sessionStorage.removeItem('token');
+                    localStorage.removeItem('token');
+                } catch (_) {}
+                const currentPage = window.location.pathname.split('/').pop().toLowerCase() || 'index.html';
+                const protectedPages = [
+                    'dashboard.html', 'admindashboard.html', 'managerdashboard.html',
+                    'bloodbankdashboard.html', 'donormanagement.html', 'security.html',
+                    'bloodbank.html', 'requests.html'
+                ];
+                if (protectedPages.includes(currentPage)) {
+                    let redir = `login.html?redirect=${encodeURIComponent(currentPage)}`;
+                    if (isExpired) redir += '&expired=1';
+                    window.location.replace(redir);
+                    return null;
+                }
+            }
             throw new Error(responseData?.detail || 'Something went wrong');
         }
 
@@ -267,6 +296,10 @@ export const donationsApi = {
     async remove(id) {
         return request(`/donations/${id}`, 'DELETE');
     },
+
+    async getCertificate(id) {
+        return request(`/donations/${id}/certificate`);
+    },
 };
 
 // Admin donations API
@@ -307,8 +340,11 @@ export const drivesApi = {
 
 // Geolocation/Proximity API
 export const geoApi = {
-    async updateLocation({ latitude, longitude, accuracy_m } = {}) {
-        const body = { latitude, longitude };
+    async updateLocation({ latitude, longitude, accuracy_m, active = true } = {}) {
+        if (active === false) {
+            return request('/me/location', 'PATCH', { active: false });
+        }
+        const body = { latitude, longitude, active: true };
         if (typeof accuracy_m === 'number') body.accuracy_m = accuracy_m;
         return request('/me/location', 'PATCH', body);
     },

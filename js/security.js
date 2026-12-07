@@ -1,9 +1,18 @@
 import { adminApi } from './api.js';
+import { getCurrentUser, enforceSessionSecurity } from './auth.js';
 
 // Cache userId → displayName map for audit log rendering
 const userNameById = new Map();
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const user = await enforceSessionSecurity(['admin', 'manager']);
+        if (!user) return;
+    } catch (_) {
+        window.location.replace('login.html?redirect=security.html');
+        return;
+    }
+
     Promise.all([
         loadSecurityStats(),
         loadUsers(),
@@ -11,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ]).catch(err => {
         console.error('Failed to load security data:', err);
         if (err.message.includes('401') || err.message.includes('403')) {
-            window.location.href = 'login.html';
+            window.location.href = 'login.html?redirect=security.html';
         }
     });
 

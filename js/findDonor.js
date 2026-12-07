@@ -3,6 +3,7 @@
 
 import { donorSearchApi, geoApi } from './api.js';
 import { getBrowserLocation } from './utils.js';
+import { getUserRole, ROLES } from './roles.js';
 
 const elements = {
     form: document.getElementById('donor-filter-form'),
@@ -23,6 +24,15 @@ const GEO = { lat: null, lng: null, accuracy: null, ready: false };
 
 function safeString(value) {
     return String(value ?? '').trim();
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 function includesInsensitive(haystack, needle) {
@@ -53,15 +63,15 @@ function formatDistance(km) {
 
 function renderLoading() {
     if (!elements.resultsTbody) return;
-    elements.resultsTbody.innerHTML = '<tr><td colspan="6">Loading donors...</td></tr>';
+    elements.resultsTbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: #64748b;"><i class="fas fa-spinner fa-spin" style="margin-right: 0.5rem;"></i> Loading donors...</td></tr>';
 }
 
 function renderEmpty() {
     if (!elements.resultsTbody) return;
-    const liveHint = GEO.ready
-        ? 'No live donors found nearby. Only donors sharing live GPS (within the last 12 hours) appear in results.'
-        : 'No donors found. Try adjusting the filters.';
-    elements.resultsTbody.innerHTML = `<tr><td colspan="6">${liveHint}</td></tr>`;
+    elements.resultsTbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2.5rem 1rem; color: #64748b;">
+        <i class="fas fa-search-location" style="font-size: 2rem; color: #cbd5e1; margin-bottom: 0.75rem; display: block;"></i>
+        No matching donors found. Try adjusting the blood group, city or search radius.
+    </td></tr>`;
 }
 
 function updateStatus(count) {
@@ -103,20 +113,87 @@ function renderResults(items) {
 
     items.forEach((donor) => {
         const row = document.createElement('tr');
-        const name = safeString(donor.full_name) || '—';
-        const bloodType = safeString(donor.blood_type) || '—';
-        const city = safeString(donor.city) || '—';
-        const hospital = safeString(donor.address) || '—';
-        const email = safeString(donor.email);
-        const distanceCell = showDistance
-            ? `<td class="distance-col">${formatDistance(donor.distance_km)}</td>`
-            : '<td class="distance-col" style="display:none"></td>';
+        const name = escapeHtml(safeString(donor.full_name) || 'Lifesaver');
+        const bloodType = escapeHtml(safeString(donor.blood_type) || '—');
 
+        // 1. City / State formatting
+        const rawCity = safeString(donor.city);
+        const rawState = safeString(donor.state);
+        const isLive = Boolean(donor.is_live_location);
+
+        let cityHtml = '';
+        if (rawCity && rawState && !rawCity.toLowerCase().includes(rawState.toLowerCase())) {
+            cityHtml = `<strong>${escapeHtml(rawCity)}</strong><div style="font-size:0.78rem; color:#64748b;">${escapeHtml(rawState)}</div>`;
+        } else if (rawCity) {
+            cityHtml = `<strong>${escapeHtml(rawCity)}</strong>`;
+        } else if (rawState) {
+            cityHtml = `<strong>${escapeHtml(rawState)}</strong>`;
+        } else if (isLive) {
+            cityHtml = `<strong><i class="fas fa-satellite-dish" style="color:#16a34a;"></i> Live GPS</strong><div style="font-size:0.78rem; color:#16a34a;">Sharing active</div>`;
+        } else {
+            cityHtml = '<span class="text-muted">Not specified</span>';
+        }
+
+        // 2. Area / Hospital / Location formatting
+        const rawArea = safeString(donor.area);
+        const rawAddress = safeString(donor.address);
+        const rawLocation = safeString(donor.location);
+        const locType = donor.location_type || (isLive ? 'live' : ((rawCity || rawAddress || rawArea || rawLocation) ? 'registered' : 'unavailable'));
+
+        let badgeHtml = '';
+        if (isLive) {
+            badgeHtml = '<span class="donor-loc-badge badge-live" title="Live location active (GPS updated within 12h)"><i class="fas fa-satellite-dish"></i> Live GPS</span>';
+        } else if (locType === 'registered' || rawLocation || rawArea || rawAddress || rawCity || rawState) {
+            badgeHtml = '<span class="donor-loc-badge badge-registered" title="Saved registered profile location"><i class="fas fa-map-pin"></i> Registered</span>';
+        }
+
+        // Determine specific distinct area / street / landmark
+        let distinctArea = '';
+        if (rawArea && (!rawCity || rawArea.toLowerCase() !== rawCity.toLowerCase())) {
+            distinctArea = rawArea;
+        } else if (rawAddress && (!rawCity || rawAddress.toLowerCase() !== rawCity.toLowerCase())) {
+            distinctArea = rawAddress;
+        }
+
+        let areaHtml = '';
+        if (distinctArea) {
+            areaHtml = `<div>${escapeHtml(distinctArea)}</div>${badgeHtml}`;
+        } else if (rawLocation && rawLocation !== 'Location not provided' && (!rawCity || rawLocation.toLowerCase() !== rawCity.toLowerCase())) {
+            areaHtml = `<div>${escapeHtml(rawLocation)}</div>${badgeHtml}`;
+        } else if (rawCity) {
+            const postalSuffix = donor.postal_code ? ` (${escapeHtml(donor.postal_code)})` : '';
+            areaHtml = `<div>${escapeHtml(rawCity)}${postalSuffix}</div>${badgeHtml}`;
+        } else if (rawState) {
+            areaHtml = `<div>${escapeHtml(rawState)}</div>${badgeHtml}`;
+        } else if (isLive) {
+            areaHtml = `<div>Live Location Shared</div>${badgeHtml}`;
+        } else {
+            areaHtml = '<span class="text-muted"><i class="fas fa-map-marker-slash" style="opacity:0.6; margin-right:0.25rem;"></i>Location not shared</span>';
+        }
+
+        // 3. Distance Cell formatting
+        let distanceCell = '';
+        if (showDistance) {
+            if (donor.distance_km != null) {
+                const distText = formatDistance(donor.distance_km);
+                const subText = isLive
+                    ? '<span style="color:#16a34a; font-size:0.75rem; display:block; font-weight:600;"><i class="fas fa-circle" style="font-size:0.45rem; vertical-align:middle;"></i> Live</span>'
+                    : '<span style="color:#64748b; font-size:0.75rem; display:block;"><i class="fas fa-map-pin"></i> Saved</span>';
+                distanceCell = `<td class="distance-col">${distText}${subText}</td>`;
+            } else {
+                distanceCell = '<td class="distance-col" style="color:#94a3b8; font-size:0.85rem;">—</td>';
+            }
+        } else {
+            distanceCell = '<td class="distance-col" style="display:none"></td>';
+        }
+
+        // 4. Contact Buttons
+        const email = safeString(donor.email);
         let contactHtml = '';
         if (email) {
             contactHtml = `
                 <div class="contact-buttons">
-                    <a href="mailto:${email}" class="btn btn-sm btn-outline-primary" title="Email donor">
+                    <a href="mailto:${escapeHtml(email)}" class="btn btn-sm btn-outline-primary" title="Email donor">
                         <i class="fas fa-envelope" aria-hidden="true"></i> Email
                     </a>
                     <button class="btn btn-sm btn-outline-info get-info-btn" data-donor-id="${donor.id}" title="Get donor information via email">
@@ -126,10 +203,10 @@ function renderResults(items) {
         }
 
         row.innerHTML = `
-            <td>${name}</td>
-            <td>${bloodType}</td>
-            <td>${city}</td>
-            <td>${hospital}</td>
+            <td><strong>${name}</strong></td>
+            <td><span class="blood-type-badge">${bloodType}</span></td>
+            <td>${cityHtml}</td>
+            <td>${areaHtml}</td>
             ${distanceCell}
             <td>${contactHtml || '—'}</td>
         `;
@@ -142,10 +219,15 @@ function renderResults(items) {
 async function syncLocationToServer() {
     if (GEO.lat == null || GEO.lng == null) return;
     try {
+        const { authService } = await import('./auth.js');
+        if (!authService.currentUser || getUserRole(authService.currentUser) !== ROLES.DONOR) {
+            return;
+        }
         await geoApi.updateLocation({
             latitude: GEO.lat,
             longitude: GEO.lng,
             accuracy_m: GEO.accuracy,
+            active: true,
         });
     } catch (_) {
         // Non-blocking: search still works with live GPS even if sync fails.
@@ -176,10 +258,13 @@ async function acquireLocation({ silent = false } = {}) {
         await syncLocationToServer();
         return true;
     } catch (err) {
+        GEO.lat = null;
+        GEO.lng = null;
+        GEO.accuracy = null;
         GEO.ready = false;
         const message = err?.message || 'Unable to get location';
         setLocationStatus(
-            `GPS unavailable (${message}). Enable location access or search without proximity.`,
+            `GPS unavailable (${message}). Enable location access or filter by city.`,
             'error'
         );
         return false;
@@ -252,6 +337,23 @@ function handleGetInfoButtonClick(event) {
 }
 
 function attachEvents() {
+    const chipBtns = document.querySelectorAll('.blood-chip-btn');
+    chipBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const bType = btn.dataset.type || '';
+            chipBtns.forEach(b => b.classList.toggle('active', b === btn));
+            if (elements.bloodType) elements.bloodType.value = bType;
+            searchDonors();
+        });
+    });
+
+    if (elements.bloodType) {
+        elements.bloodType.addEventListener('change', () => {
+            const current = elements.bloodType.value;
+            chipBtns.forEach(b => b.classList.toggle('active', (b.dataset.type || '') === current));
+        });
+    }
+
     if (elements.form) {
         elements.form.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -260,7 +362,8 @@ function attachEvents() {
         });
 
         elements.form.addEventListener('reset', () => {
-            setTimeout(() => renderResults(DONORS_CACHE), 0);
+            chipBtns.forEach(b => b.classList.toggle('active', (b.dataset.type || '') === ''));
+            setTimeout(() => searchDonors(), 0);
         });
     }
 

@@ -486,3 +486,192 @@
         flex-direction: column;
     }
 }
+
+/* Outreach & Reminders Section */
+.outreach-form-card {
+    background: var(--surface-card, #ffffff);
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--border-color, #e2e8f0);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-card, 0 4px 6px -1px rgba(0,0,0,0.05));
+}
+
+.outreach-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.outreach-field-full {
+    grid-column: 1 / -1;
+}
+
+.outreach-label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary, #475569);
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.outreach-input,
+.outreach-select,
+.outreach-textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-sm, 8px);
+    border: 1px solid var(--border-color, #cbd5e1);
+    background: var(--background-white, #fff);
+    font-size: 0.92rem;
+    color: var(--text-primary, #0f172a);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.outreach-input:focus,
+.outreach-select:focus,
+.outreach-textarea:focus {
+    border-color: var(--primary-color, #b3263a);
+    box-shadow: 0 0 0 3px rgba(179, 38, 58, 0.15);
+    outline: none;
+}
+
+.template-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+}
+
+.template-pill {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.template-pill:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+    border-color: #94a3b8;
+}
+
+.template-pill.active {
+    background: #b3263a;
+    color: #ffffff;
+    border-color: #b3263a;
+}
+
+.preview-callout {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid var(--primary-color, #b3263a);
+    border-radius: var(--radius-sm, 8px);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.preview-stat-group {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.preview-stat-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.preview-stat-value {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.preview-stat-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+}
+
+.outreach-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.badge-sent { background: #dcfce7; color: #15803d; }
+.badge-scheduled { background: #e0f2fe; color: #0369a1; }
+.badge-processing { background: #fef3c7; color: #b45309; }
+.badge-draft { background: #f1f5f9; color: #475569; }
+.badge-failed { background: #fee2e2; color: #b91c1c; }
+.badge-cancelled { background: #f3f4f6; color: #6b7280; }
+
+.outreach-btn-group {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.table-action-btn {
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #334155;
+    transition: all 0.15s ease;
+}
+
+.table-action-btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #0f172a;
+}
+
+.table-action-btn.btn-danger {
+    color: #dc2626;
+    border-color: #fca5a5;
+}
+
+.table-action-btn.btn-danger:hover {
+    background: #fee2e2;
+    border-color: #ef4444;
+}
+
+.table-action-btn.btn-send-now {
+    color: #0284c7;
+    border-color: #7dd3fc;
+}
+
+.table-action-btn.btn-send-now:hover {
+    background: #e0f2fe;
+    border-color: #0284c7;
+}

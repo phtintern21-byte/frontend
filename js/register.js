@@ -1,7 +1,9 @@
-import { showError, showMessage, setLoading, validateEmail, validatePhone, getBrowserLocation } from './utils.js';
+import { showError, showMessage, setLoading, validateEmail, validatePhone, getBrowserLocation, initPasswordToggles, detectAndDisplayLiveLocation } from './utils.js';
 import { register, login, isAuthenticated, authService } from './auth.js';
 import { bloodBankApi } from './api.js';
 import { getDashboardPath } from './roles.js';
+
+let latestDetectedLocation = null;
 
 const REGISTER_TYPES = {
     DONOR: 'donor',
@@ -21,6 +23,7 @@ const BLOOD_BANK_REQUIRED = [
 ];
 
 document.addEventListener('DOMContentLoaded', async () => {
+    initPasswordToggles();
     await authService.initPromise;
 
     if (isAuthenticated()) {
@@ -40,8 +43,140 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     initRegisterTypeToggle();
+    initTermsModal();
+    initHealthConditions();
+    initLiveLocation();
     form.addEventListener('submit', handleRegistration);
 });
+
+function initLiveLocation() {
+    const donorDetectBtn = document.getElementById('detectLiveLocationBtn');
+    const donorStatusText = document.getElementById('liveLocationText');
+    const donorStatusBox = document.getElementById('liveLocationStatus');
+    const donorAddr = document.getElementById('address');
+    const donorCity = document.getElementById('city');
+    const donorState = document.getElementById('state');
+    const donorPostal = document.getElementById('postalCode');
+    const donorLat = document.getElementById('latitude');
+    const donorLng = document.getElementById('longitude');
+
+    const triggerDonorDetection = async () => {
+        const result = await detectAndDisplayLiveLocation({
+            statusTextEl: donorStatusText,
+            statusBoxEl: donorStatusBox,
+            addrEl: donorAddr,
+            cityEl: donorCity,
+            stateEl: donorState,
+            postalEl: donorPostal,
+            latEl: donorLat,
+            lngEl: donorLng,
+        });
+        if (result && result.latitude && result.longitude) {
+            latestDetectedLocation = result;
+            showLiveMap(result.latitude, result.longitude, result.locationLabel);
+        }
+    };
+
+    if (donorDetectBtn) {
+        donorDetectBtn.addEventListener('click', triggerDonorDetection);
+    }
+
+    // Pre-detect live location if permission already granted
+    if (navigator.geolocation) {
+        setTimeout(triggerDonorDetection, 400);
+    }
+
+    // Blood bank live location detection
+    const bbDetectBtn = document.getElementById('bbDetectLocationBtn');
+    const bbStatusText = document.getElementById('bbLiveLocationText');
+    const bbStatusBox = document.getElementById('bbLiveLocationStatus');
+    const bbAddr = document.getElementById('bbAddress');
+    const bbCity = document.getElementById('bbCity');
+    const bbState = document.getElementById('bbState');
+    const bbPostal = document.getElementById('bbPostalCode');
+    const bbLat = document.getElementById('bbLatitude');
+    const bbLng = document.getElementById('bbLongitude');
+
+    if (bbDetectBtn) {
+        bbDetectBtn.addEventListener('click', async () => {
+            const result = await detectAndDisplayLiveLocation({
+                statusTextEl: bbStatusText,
+                statusBoxEl: bbStatusBox,
+                addrEl: bbAddr,
+                cityEl: bbCity,
+                stateEl: bbState,
+                postalEl: bbPostal,
+                latEl: bbLat,
+                lngEl: bbLng,
+            });
+            if (result && result.latitude && result.longitude) {
+                latestDetectedLocation = result;
+                showLiveMap(result.latitude, result.longitude, result.locationLabel);
+            }
+        });
+    }
+}
+
+let registerLeafletMap = null;
+let registerDonorMarker = null;
+let registerAccuracyCircle = null;
+
+function showLiveMap(lat, lng, label = '') {
+    const mapWrap = document.getElementById('liveMapWrap');
+    const mapContainer = document.getElementById('registerMapPreview');
+    if (!mapContainer || typeof L === 'undefined') return;
+
+    if (mapWrap) mapWrap.style.display = 'block';
+
+    try {
+        if (!registerLeafletMap) {
+            registerLeafletMap = L.map('registerMapPreview', {
+                zoomControl: true,
+                attributionControl: false
+            }).setView([lat, lng], 14);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19
+            }).addTo(registerLeafletMap);
+        } else {
+            registerLeafletMap.setView([lat, lng], 14);
+        }
+
+        const pulseIcon = L.divIcon({
+            className: 'custom-donor-pin',
+            html: '<div class="pin-marker"><i class="fas fa-heart"></i><div class="pin-pulse"></div></div>',
+            iconSize: [32, 32],
+            iconAnchor: [16, 32]
+        });
+
+        const popupText = label ? `<strong>📍 Live Location</strong><br>${label}` : '<strong>📍 Live Location Detected</strong>';
+
+        if (registerDonorMarker) {
+            registerDonorMarker.setLatLng([lat, lng]).setPopupContent(popupText);
+        } else {
+            registerDonorMarker = L.marker([lat, lng], { icon: pulseIcon }).addTo(registerLeafletMap).bindPopup(popupText);
+        }
+        registerDonorMarker.openPopup();
+
+        if (registerAccuracyCircle) {
+            registerAccuracyCircle.setLatLng([lat, lng]);
+        } else {
+            registerAccuracyCircle = L.circle([lat, lng], {
+                radius: 120,
+                color: '#c81e2b',
+                fillColor: '#c81e2b',
+                fillOpacity: 0.12,
+                weight: 1.5
+            }).addTo(registerLeafletMap);
+        }
+
+        setTimeout(() => {
+            if (registerLeafletMap) registerLeafletMap.invalidateSize();
+        }, 250);
+    } catch (e) {
+        console.warn('Map preview init skipped:', e);
+    }
+}
 
 function initRegisterTypeToggle() {
     const params = new URLSearchParams(window.location.search);
@@ -100,6 +235,56 @@ function setFieldsRequired(fieldIds, required) {
             if (required) el.setAttribute('required', '');
             else el.removeAttribute('required');
         }
+    });
+}
+
+function initTermsModal() {
+    const termsLink = document.getElementById('termsLink');
+    const termsModal = document.getElementById('termsModal');
+    const termsModalClose = document.getElementById('termsModalClose');
+    const termsModalCloseBtn = document.getElementById('termsModalCloseBtn');
+
+    if (!termsModal) return;
+
+    if (termsLink) {
+        termsLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            termsModal.style.display = 'block';
+        });
+    }
+
+    const closeModal = () => {
+        termsModal.style.display = 'none';
+    };
+
+    if (termsModalClose) termsModalClose.addEventListener('click', closeModal);
+    if (termsModalCloseBtn) termsModalCloseBtn.addEventListener('click', closeModal);
+
+    window.addEventListener('click', (e) => {
+        if (e.target === termsModal) {
+            closeModal();
+        }
+    });
+}
+
+function initHealthConditions() {
+    const noneCb = document.getElementById('none');
+    const otherCbs = document.querySelectorAll('input[name="healthConditions"]:not(#none)');
+
+    if (!noneCb) return;
+
+    noneCb.addEventListener('change', () => {
+        if (noneCb.checked) {
+            otherCbs.forEach((cb) => { cb.checked = false; });
+        }
+    });
+
+    otherCbs.forEach((cb) => {
+        cb.addEventListener('change', () => {
+            if (cb.checked) {
+                noneCb.checked = false;
+            }
+        });
     });
 }
 
@@ -170,12 +355,20 @@ async function handleBloodBankRegistration(form) {
     try {
         setLoading(submitBtn, true);
         await bloodBankApi.register(payload);
-        showMessage('Registration submitted! Signing you in…', 'success');
 
-        await login({ email: payload.email, password: payload.password });
-        setTimeout(() => {
-            window.location.href = '/bloodBankDashboard.html';
-        }, 800);
+        const successModal = document.getElementById('registrationSuccessModal');
+        if (successModal) {
+            successModal.style.display = 'flex';
+            successModal.classList.add('show');
+            form.reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            showMessage('Registration submitted! Signing you in…', 'success');
+            await login({ email: payload.email, password: payload.password });
+            setTimeout(() => {
+                window.location.href = '/bloodBankDashboard.html';
+            }, 800);
+        }
     } catch (error) {
         console.error('Blood bank registration error:', error);
         showError(error.message || 'Registration failed. Please try again.');
@@ -208,6 +401,11 @@ async function handleDonorRegistration(form) {
             health_conditions: [],
         };
 
+        if (!formData.blood_type) {
+            showError('Please select your blood type');
+            return;
+        }
+
         if (formData.password !== formData.confirm_password) {
             showError('Passwords do not match');
             return;
@@ -225,6 +423,11 @@ async function handleDonorRegistration(form) {
 
         if (!validatePhone(formData.phone_number)) {
             showError('Please enter a valid phone number (10-15 digits)');
+            return;
+        }
+
+        if (!form.terms.checked) {
+            showError('Please accept the Terms and Conditions');
             return;
         }
 
@@ -247,6 +450,7 @@ async function handleDonorRegistration(form) {
             showError('You must be between 18 and 65 years old to register.');
             return;
         }
+        formData.age = age;
 
         const disqualifications = [];
         const getVal = (name) => (form.querySelector(`input[name="${name}"]:checked`) || {}).value;
@@ -283,9 +487,16 @@ async function handleDonorRegistration(form) {
         formData.health_conditions = [...cleanedSelected, ...otherList];
 
         let coords = null;
-        try {
-            coords = await getBrowserLocation();
-        } catch (_) {}
+        if (form.latitude?.value && form.longitude?.value) {
+            coords = {
+                latitude: parseFloat(form.latitude.value),
+                longitude: parseFloat(form.longitude.value),
+            };
+        } else {
+            try {
+                coords = await getBrowserLocation();
+            } catch (_) {}
+        }
 
         setLoading(submitBtn, true);
 
@@ -293,16 +504,36 @@ async function handleDonorRegistration(form) {
         if (coords) {
             registrationData.latitude = coords.latitude;
             registrationData.longitude = coords.longitude;
-            registrationData.location_accuracy_m = coords.accuracy;
+            if (coords.accuracy) registrationData.location_accuracy_m = coords.accuracy;
         }
 
         await register(registrationData);
 
-        showMessage('Registration successful! Please login to continue.', 'success');
-
-        setTimeout(() => {
-            window.location.href = '/login.html';
-        }, 2000);
+        // Display success confirmation only after registration details are saved in the database
+        const successModal = document.getElementById('registrationSuccessModal');
+        if (successModal) {
+            const locPill = document.getElementById('successLocationPill');
+            const locDetails = document.getElementById('successLocationDetails');
+            if (locPill && locDetails) {
+                const cityState = [formData.city, formData.state].filter(Boolean).join(', ');
+                if (latestDetectedLocation && latestDetectedLocation.locationLabel) {
+                    locDetails.textContent = `Live Location: ${latestDetectedLocation.locationLabel}`;
+                    locPill.style.display = 'inline-flex';
+                } else if (cityState) {
+                    locDetails.textContent = `Registered Location: ${cityState}`;
+                    locPill.style.display = 'inline-flex';
+                }
+            }
+            successModal.style.display = 'flex';
+            successModal.classList.add('show');
+            form.reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            showMessage('You have successfully registered with CodeRed!', 'success');
+            setTimeout(() => {
+                window.location.href = 'donate.html';
+            }, 2500);
+        }
     } catch (error) {
         console.error('Registration error:', error);
         showError(error.message || 'Registration failed. Please try again.');

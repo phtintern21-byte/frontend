@@ -139,34 +139,40 @@
         }
 
         .process-timeline {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
             position: relative;
             padding: 40px 0;
             margin: 40px 0;
+            gap: 20px;
         }
 
         .process-timeline::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 2px;
-            height: 100%;
+            top: 49px;
+            left: 12.5%;
+            right: 12.5%;
+            width: auto;
+            height: 2px;
             background: var(--primary-color);
             z-index: 1;
+            transform: none;
         }
 
         .timeline-item {
             position: relative;
-            padding: 20px 0;
+            padding: 35px 12px 10px;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 20px;
+            text-align: center;
         }
 
         .timeline-item::before {
             content: '';
             position: absolute;
+            top: 0;
             left: 50%;
             transform: translateX(-50%);
             width: 20px;
@@ -179,7 +185,8 @@
 
         .timeline-content {
             flex: 1;
-            padding-left: 20px;
+            padding-left: 0;
+            text-align: center;
         }
 
         .timeline-content h4 {
@@ -212,18 +219,38 @@
                 min-width: 100%;
             }
 
+            .process-timeline {
+                display: flex;
+                flex-direction: column;
+                gap: 24px;
+                padding: 20px 0;
+            }
+
             .process-timeline::before {
-                left: 20px;
+                top: 20px;
+                bottom: 20px;
+                left: 10px;
+                right: auto;
+                width: 2px;
+                height: auto;
                 transform: none;
             }
 
+            .timeline-item {
+                padding: 0 0 0 35px;
+                text-align: left;
+                align-items: flex-start;
+            }
+
             .timeline-item::before {
+                top: 2px;
                 left: 0;
                 transform: none;
             }
 
             .timeline-content {
-                padding-left: 40px;
+                padding-left: 0;
+                text-align: left;
             }
         }
 
@@ -255,9 +282,10 @@
             <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
             <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
             <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="tel:1800123733" class="btn btn-outline nav-helpline" title="24/7 Emergency Blood Helpline"><i class="fas fa-phone-alt"></i> Helpline</a>
             <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
             <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
-            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="#" id="logoutLink" class="btn btn-outline nav-cta" style="display: none;"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
         </div>
     </nav>
 
@@ -361,6 +389,109 @@
             </div>
         </div>
     </main>
+
+    <!-- Floating Helpline Quick-Dial Widget -->
+    <div class="floating-helpline-container">
+        <div class="floating-helpline-menu" id="floatingHelplineMenu">
+            <div class="floating-menu-header">
+                <strong><i class="fas fa-headset" style="color: var(--primary-color);"></i> 24/7 Helpline Desk</strong>
+                <button type="button" class="floating-menu-close" aria-label="Close menu">&times;</button>
+            </div>
+            <a href="tel:1800123733" class="floating-menu-item tollfree">
+                <i class="fas fa-phone-alt"></i>
+                <div class="floating-menu-item-text">
+                    <strong>1800-123-RED (733)</strong>
+                    <span>Toll-Free Emergency Blood Desk</span>
+                </div>
+            </a>
+            <a href="https://wa.me/919880463355?text=Hello%20CodeRed%2C%20I%20urgently%20need%20blood%20assistance" target="_blank" rel="noopener noreferrer" class="floating-menu-item whatsapp">
+                <i class="fab fa-whatsapp"></i>
+                <div class="floating-menu-item-text">
+                    <strong>+91 98804 63355</strong>
+                    <span>WhatsApp Emergency Coordinator</span>
+                </div>
+            </a>
+            <a href="tel:108" class="floating-menu-item ambulance">
+                <i class="fas fa-ambulance"></i>
+                <div class="floating-menu-item-text">
+                    <strong>Dial 108 / 102</strong>
+                    <span>Ambulance & Trauma Service</span>
+                </div>
+            </a>
+        </div>
+        <button type="button" class="floating-helpline-btn" id="floatingHelplineBtn" aria-label="Emergency Helpline">
+            <span class="helpline-pulse" style="background:#fff; box-shadow: 0 0 0 0 rgba(255,255,255,0.7);"></span>
+            <i class="fas fa-phone-volume"></i>
+            <span>24/7 Helpline</span>
+        </button>
+    </div>
+
+    <!-- Site Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-row">
+                <div class="footer-col">
+                    <h3>About CodeRed</h3>
+                    <p>CodeRed is dedicated to connecting blood donors with those in need, ensuring a steady, rapid supply of blood for patients in every emergency.</p>
+                    <div class="social-follow-title">
+                        <i class="fas fa-share-alt"></i> Follow Our Channels:
+                    </div>
+                    <div class="social-links">
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="social-instagram" aria-label="Follow on Instagram" title="Follow on Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="social-facebook" aria-label="Follow on Facebook" title="Follow on Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="social-youtube" aria-label="Subscribe on YouTube" title="Subscribe on YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="codeRed.html">About Us</a></li>
+                        <li><a href="bloodCompatibility.html">Compatibility</a></li>
+                        <li><a href="donationProcess.html">Donation Process</a></li>
+                        <li><a href="findDonor.html">Find a Donor</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Donor Resources</h3>
+                    <ul>
+                        <li><a href="bloodDonationFAQ.html">Blood Donation FAQ</a></li>
+                        <li><a href="hostBloodDrive.html">Blood Drive</a></li>
+                        <li><a href="register.html?type=blood-bank">Register Blood Bank</a></li>
+                        <li><a href="codeRed.html#helpline">Emergency Helpline</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>24/7 Emergency Helpline</h3>
+                    <ul class="contact-info">
+                        <li><i class="fas fa-headset"></i> <strong>Helpline:</strong> <a href="tel:1800123733" style="color:#ffffff; text-decoration:underline;">1800-123-RED (733)</a></li>
+                        <li><i class="fab fa-whatsapp"></i> <strong>WhatsApp:</strong> <a href="https://wa.me/919880463355" target="_blank" rel="noopener noreferrer" style="color:#ffffff;">+91 98804 63355</a></li>
+                        <li><i class="fas fa-envelope"></i> helpline@codered.org</li>
+                        <li><i class="fas fa-clock"></i> 24 Hours / 7 Days a Week</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="copyright">
+                    <p>Copyright &copy; 2025 - Designed & Powered by <a href="https://www.google.com/maps/search/?api=1&query=904,12th+Main,+ISRO+Layout,+Bangalore-560078" target="_blank" rel="noopener noreferrer" class="footer-credit">Purple Hue Technosoft Pvt. Ltd.</a></p>
+                </div>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <script>
         // Add scroll animation

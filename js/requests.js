@@ -1,5 +1,6 @@
 // Import API modules for drives
 import { drivesApi } from './api.js';
+import { getCurrentUser, enforceSessionSecurity } from './auth.js';
 console.log('[requests.js] Loaded v2');
 
 // DOM Elements
@@ -167,7 +168,15 @@ function updateStatsUI(totals, priorities) {
 }
 
 // Initialize the page
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const user = await enforceSessionSecurity(['admin', 'manager']);
+        if (!user) return;
+    } catch (_) {
+        window.location.replace('login.html?redirect=requests.html');
+        return;
+    }
+
     Promise.all([
         loadRequestStats(),
         loadRecentRequests(),

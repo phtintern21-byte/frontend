@@ -45,11 +45,10 @@ export function getDashboardPath(user) {
     const role = getUserRole(user);
     switch (role) {
         case ROLES.ADMIN:
+        case ROLES.MANAGER:
             return '/adminDashboard.html';
         case ROLES.BLOOD_BANK:
             return '/bloodBankDashboard.html';
-        case ROLES.MANAGER:
-            return '/managerDashboard.html';
         default:
             return '/dashboard.html';
     }

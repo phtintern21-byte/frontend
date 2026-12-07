@@ -9,6 +9,7 @@
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <link rel="stylesheet" href="css/app-shell.css">
     <link rel="stylesheet" href="css/admin-dashboard.css">
+    <link rel="stylesheet" href="css/manager.css">
     <script src="js/api.js" type="module"></script>
     <script src="js/auth.js" type="module"></script>
 </head>
@@ -27,12 +28,13 @@
                 <a href="#donor-management" class="sidebar-link active"><i class="fas fa-user-plus"></i> Donors</a>
                 <a href="#blood-bank" class="sidebar-link"><i class="fas fa-tint"></i> Blood Banks</a>
                 <a href="#requests" class="sidebar-link"><i class="fas fa-clipboard-list"></i> Drives</a>
+                <a href="#email-sender" class="sidebar-link"><i class="fas fa-envelope-open-text"></i> Donor Reminder</a>
+                <a href="#outreach" class="sidebar-link"><i class="fas fa-bullhorn"></i> Outreach</a>
                 <a href="#user-management" class="sidebar-link"><i class="fas fa-users"></i> Users</a>
                 <a href="#system-usage" class="sidebar-link"><i class="fas fa-microchip"></i> Monitoring</a>
                 <a href="#security" class="sidebar-link"><i class="fas fa-shield-alt"></i> Security</a>
             </nav>
             <div class="app-sidebar-foot">
-                <a href="index.html" class="sidebar-back"><i class="fas fa-arrow-left"></i> Back to site</a>
                 <button type="button" class="sidebar-logout" id="logoutBtn">
                     <i class="fas fa-sign-out-alt"></i> Sign Out
                 </button>
@@ -89,6 +91,7 @@
                             <tr>
                                 <th>ID</th>
                                 <th>Name</th>
+                                <th>Email</th>
                                 <th>Blood Type</th>
                                 <th>Joined</th>
                                 <th>Phone</th>
@@ -333,6 +336,363 @@
                     </div>
                 </div>
             </section>
+
+            <!-- Donor Email Reminder Section -->
+            <section id="email-sender" class="dashboard-section section-panel">
+                <div class="section-head">
+                    <div>
+                        <h3 class="section-title">Donor Email Reminder</h3>
+                        <p class="section-desc">Select a registered donor from the list to send a personalized blood donation reminder directly to their email inbox.</p>
+                    </div>
+                    <div class="section-actions">
+                        <span class="gmail-status-badge">
+                            <i class="fas fa-check-circle"></i> Gmail Active: <strong id="admin-gmail-sender" style="margin-left: 3px;">shrushtikulkarni570@gmail.com</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Clean, Simple 2-Column Interface -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem; align-items: start;">
+                    <!-- 1. Registered Donors List -->
+                    <div class="email-card" style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; background: #ffffff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                            <div style="display: flex; align-items: center; gap: 0.6rem;">
+                                <div style="width: 36px; height: 36px; background: #ffe4e6; color: #b3263a; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem;">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div>
+                                    <h4 style="margin: 0; font-size: 1.05rem; color: #0f172a;">Registered Donors</h4>
+                                    <span style="font-size: 0.78rem; color: #64748b;">Click on a donor to load and send reminder</span>
+                                </div>
+                            </div>
+                            <span id="admin-reminder-donors-count" style="font-size: 0.75rem; background: #f1f5f9; color: #475569; font-weight: 700; padding: 3px 8px; border-radius: 9999px;">0 Donors</span>
+                        </div>
+
+                        <!-- Search Filter -->
+                        <div style="margin-bottom: 1rem; position: relative;">
+                            <i class="fas fa-search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.85rem;"></i>
+                            <input type="text" id="admin-donor-search-input" placeholder="Search by donor name or email..." style="width: 100%; padding: 0.55rem 0.85rem 0.55rem 2.2rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; box-sizing: border-box;">
+                        </div>
+
+                        <!-- Donors Table with Names and Emails -->
+                        <div style="max-height: 480px; overflow-y: auto; border: 1px solid #f1f5f9; border-radius: 8px;">
+                            <table class="admin-table" style="margin: 0; font-size: 0.85rem;">
+                                <thead>
+                                    <tr style="background: #f8fafc;">
+                                        <th style="padding: 0.6rem 0.75rem;">Donor Name</th>
+                                        <th style="padding: 0.6rem 0.75rem;">Email Address</th>
+                                        <th style="padding: 0.6rem 0.5rem; text-align: center;">Blood</th>
+                                        <th style="padding: 0.6rem 0.75rem; text-align: right;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-reminder-donors-list">
+                                    <tr><td colspan="4" style="text-align: center; color: #94a3b8; padding: 1.5rem;">Loading donors...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 2. Email Message Box & Donor Reminder Section -->
+                    <div class="email-card" id="directDonorReminderCard" style="border: 1px solid #e2e8f0; border-left: 4px solid #b3263a; border-radius: 12px; padding: 1.5rem; background: #ffffff; box-shadow: 0 4px 16px rgba(179, 38, 58, 0.08);">
+                        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem;">
+                            <div style="width: 36px; height: 36px; background: #ffe4e6; color: #b3263a; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem;">
+                                <i class="fas fa-envelope-open-text"></i>
+                            </div>
+                            <div>
+                                <h4 style="margin: 0; font-size: 1.05rem; color: #0f172a;">Donor Reminder Message</h4>
+                                <span style="font-size: 0.78rem; color: #64748b;">Ready-made reminder message loaded for selected donor</span>
+                            </div>
+                        </div>
+
+                        <form id="adminDonorReminderForm">
+                            <!-- Donor Selection Dropdown -->
+                            <div style="margin-bottom: 1.25rem;">
+                                <label class="outreach-label" for="admin-select-donor" style="font-weight: 700; color: #0f172a; margin-bottom: 0.35rem; display: block; font-size: 0.88rem;">
+                                    <i class="fas fa-user-check" style="color: #b3263a;"></i> Selected Donor *
+                                </label>
+                                <select id="admin-select-donor" class="email-select" style="width: 100%; font-size: 0.88rem; padding: 0.6rem 0.8rem;" required>
+                                    <option value="">-- Choose a Registered Donor --</option>
+                                </select>
+                            </div>
+
+                            <!-- Selected Donor Details Preview -->
+                            <div style="margin-bottom: 1.25rem;">
+                                <div id="admin-selected-donor-display" style="padding: 0.75rem 0.9rem; background: #fff5f7; border: 1px solid #fecdd3; border-radius: 8px; font-size: 0.85rem; color: #334155; min-height: 40px; display: flex; align-items: center;">
+                                    <em>Select a donor from the list to view details and load reminder</em>
+                                </div>
+                            </div>
+
+                            <!-- Email Subject Box -->
+                            <div style="margin-bottom: 1.25rem;">
+                                <label class="outreach-label" for="admin-reminder-subject" style="font-weight: 700; color: #0f172a; margin-bottom: 0.35rem; display: block; font-size: 0.88rem;">
+                                    <i class="fas fa-heading" style="color: #b3263a;"></i> Email Subject *
+                                </label>
+                                <input type="text" id="admin-reminder-subject" class="outreach-input" placeholder="e.g. Blood Donation Reminder ❤️ Save Lives with CodeRed" required style="font-size: 0.9rem; padding: 0.6rem 0.8rem; width: 100%; box-sizing: border-box;">
+                            </div>
+
+                            <!-- Email Message Box with Ready-Made Reminder Message -->
+                            <div style="margin-bottom: 1.25rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                                    <label class="outreach-label" for="admin-reminder-message" style="margin: 0; font-weight: 700; color: #0f172a; font-size: 0.88rem;">
+                                        <i class="fas fa-edit" style="color: #b3263a;"></i> Ready-Made Reminder Message (Editable) *
+                                    </label>
+                                    <button type="button" id="adminResetReminderMsgBtn" style="background: none; border: none; color: #b3263a; font-size: 0.78rem; cursor: pointer; text-decoration: underline; font-weight: 600;">
+                                        <i class="fas fa-undo"></i> Reset to Default
+                                    </button>
+                                </div>
+                                <textarea id="admin-reminder-message" class="outreach-input" rows="8" style="line-height: 1.6; font-family: inherit; font-size: 0.88rem; padding: 0.75rem 0.85rem; width: 100%; box-sizing: border-box;" required placeholder="Select a donor from the list to load ready-made reminder message..."></textarea>
+                                <span style="font-size: 0.75rem; color: #64748b; margin-top: 5px; display: block;">
+                                    <i class="fas fa-shield-alt"></i> Delivered via CodeRed Gmail directly to donor's inbox with emergency helpline.
+                                </span>
+                            </div>
+
+                            <!-- Send Email Button & Status Message -->
+                            <div style="padding-top: 1rem; border-top: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 0.75rem;">
+                                <button type="submit" class="btn btn-primary" id="adminSendDonorReminderBtn" style="padding: 0.75rem 1.75rem; font-size: 0.95rem; width: 100%; justify-content: center; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-paper-plane"></i> Send Email
+                                </button>
+                                <div id="admin-donor-reminder-status-msg" style="font-size: 0.88rem; font-weight: 600; text-align: center; min-height: 24px;"></div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Outreach & Reminders Section -->
+            <section id="outreach" class="dashboard-section section-panel">
+                <div class="section-head">
+                    <div>
+                        <h3 class="section-title">Donor Outreach & Reminders</h3>
+                        <p class="section-desc">Broadcast emergency blood requests, donation camp invitations, and registration reminders to save lives.</p>
+                    </div>
+                    <div class="section-actions">
+                        <a href="#email-sender" class="btn btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.5rem;">
+                            <i class="fas fa-envelope-open-text"></i> Donor Reminder
+                        </a>
+                        <button type="button" class="btn-secondary" id="openOptOutModalBtn">
+                            <i class="fas fa-user-slash"></i> View Opt-Out List (<span id="optout-count-badge">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Outreach Stat Cards -->
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-paper-plane"></i></div>
+                        <div class="stat-number" id="outreach-total-sent">0</div>
+                        <div class="stat-label">Messages Delivered</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                        <div class="stat-number" id="outreach-scheduled-count">0</div>
+                        <div class="stat-label">Scheduled Campaigns</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-bullhorn"></i></div>
+                        <div class="stat-number" id="outreach-total-campaigns">0</div>
+                        <div class="stat-label">Total Campaigns</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-user-slash"></i></div>
+                        <div class="stat-number" id="outreach-optouts-count">0</div>
+                        <div class="stat-label">Active Opt-Outs</div>
+                    </div>
+                </div>
+
+                <!-- Composer Card -->
+                <div class="outreach-form-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                        <h4 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #0f172a;">
+                            <i class="fas fa-pen-fancy" style="color: #b3263a; margin-right: 0.5rem;"></i> Compose Outreach Message
+                        </h4>
+                        <span style="font-size: 0.8rem; color: #64748b;">
+                            <i class="fas fa-shield-alt"></i> Automatic 24h de-duplication & opt-out protection enabled
+                        </span>
+                    </div>
+
+                    <!-- Template Quick Pick -->
+                    <div style="margin-bottom: 1rem;">
+                        <span class="outreach-label">Quick Templates:</span>
+                        <div class="template-pills">
+                            <button type="button" class="template-pill active" data-template="urgent">
+                                <i class="fas fa-heartbeat"></i> Urgent Requirement
+                            </button>
+                            <button type="button" class="template-pill" data-template="camp">
+                                <i class="fas fa-calendar-check"></i> Donation Camp
+                            </button>
+                            <button type="button" class="template-pill" data-template="awareness">
+                                <i class="fas fa-hand-holding-heart"></i> Donor Awareness
+                            </button>
+                            <button type="button" class="template-pill" data-template="invite">
+                                <i class="fas fa-user-plus"></i> Registration Invite
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="outreachCampaignForm">
+                        <div class="outreach-form-grid">
+                            <!-- Campaign Title -->
+                            <div>
+                                <label class="outreach-label" for="outreach-title">Campaign Title *</label>
+                                <input type="text" id="outreach-title" class="outreach-input" placeholder="e.g. Urgent O+ Blood Appeal - City Hospital" required>
+                            </div>
+
+                            <!-- Campaign Type / Category -->
+                            <div>
+                                <label class="outreach-label" for="outreach-category">Category *</label>
+                                <select id="outreach-category" class="outreach-select" required>
+                                    <option value="urgent_requirement">Urgent Blood Requirement</option>
+                                    <option value="camp_reminder">Blood Donation Camp Reminder</option>
+                                    <option value="awareness">Donation Awareness & Motivation</option>
+                                    <option value="registration_invite">Registration Invitation</option>
+                                    <option value="general_update">General Platform Update</option>
+                                </select>
+                            </div>
+
+                            <!-- Target Audience -->
+                            <div>
+                                <label class="outreach-label" for="outreach-audience">Target Audience *</label>
+                                <select id="outreach-audience" class="outreach-select" required>
+                                    <option value="registered_donors">Registered Donors (Database)</option>
+                                    <option value="unregistered_invites">Unregistered Contacts (Invitation List)</option>
+                                </select>
+                            </div>
+
+                            <!-- Blood Group Filter (Registered Donors) -->
+                            <div id="filter-blood-wrapper">
+                                <label class="outreach-label" for="outreach-blood-filter">Filter Blood Group</label>
+                                <select id="outreach-blood-filter" class="outreach-select">
+                                    <option value="all">All Blood Groups</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                </select>
+                            </div>
+
+                            <!-- Location Filter (Registered Donors) -->
+                            <div id="filter-location-wrapper">
+                                <label class="outreach-label" for="outreach-location-filter">Filter City / State</label>
+                                <input type="text" id="outreach-location-filter" class="outreach-input" placeholder="All locations (or type City/State)">
+                            </div>
+
+                            <!-- Unregistered Contacts Textarea (Conditional) -->
+                            <div id="unregistered-contacts-wrapper" class="outreach-field-full" style="display: none;">
+                                <label class="outreach-label" for="outreach-contacts">
+                                    Recipient Contact List (Emails / Names) *
+                                </label>
+                                <textarea id="outreach-contacts" class="outreach-textarea" rows="3" placeholder="Enter emails separated by comma or new lines, e.g.:
+john@example.com
+Sarah Doe <sarah@example.com>
+alex@work.org"></textarea>
+                                <small style="display: block; color: #64748b; margin-top: 0.3rem;">
+                                    Contacts who are already registered will automatically be excluded from registration invites.
+                                </small>
+                            </div>
+
+                            <!-- Email Subject -->
+                            <div class="outreach-field-full">
+                                <label class="outreach-label" for="outreach-subject">Email Subject Line *</label>
+                                <input type="text" id="outreach-subject" class="outreach-input" placeholder="e.g. Urgent Need: O+ Blood Donors Needed in City Hospital" required>
+                            </div>
+
+                            <!-- Message Content -->
+                            <div class="outreach-field-full">
+                                <label class="outreach-label" for="outreach-message">Message Content (Friendly & Non-Pressuring) *</label>
+                                <textarea id="outreach-message" class="outreach-textarea" rows="5" placeholder="Write your message here..." required></textarea>
+                            </div>
+
+                            <!-- Action URL -->
+                            <div class="outreach-field-full">
+                                <label class="outreach-label" for="outreach-action-url">Action Button Link (Optional)</label>
+                                <input type="url" id="outreach-action-url" class="outreach-input" placeholder="e.g. http://localhost:8000/register.html (CodeRed will auto-link based on category)">
+                            </div>
+                        </div>
+
+                        <!-- Recipient Live Preview Callout -->
+                        <div class="preview-callout" id="outreach-preview-box">
+                            <div>
+                                <strong style="display: block; font-size: 0.95rem; color: #0f172a; margin-bottom: 0.2rem;">
+                                    <i class="fas fa-users-cog" style="color: #b3263a;"></i> Audience Targeting Preview
+                                </strong>
+                                <span style="font-size: 0.84rem; color: #64748b;" id="preview-summary-text">
+                                    Checking database for matching recipients...
+                                </span>
+                            </div>
+                            <div class="preview-stat-group">
+                                <div class="preview-stat-item">
+                                    <span class="preview-stat-value" id="preview-eligible-count" style="color: #16a34a;">0</span>
+                                    <span class="preview-stat-label">Eligible to Receive</span>
+                                </div>
+                                <div class="preview-stat-item">
+                                    <span class="preview-stat-value" id="preview-skipped-count" style="color: #dc2626;">0</span>
+                                    <span class="preview-stat-label">Excluded (Opt-out/24h)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Send Mode: Immediate or Scheduled -->
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                            <span class="outreach-label" style="margin-bottom: 0.6rem;">Delivery Schedule:</span>
+                            <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.75rem;">
+                                <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: #1e293b;">
+                                    <input type="radio" name="delivery_mode" value="immediate" checked id="mode-immediate">
+                                    <i class="fas fa-bolt" style="color: #eab308;"></i> Send Immediately
+                                </label>
+                                <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: #1e293b;">
+                                    <input type="radio" name="delivery_mode" value="scheduled" id="mode-scheduled">
+                                    <i class="fas fa-calendar-alt" style="color: #0284c7;"></i> Schedule for Later
+                                </label>
+                            </div>
+                            <div id="schedule-datetime-wrapper" style="display: none; max-width: 320px;">
+                                <label class="outreach-label" for="outreach-scheduled-time">Schedule Date & Time</label>
+                                <input type="datetime-local" id="outreach-scheduled-time" class="outreach-input">
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="outreach-btn-group">
+                            <button type="submit" class="btn-primary" id="sendOutreachBtn" style="padding: 0.8rem 1.6rem; font-size: 0.95rem;">
+                                <i class="fas fa-paper-plane"></i> Send Outreach Message
+                            </button>
+                            <button type="button" class="btn-secondary" id="resetOutreachBtn" style="padding: 0.8rem 1.2rem;">
+                                Reset Form
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Campaign History Table -->
+                <div class="table-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                        <h3 class="chart-title" style="margin: 0;"><i class="fas fa-history"></i> Outreach Campaign History & Queue</h3>
+                        <button type="button" class="btn-secondary" id="refreshCampaignsBtn" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;">
+                            <i class="fas fa-sync-alt"></i> Refresh History
+                        </button>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Campaign / Category</th>
+                                    <th>Audience & Filters</th>
+                                    <th>Recipients</th>
+                                    <th>Delivery Status</th>
+                                    <th>Execution / Scheduled</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="outreach-campaigns-body">
+                                <tr><td colspan="6" style="text-align: center; color: #94a3b8; padding: 2rem;">Loading campaign history...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -351,6 +711,9 @@
                 <div><span class="donor-detail-label">City</span><span class="donor-detail-value" id="address">—</span></div>
             </div>
             <div class="user-modal-actions">
+                <button type="button" class="btn btn-primary" id="modalSendReminderBtn" style="background: #b3263a; border-color: #b3263a;">
+                    <i class="fas fa-paper-plane"></i> Send Reminder Email
+                </button>
                 <button type="button" class="btn-secondary" id="closeDonorModalBtn">Close</button>
             </div>
         </div>
@@ -389,6 +752,98 @@
                     <button type="submit" class="btn-primary">Save Changes</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Campaign Recipients Detail Modal -->
+    <div id="campaignRecipientsModal" class="user-modal" aria-hidden="true">
+        <div class="user-modal-content" style="max-width: 800px; width: 92%;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                <div>
+                    <h4 style="margin: 0 0 0.3rem;" id="modal-campaign-title">Campaign Delivery Breakdown</h4>
+                    <p style="margin: 0; font-size: 0.85rem; color: #64748b;" id="modal-campaign-meta">Loading details...</p>
+                </div>
+                <span class="outreach-badge" id="modal-campaign-status">STATUS</span>
+            </div>
+
+            <div class="preview-callout" style="margin-bottom: 1rem; padding: 0.75rem 1rem;">
+                <div class="preview-stat-group" style="gap: 1.25rem;">
+                    <div class="preview-stat-item">
+                        <span class="preview-stat-value" id="modal-recipients-total" style="font-size: 1.1rem;">0</span>
+                        <span class="preview-stat-label">Total Targeted</span>
+                    </div>
+                    <div class="preview-stat-item">
+                        <span class="preview-stat-value" id="modal-recipients-sent" style="font-size: 1.1rem; color: #16a34a;">0</span>
+                        <span class="preview-stat-label">Delivered</span>
+                    </div>
+                    <div class="preview-stat-item">
+                        <span class="preview-stat-value" id="modal-recipients-failed" style="font-size: 1.1rem; color: #dc2626;">0</span>
+                        <span class="preview-stat-label">Failed</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <strong style="display: block; font-size: 0.85rem; color: #475569; margin-bottom: 0.4rem; text-transform: uppercase;">Message Subject & Body:</strong>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.75rem; font-size: 0.88rem; max-height: 120px; overflow-y: auto;">
+                    <div style="font-weight: 700; margin-bottom: 0.3rem;" id="modal-message-subject">—</div>
+                    <div style="color: #334155; white-space: pre-line;" id="modal-message-body">—</div>
+                </div>
+            </div>
+
+            <div class="table-scroll" style="max-height: 280px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px;">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Recipient</th>
+                            <th>Type</th>
+                            <th>Blood</th>
+                            <th>Status</th>
+                            <th>Delivered At</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modal-recipients-tbody">
+                        <tr><td colspan="6" style="text-align: center; color: #94a3b8;">Loading recipient logs...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="user-modal-actions" style="margin-top: 1.25rem;">
+                <button type="button" class="btn-secondary" id="closeRecipientsModalBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Outreach Opt-Out List Modal -->
+    <div id="optOutModal" class="user-modal" aria-hidden="true">
+        <div class="user-modal-content" style="max-width: 650px; width: 92%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h4 style="margin: 0;"><i class="fas fa-user-slash" style="color: #dc2626; margin-right: 0.5rem;"></i> Active Opt-Out List</h4>
+            </div>
+            <p style="font-size: 0.85rem; color: #64748b; margin-top: 0; margin-bottom: 1rem;">
+                The following email addresses have opted out of non-essential reminders and invitations. CodeRed automatically excludes them from all campaigns.
+            </p>
+
+            <div class="table-scroll" style="max-height: 300px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px;">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Email Address</th>
+                            <th>Opt-Out Date</th>
+                            <th>Reason</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="opt-outs-tbody">
+                        <tr><td colspan="4" style="text-align: center; color: #94a3b8;">Loading opt-outs...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="user-modal-actions" style="margin-top: 1.25rem;">
+                <button type="button" class="btn-secondary" id="closeOptOutModalBtn">Close</button>
+            </div>
         </div>
     </div>
 

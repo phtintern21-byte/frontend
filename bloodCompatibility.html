@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +9,7 @@
     <link rel="stylesheet" href="css/content.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-.compatibility-container {
+        .compatibility-container {
             max-width: 1400px;
             padding: 30px;
             padding-top: calc(var(--navbar-height) + 30px);
@@ -457,6 +458,7 @@
                 opacity: 0;
                 transform: translateY(30px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -464,9 +466,17 @@
         }
 
         @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
         }
 
         .compatibility-container {
@@ -477,23 +487,48 @@
             animation: fadeInUp 0.8s ease-out;
         }
 
-        .blood-type-card:nth-child(1) { animation-delay: 0.1s; }
-        .blood-type-card:nth-child(2) { animation-delay: 0.2s; }
-        .blood-type-card:nth-child(3) { animation-delay: 0.3s; }
-        .blood-type-card:nth-child(4) { animation-delay: 0.4s; }
-        .blood-type-card:nth-child(5) { animation-delay: 0.5s; }
-        .blood-type-card:nth-child(6) { animation-delay: 0.6s; }
-        .blood-type-card:nth-child(7) { animation-delay: 0.7s; }
-        .blood-type-card:nth-child(8) { animation-delay: 0.8s; }
+        .blood-type-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .blood-type-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .blood-type-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .blood-type-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .blood-type-card:nth-child(5) {
+            animation-delay: 0.5s;
+        }
+
+        .blood-type-card:nth-child(6) {
+            animation-delay: 0.6s;
+        }
+
+        .blood-type-card:nth-child(7) {
+            animation-delay: 0.7s;
+        }
+
+        .blood-type-card:nth-child(8) {
+            animation-delay: 0.8s;
+        }
 
         .pulse-animation {
             animation: pulse 2s infinite;
         }
-        ul{
+
+        ul {
             list-style-type: none;
         }
     </style>
 </head>
+
 <body>
     <nav class="navbar" aria-label="Primary">
         <a href="index.html" class="logo">
@@ -509,9 +544,12 @@
             <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
             <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
             <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
-            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
+            <a href="tel:1800123733" class="btn btn-outline nav-helpline" title="24/7 Emergency Blood Helpline"><i
+                    class="fas fa-phone-alt"></i> Helpline</a>
+            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i>
+                Request Blood</a>
             <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
-            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="#" id="logoutLink" class="btn btn-outline nav-cta" style="display: none;"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
         </div>
     </nav>
     <main class="compatibility-container">
@@ -566,7 +604,7 @@
         </div>
 
         <!-- Blood Type Information Cards -->
-        <div class="blood-type-info" id="bloodTypeInfo" style="display: none;">
+        <div class="blood-type-info" id="bloodTypeInfo">
             <!-- Cards will be populated by JavaScript -->
         </div>
 
@@ -634,6 +672,120 @@
         </div>
     </main>
 
+    <!-- Floating Helpline Quick-Dial Widget -->
+    <div class="floating-helpline-container">
+        <div class="floating-helpline-menu" id="floatingHelplineMenu">
+            <div class="floating-menu-header">
+                <strong><i class="fas fa-headset" style="color: var(--primary-color);"></i> 24/7 Helpline Desk</strong>
+                <button type="button" class="floating-menu-close" aria-label="Close menu">&times;</button>
+            </div>
+            <a href="tel:1800123733" class="floating-menu-item tollfree">
+                <i class="fas fa-phone-alt"></i>
+                <div class="floating-menu-item-text">
+                    <strong>1800-123-RED (733)</strong>
+                    <span>Toll-Free Emergency Blood Desk</span>
+                </div>
+            </a>
+            <a href="https://wa.me/919880463355?text=Hello%20CodeRed%2C%20I%20urgently%20need%20blood%20assistance"
+                target="_blank" rel="noopener noreferrer" class="floating-menu-item whatsapp">
+                <i class="fab fa-whatsapp"></i>
+                <div class="floating-menu-item-text">
+                    <strong>+91 98804 63355</strong>
+                    <span>WhatsApp Emergency Coordinator</span>
+                </div>
+            </a>
+            <a href="tel:108" class="floating-menu-item ambulance">
+                <i class="fas fa-ambulance"></i>
+                <div class="floating-menu-item-text">
+                    <strong>Dial 108 / 102</strong>
+                    <span>Ambulance & Trauma Service</span>
+                </div>
+            </a>
+        </div>
+        <button type="button" class="floating-helpline-btn" id="floatingHelplineBtn" aria-label="Emergency Helpline">
+            <span class="helpline-pulse" style="background:#fff; box-shadow: 0 0 0 0 rgba(255,255,255,0.7);"></span>
+            <i class="fas fa-phone-volume"></i>
+            <span>24/7 Helpline</span>
+        </button>
+    </div>
+
+    <!-- Site Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-row">
+                <div class="footer-col">
+                    <h3>About CodeRed</h3>
+                    <p>CodeRed is dedicated to connecting blood donors with those in need, ensuring a steady, rapid
+                        supply of blood for patients in every emergency.</p>
+                    <div class="social-follow-title">
+                        <i class="fas fa-share-alt"></i> Follow Our Channels:
+                    </div>
+                    <div class="social-links">
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"
+                            class="social-instagram" aria-label="Follow on Instagram" title="Follow on Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"
+                            class="social-facebook" aria-label="Follow on Facebook" title="Follow on Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"
+                            class="social-youtube" aria-label="Subscribe on YouTube" title="Subscribe on YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="codeRed.html">About Us</a></li>
+                        <li><a href="bloodCompatibility.html">Compatibility</a></li>
+                        <li><a href="donationProcess.html">Donation Process</a></li>
+                        <li><a href="findDonor.html">Find a Donor</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Donor Resources</h3>
+                    <ul>
+                        <li><a href="bloodDonationFAQ.html">Blood Donation FAQ</a></li>
+                        <li><a href="hostBloodDrive.html">Blood Drive</a></li>
+                        <li><a href="register.html?type=blood-bank">Register Blood Bank</a></li>
+                        <li><a href="codeRed.html#helpline">Emergency Helpline</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>24/7 Emergency Helpline</h3>
+                    <ul class="contact-info">
+                        <li><i class="fas fa-headset"></i> <strong>Helpline:</strong> <a href="tel:1800123733"
+                                style="color:#ffffff; text-decoration:underline;">1800-123-RED (733)</a></li>
+                        <li><i class="fab fa-whatsapp"></i> <strong>WhatsApp:</strong> <a
+                                href="https://wa.me/919880463355" target="_blank" rel="noopener noreferrer"
+                                style="color:#ffffff;">+91 98804 63355</a></li>
+                        <li><i class="fas fa-envelope"></i> helpline@codered.org</li>
+                        <li><i class="fas fa-clock"></i> 24 Hours / 7 Days a Week</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="copyright">
+                    <p>Copyright &copy; 2025 - Designed & Powered by <a
+                            href="https://www.google.com/maps/search/?api=1&query=904,12th+Main,+ISRO+Layout,+Bangalore-560078"
+                            target="_blank" rel="noopener noreferrer" class="footer-credit">Purple Hue Technosoft Pvt.
+                            Ltd.</a></p>
+                </div>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
     <script>
         // Blood type compatibility data
         const compatibilityData = {
@@ -651,11 +803,10 @@
         let selectedDonor = null;
         let selectedRecipient = null;
 
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             initializeBloodTypeSelector();
             createBloodTypeCards();
             createCompatibilityMatrix();
-            setupMatrixInteractions();
         });
 
         function initializeBloodTypeSelector() {
@@ -800,6 +951,7 @@
 
         function createCompatibilityMatrix() {
             const tbody = document.getElementById('matrixBody');
+            tbody.innerHTML = '';
 
             bloodTypes.forEach(recipient => {
                 const row = document.createElement('tr');
@@ -810,7 +962,28 @@
                     const cell = document.createElement('td');
                     cell.textContent = isCompatible ? '✓' : '✗';
                     cell.className = isCompatible ? 'matrix-compatible' : 'matrix-incompatible';
-                    cell.title = `${donor} → ${recipient}`;
+                    cell.title = `Donor: ${donor} → Recipient: ${recipient} (${isCompatible ? 'Compatible' : 'Incompatible'})`;
+                    cell.setAttribute('role', 'button');
+                    cell.setAttribute('tabindex', '0');
+
+                    cell.addEventListener('click', () => {
+                        // Auto-select in the interactive checker
+                        const donorOption = document.querySelector(`#donorGrid [data-type="${donor}"]`);
+                        const recipientOption = document.querySelector(`#recipientGrid [data-type="${recipient}"]`);
+
+                        if (donorOption) selectBloodType(donorOption, 'donor');
+                        if (recipientOption) selectBloodType(recipientOption, 'recipient');
+
+                        // Scroll to compatibility checker
+                        const section = document.querySelector('.interactive-section');
+                        if (section) {
+                            section.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'center'
+                            });
+                        }
+                    });
+
                     row.appendChild(cell);
                 });
 
@@ -818,44 +991,28 @@
             });
         }
 
-        function setupMatrixInteractions() {
-            const cells = document.querySelectorAll('.matrix-table td:not(:first-child)');
-
-            cells.forEach((cell, index) => {
-                const donorIndex = Math.floor(index / 8);
-                const recipientIndex = index % 8;
-                const donor = bloodTypes[donorIndex];
-                const recipient = bloodTypes[recipientIndex];
-
-                cell.addEventListener('click', () => {
-                    // Auto-select in the interactive checker
-                    const donorOption = document.querySelector(`#donorGrid [data-type="${donor}"]`);
-                    const recipientOption = document.querySelector(`#recipientGrid [data-type="${recipient}"]`);
-
-                    selectBloodType(donorOption, 'donor');
-                    selectBloodType(recipientOption, 'recipient');
-
-                    // Scroll to compatibility checker
-                    document.querySelector('.interactive-section').scrollIntoView({
+        function showBloodTypeDetails(type) {
+            const donorOption = document.querySelector(`#donorGrid [data-type="${type}"]`);
+            if (donorOption) {
+                selectBloodType(donorOption, 'donor');
+                const section = document.querySelector('.interactive-section');
+                if (section) {
+                    section.scrollIntoView({
                         behavior: 'smooth',
                         block: 'center'
                     });
-                });
-            });
-        }
-
-        function showBloodTypeDetails(type) {
-            const data = compatibilityData[type];
-
-            alert(`${type} Blood Type Details:\nPopulation: ${data.population}\nCan Donate To: ${data.canDonateTo.join(', ')}\nCan Receive From: ${data.canReceiveFrom.join(', ')}\n\n${type === 'O-' ? 'Universal Donor: Can donate to all blood types!' : ''}\n${type === 'AB+' ? 'Universal Recipient: Can receive from all blood types!' : ''}`);
+                }
+            }
         }
 
         // Add smooth scrolling for navigation
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
+                const href = this.getAttribute('href');
+                if (!href || href === '#' || href === '#!') return;
+                const target = document.querySelector(href);
                 if (target) {
+                    e.preventDefault();
                     target.scrollIntoView({
                         behavior: 'smooth',
                         block: 'start'
@@ -866,4 +1023,5 @@
     </script>
     <script src="js/ui.js" defer></script>
 </body>
+
 </html>

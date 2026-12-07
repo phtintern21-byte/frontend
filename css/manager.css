@@ -540,3 +540,274 @@ textarea:focus {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
+
+/* ──────────────────────────────────────────────────────────
+   Email Management Section & Controls
+   ────────────────────────────────────────────────────────── */
+.email-mgmt-card {
+    background: var(--white);
+    border-radius: var(--border-radius-lg, 12px);
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(var(--primary-rgb), 0.08);
+    padding: 1.75rem 2rem;
+    margin-bottom: 2rem;
+}
+
+.email-mgmt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.email-mgmt-header h2 {
+    color: var(--primary-color, #b3263a);
+    font-size: 1.6rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.gmail-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+    padding: 0.35rem 0.85rem;
+    border-radius: 9999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.email-config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.email-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.email-field label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #1e293b;
+}
+
+.email-field select,
+.email-field input {
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.email-field select:focus,
+.email-field input:focus {
+    border-color: var(--primary-color, #b3263a);
+    box-shadow: 0 0 0 3px rgba(179, 38, 58, 0.15);
+}
+
+.email-toggle-row {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.email-toggle-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+}
+
+.email-toggle-item input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+    accent-color: var(--primary-color, #b3263a);
+}
+
+.email-actions-bar {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.btn-email-primary {
+    background: var(--primary-color, #b3263a);
+    color: #ffffff;
+    border: none;
+    padding: 0.65rem 1.4rem;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.btn-email-primary:hover {
+    background: var(--primary-hover, #921c2c);
+    transform: translateY(-1px);
+}
+
+.btn-email-secondary {
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    padding: 0.65rem 1.2rem;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.btn-email-secondary:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+/* Template Tabs */
+.template-tab-bar {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+}
+
+.template-tab-btn {
+    background: transparent;
+    border: none;
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.template-tab-btn:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.template-tab-btn.active {
+    background: #fff1f2;
+    color: var(--primary-color, #b3263a);
+    border: 1px solid #fecdd3;
+}
+
+.preview-stage-box {
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: center;
+    min-height: 480px;
+    transition: all 0.3s ease;
+}
+
+.preview-frame-wrap {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    overflow: hidden;
+    width: 100%;
+    transition: max-width 0.3s ease;
+}
+
+.preview-frame-wrap.desktop {
+    max-width: 650px;
+}
+
+.preview-frame-wrap.mobile {
+    max-width: 380px;
+    border: 6px solid #1e293b;
+    border-radius: 24px;
+}
+
+.email-preview-iframe {
+    width: 100%;
+    min-height: 620px;
+    border: none;
+    display: block;
+    background: #fff1f2;
+}
+
+/* Status Badges in Log Table */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-pill.status-sent {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+
+.status-pill.status-failed {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+}
+
+.status-pill.status-skipped {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+}
+
+.type-pill {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: #fff1f2;
+    color: #b3263a;
+    border: 1px solid #fecdd3;
+}
+
+

@@ -1,4 +1,5 @@
 import { adminApi } from './api.js';
+import { getCurrentUser, enforceSessionSecurity } from './auth.js';
 
 // Global state
 let allDonors = [];
@@ -42,6 +43,17 @@ window.onclick = (event) => {
 document.addEventListener('DOMContentLoaded', loadDonorManagement);
 
 async function loadDonorManagement() {
+    try {
+        const user = await enforceSessionSecurity(['admin', 'manager']);
+        if (!user) return;
+    } catch (_) {
+        window.location.replace('login.html?redirect=donorManagement.html');
+        return;
+    }
+        window.location.replace('login.html?redirect=donorManagement.html');
+        return;
+    }
+
     const tbody = document.getElementById('donors-table-body');
     if (tbody) {
         tbody.innerHTML = '<tr><td colspan="7" class="text-center">Loading...</td></tr>';

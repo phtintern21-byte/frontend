@@ -1,104 +1,444 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About CodeRed - Blood Donation Platform</title>
+    <title>About CodeRed - 24/7 Blood Donation & Helpline Platform</title>
+    <meta name="description"
+        content="Learn about CodeRed's 24/7 emergency blood donation network, national helpline desk, and community mission to save lives.">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/content.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <style>
-        .about-container {
-            max-width: 1200px;
+        .emergency-broadcast-bar {
+            margin-top: var(--navbar-height, 72px);
+            background: linear-gradient(90deg, #991B1B 0%, #B3263A 50%, #991B1B 100%);
+            color: #FFFFFF;
+            font-size: 0.9rem;
+            padding: 0.65rem 1.5rem;
+            position: relative;
+            z-index: 990;
+            box-shadow: 0 2px 10px rgba(153, 27, 27, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+            width: 100%;
         }
 
+        .broadcast-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
 
+        .broadcast-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            font-weight: 500;
+        }
+
+        .broadcast-beacon {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #22C55E;
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            animation: broadcast-pulse 1.8s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes broadcast-pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.8);
+            }
+
+            70% {
+                transform: scale(1.15);
+                box-shadow: 0 0 0 8px rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
+        }
+
+        .broadcast-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .broadcast-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .broadcast-btn-call {
+            background: #FFFFFF;
+            color: #991B1B !important;
+        }
+
+        .broadcast-btn-call:hover {
+            background: #FFE5E9;
+            transform: translateY(-1px);
+        }
+
+        .broadcast-btn-sos {
+            background: rgba(255, 255, 255, 0.2);
+            color: #FFFFFF !important;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+        }
+
+        .broadcast-btn-sos:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto 3rem;
+            padding: clamp(1.5rem, 4vw, 2.5rem);
+            padding-top: clamp(1.5rem, 3vw, 2.5rem);
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color, #F0DDE1);
+        }
 
         .hero-section h1 {
-            font-size: 2.5rem;
+            font-size: clamp(2rem, 4vw, 2.75rem);
+            font-weight: 800;
+            color: var(--text-primary, #202124);
             margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-section h1 span {
+            color: var(--primary-color, #B3263A);
         }
 
         .hero-section p {
-            font-size: 1.25rem;
-            opacity: 0.9;
+            font-size: 1.15rem;
+            color: var(--text-secondary, #5F6368);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.7;
         }
 
         .features-section {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
             margin-bottom: 3rem;
         }
 
         .feature-card {
-            background: white;
+            background: var(--background-white, #FFFFFF);
             padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: var(--radius-lg, 16px);
+            border: 1px solid var(--border-color, #F0DDE1);
+            box-shadow: var(--shadow-card, 0 4px 16px rgba(0, 0, 0, 0.04));
             text-align: center;
-            transition: transform 0.3s ease;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .feature-card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-md, 0 8px 24px rgba(0, 0, 0, 0.08));
+            border-color: rgba(var(--primary-rgb, 179, 38, 58), 0.25);
         }
 
         .feature-icon {
-            font-size: 2.5rem;
-            color: #dc3545;
-            margin-bottom: 1rem;
+            font-size: 2rem;
+            color: var(--primary-color, #B3263A);
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-light, #FCECEF);
+            border-radius: var(--radius-md, 12px);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            background: var(--primary-color, #B3263A);
+            color: #ffffff;
+            transform: scale(1.08);
         }
 
         .feature-card h3 {
-            color: #333;
+            color: var(--text-primary, #202124);
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary, #5F6368);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ── 2-Column Grid Layout for 4 Cards ── */
+        .helpline-grid {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 1.5rem !important;
+            margin-top: 1.5rem !important;
+        }
+
+        @media (max-width: 768px) {
+            .helpline-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        .helpline-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-color, #F0DDE1);
+            border-radius: var(--radius-lg, 16px);
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: var(--shadow-xs, 0 2px 8px rgba(0, 0, 0, 0.04));
+            position: relative;
+        }
+
+        .helpline-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(var(--primary-rgb, 179, 38, 58), 0.3);
+            box-shadow: 0 10px 28px rgba(179, 38, 58, 0.12);
+        }
+
+        .helpline-card.tollfree {
+            border-color: #F8B4BD;
+            background: linear-gradient(180deg, #FFF9FA 0%, #FFFFFF 100%);
+        }
+
+        .helpline-card.whatsapp {
+            border-color: #A7F3D0;
+            background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 100%);
+        }
+
+        .helpline-card.sos-dispatch {
+            border-color: #FCA5A5;
+            background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 100%);
+        }
+
+        .helpline-card.ambulance {
+            border-color: #BFDBFE;
+            background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 100%);
+        }
+
+        .helpline-card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
             margin-bottom: 1rem;
+        }
+
+        .helpline-card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .helpline-card.tollfree .helpline-card-icon {
+            background: #FFE5E9;
+            color: #B3263A;
+        }
+
+        .helpline-card.whatsapp .helpline-card-icon {
+            background: #E8F8EE;
+            color: #1FAF59;
+        }
+
+        .helpline-card.sos-dispatch .helpline-card-icon {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .helpline-card.ambulance .helpline-card-icon {
+            background: #EAF2FD;
+            color: #1A73E8;
+        }
+
+        .helpline-btn-group {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: auto;
+            flex-wrap: wrap;
+        }
+
+        .helpline-btn-group .helpline-action-btn {
+            flex: 1;
+            min-width: 110px;
+            margin-top: 0;
+        }
+
+        .helpline-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius-sm, 8px);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            margin-top: auto;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+        }
+
+        .helpline-action-btn.call-primary {
+            background: var(--primary-color, #B3263A);
+            color: #FFFFFF !important;
+        }
+
+        .helpline-action-btn.call-primary:hover {
+            background: var(--primary-hover, #972132);
+            box-shadow: 0 6px 18px rgba(179, 38, 58, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .helpline-action-btn.call-wa {
+            background: #25D366;
+            color: #FFFFFF !important;
+        }
+
+        .helpline-action-btn.call-wa:hover {
+            background: #1FAF59;
+            box-shadow: 0 6px 18px rgba(37, 211, 102, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .helpline-action-btn.call-sos {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+            color: #FFFFFF !important;
+            width: 100%;
+        }
+
+        .helpline-action-btn.call-sos:hover {
+            background: linear-gradient(135deg, #B91C1C 0%, #991B1B 100%);
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .helpline-action-btn.call-service {
+            background: #1A73E8;
+            color: #FFFFFF !important;
+            width: 100%;
+        }
+
+        .helpline-action-btn.call-service:hover {
+            background: #1557B0;
+            box-shadow: 0 6px 18px rgba(26, 115, 232, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .helpline-action-btn.btn-copy {
+            background: #FFFFFF;
+            color: var(--text-primary, #202124);
+            border: 1.5px solid var(--border-color, #F0DDE1);
+        }
+
+        .helpline-action-btn.btn-copy:hover {
+            border-color: var(--primary-color, #B3263A);
+            color: var(--primary-color, #B3263A);
+            background: var(--background-section, #FFF5F7);
         }
 
         .about-section {
             margin-bottom: 3rem;
+            background: var(--background-white, #FFFFFF);
+            border: 1px solid var(--border-color, #F0DDE1);
+            border-radius: var(--radius-xl, 24px);
+            padding: clamp(1.75rem, 4vw, 3rem);
+            box-shadow: var(--shadow-sm, 0 4px 12px rgba(0, 0, 0, 0.03));
         }
 
         .about-section h2 {
-            color: #dc3545;
-            margin-bottom: 1.5rem;
+            color: var(--primary-color, #B3263A);
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 1.75rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .about-section h2:first-of-type {
+            margin-top: 0;
         }
 
         .about-section p {
-            line-height: 1.6;
-            color: #444;
+            line-height: 1.75;
+            color: var(--text-secondary, #5F6368);
             margin-bottom: 1.5rem;
+            font-size: 1.05rem;
         }
 
         .about-section ul {
             list-style: none;
             padding: 0;
-            margin: 0;
+            margin: 0 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 0.85rem;
         }
 
         .about-section li {
-            padding: 0.5rem 0;
-            color: #666;
+            padding: 0.85rem 1.15rem;
+            color: var(--text-primary, #202124);
+            background: var(--background-section, #FFF5F7);
+            border-radius: var(--radius-sm, 8px);
+            border: 1px solid var(--border-color, #F0DDE1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
         }
 
-        .about-section li::before {
-            content: "•";
-            color: #dc3545;
-            font-weight: bold;
-            margin-right: 0.5rem;
-        }
-
-        @media (max-width: 768px) {
-            .hero-section h1 {
-                font-size: 2rem;
-            }
-
-            .feature-card {
-                padding: 1.5rem;
-            }
+        .about-section li i {
+            color: var(--primary-color, #B3263A);
+            font-size: 1.1rem;
+            flex-shrink: 0;
         }
     </style>
 </head>
+
 <body>
     <!-- Navigation -->
     <nav class="navbar" aria-label="Primary">
@@ -111,25 +451,59 @@
         </a>
         <div class="nav-links">
             <a href="index.html"><i class="fas fa-home"></i> Home</a>
-            <a href="codeRed.html"><i class="fas fa-circle-info"></i> About</a>
+            <a href="codeRed.html" class="active" aria-current="page"><i class="fas fa-circle-info"></i> About</a>
             <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
             <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
             <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
-            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
+            <a href="#helpline" class="btn btn-outline nav-helpline" title="24/7 Emergency Blood Helpline"><i
+                    class="fas fa-phone-alt"></i> Helpline</a>
+            <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i>
+                Request Blood</a>
             <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
-            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="#" id="logoutLink" class="btn btn-outline nav-cta" style="display: none;"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
         </div>
     </nav>
 
+    <!-- Red Emergency Announcement Bar directly below navbar -->
+    <aside class="emergency-broadcast-bar" role="region" aria-label="Emergency blood dispatch notice">
+        <div class="broadcast-inner">
+            <div class="broadcast-content">
+                <span class="broadcast-beacon" aria-hidden="true"></span>
+                <span><strong>24/7 National Emergency Blood Helpline Active:</strong> Immediate donor matching &amp;
+                    dispatch</span>
+            </div>
+            <div class="broadcast-actions">
+                <a href="tel:1800123733" class="broadcast-btn broadcast-btn-call" title="Call 24/7 Toll-Free Helpline">
+                    <i class="fas fa-phone-alt"></i> 1800-123-RED (733)
+                </a>
+                <button type="button" class="broadcast-btn broadcast-btn-sos emergency-connect-trigger"
+                    title="Open Emergency SOS Connect">
+                    <i class="fas fa-bolt"></i> Emergency SOS Connect
+                </button>
+            </div>
+        </div>
+    </aside>
+
     <div class="about-container">
-        <!-- Features Section -->
+        <!-- Header Section -->
+        <header class="hero-section">
+            <div class="hero-badge" style="margin-bottom: 1rem;">
+                <i class="fas fa-heart"></i>
+                <span>About CodeRed Foundation</span>
+            </div>
+            <h1>Empowering Life Through <span>Blood Donation</span></h1>
+            <p>CodeRed is dedicated to bridging the critical gap between voluntary blood donors and patients facing
+                medical emergencies with speed, transparency, and care.</p>
+        </header>
+
+        <!-- Features Grid -->
         <section class="features-section">
             <div class="feature-card">
                 <div class="feature-icon">
                     <i class="fas fa-user-plus"></i>
                 </div>
                 <h3>Easy Registration</h3>
-                <p>Quick and simple registration process for both donors and recipients</p>
+                <p>Fast, paperless onboarding with automated donor health and eligibility verification.</p>
             </div>
 
             <div class="feature-card">
@@ -137,7 +511,7 @@
                     <i class="fas fa-map-marker-alt"></i>
                 </div>
                 <h3>Location Tracking</h3>
-                <p>Find nearby blood donation centers and hospitals</p>
+                <p>Pinpoint verified nearby blood banks, active blood donation drives, and hospitals in real-time.</p>
             </div>
 
             <div class="feature-card">
@@ -145,7 +519,7 @@
                     <i class="fas fa-calendar-check"></i>
                 </div>
                 <h3>Schedule Donations</h3>
-                <p>Plan your blood donation appointments with ease</p>
+                <p>Flexible appointment scheduling with automatic 56-day reminder alerts for next donations.</p>
             </div>
 
             <div class="feature-card">
@@ -153,44 +527,497 @@
                     <i class="fas fa-heartbeat"></i>
                 </div>
                 <h3>Health Monitoring</h3>
-                <p>Track your donation history and health status</p>
+                <p>Track your vital metrics, donation history, and lifetime lives saved directly from your portal.</p>
             </div>
         </section>
 
-        <!-- About Section -->
+        <!-- ══════════════════════════════════════════════════════════
+             24/7 Emergency Helpline Section (2-Column 4-Card Grid)
+             ══════════════════════════════════════════════════════════ -->
+        <section class="helpline-section" id="helpline">
+            <div class="helpline-header">
+                <div>
+                    <div class="helpline-badge" style="background:#ECFDF5; color:#065F46; border:1px solid #A7F3D0;">
+                        <span class="helpline-pulse"
+                            style="background-color:#10B981; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);"></span>
+                        <span>14 Coordinators On Standby</span>
+                    </div>
+                    <h2
+                        style="font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; color: var(--text-primary); margin-top: 0.5rem;">
+                        National Blood Helpline & Emergency Connect
+                    </h2>
+                </div>
+                <div style="font-size: 0.95rem; color: var(--text-secondary);">
+                    <i class="fas fa-bolt" style="color: var(--primary-color);"></i> Average response time: <strong>&lt;
+                        3 minutes</strong>
+                </div>
+            </div>
+            <p style="color: var(--text-secondary); max-width: 800px; line-height: 1.6; margin-bottom: 1.5rem;">
+                In urgent transfusions, accidents, and surgeries, speed is everything. Our dedicated emergency desk
+                operates 24 hours a day, 7 days a week to connect you with verified local donors and certified blood
+                inventories without delay.
+            </p>
+
+            <!-- 2-Column Grid (Row 1: Toll-Free & WhatsApp | Row 2: SOS Connect & Ambulance) -->
+            <div class="helpline-grid">
+
+                <!-- CARD 1 — Toll-Free Helpline -->
+                <div class="helpline-card tollfree">
+                    <div>
+                        <div class="helpline-card-top">
+                            <div class="helpline-card-icon">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <div>
+                                <h3>Toll-Free Helpline</h3>
+                                <span style="font-size: 0.85rem; color: var(--primary-color); font-weight: 600;">All
+                                    India • 24/7 Available</span>
+                            </div>
+                        </div>
+                        <a href="tel:1800123733" class="helpline-number">1800-123-RED (733)</a>
+                        <p class="helpline-desc">Direct toll-free access to national blood coordinators for immediate
+                            donor matching.</p>
+                    </div>
+                    <div class="helpline-btn-group">
+                        <a href="tel:1800123733" class="helpline-action-btn call-primary">
+                            <i class="fas fa-phone-alt"></i> Call Now
+                        </a>
+                        <button type="button" class="helpline-action-btn btn-copy" data-copy-number="1800123733"
+                            title="Copy Number">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD 2 — WhatsApp Emergency Desk -->
+                <div class="helpline-card whatsapp">
+                    <div>
+                        <div class="helpline-card-top">
+                            <div class="helpline-card-icon">
+                                <i class="fab fa-whatsapp"></i>
+                            </div>
+                            <div>
+                                <h3>WhatsApp Emergency Desk</h3>
+                                <span style="font-size: 0.85rem; color: #1FAF59; font-weight: 600;">Instant Chat &
+                                    Location Share</span>
+                            </div>
+                        </div>
+                        <a href="https://wa.me/919880463355?text=Hello%20CodeRed%20Emergency%20Desk%2C%20I%20urgently%20need%20blood%20assistance"
+                            target="_blank" rel="noopener noreferrer" class="helpline-number">+91 9880463355</a>
+                        <p class="helpline-desc">Share patient hospital details, blood group requirement, and
+                            prescription via WhatsApp.</p>
+                    </div>
+                    <div class="helpline-btn-group">
+                        <a href="https://wa.me/919880463355?text=Hello%20CodeRed%20Emergency%20Desk%2C%20I%20urgently%20need%20blood%20assistance"
+                            target="_blank" rel="noopener noreferrer" class="helpline-action-btn call-wa">
+                            <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+                        </a>
+                        <button type="button" class="helpline-action-btn btn-copy" data-copy-number="+91 9880463355"
+                            title="Copy WhatsApp Number">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD 3 — Emergency Connect (SOS) -->
+                <div class="helpline-card sos-dispatch">
+                    <div>
+                        <div class="helpline-card-top">
+                            <div class="helpline-card-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div>
+                                <h3>Emergency Connect (SOS)</h3>
+                                <span style="font-size: 0.85rem; color: #DC2626; font-weight: 600;">Priority Dispatch
+                                    Desk</span>
+                            </div>
+                        </div>
+                        <div class="helpline-number" style="font-size: 1.25rem; color: #DC2626;">One-Click Emergency SOS
+                        </div>
+                        <p class="helpline-desc">Submit patient blood group, required units, and hospital to instantly
+                            trigger automated nearby donor alerts.</p>
+                    </div>
+                    <div class="helpline-btn-group">
+                        <button type="button" class="helpline-action-btn call-sos emergency-connect-trigger">
+                            <i class="fas fa-bolt"></i> Launch Emergency SOS Connect
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD 4 — Emergency Ambulance -->
+                <div class="helpline-card ambulance">
+                    <div>
+                        <div class="helpline-card-top">
+                            <div class="helpline-card-icon">
+                                <i class="fas fa-ambulance"></i>
+                            </div>
+                            <div>
+                                <h3>Emergency Ambulance</h3>
+                                <span style="font-size: 0.85rem; color: #1A73E8; font-weight: 600;">Government Emergency
+                                    Line</span>
+                            </div>
+                        </div>
+                        <a href="tel:108" class="helpline-number">Dial 108 / 102</a>
+                        <p class="helpline-desc">Immediate government ambulance and trauma dispatch for accident victims
+                            and urgent patient transfers.</p>
+                    </div>
+                    <div class="helpline-btn-group">
+                        <a href="tel:108" class="helpline-action-btn call-service">
+                            <i class="fas fa-phone-alt"></i> Call Ambulance
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Social Media Follow Showcase -->
+        <section class="social-showcase-section" id="social-follow">
+            <div class="social-showcase-header">
+                <div class="hero-badge" style="margin-bottom: 0.75rem;">
+                    <i class="fas fa-users"></i>
+                    <span>Connect With Our Community</span>
+                </div>
+                <h2>Follow Us on Instagram, Facebook & YouTube</h2>
+                <p>Join thousands of active donors, healthcare champions, and volunteers. Stay updated with emergency
+                    donor calls, awareness campaigns, and inspiring survivor stories.</p>
+            </div>
+
+            <div class="social-cards-grid">
+                <!-- Instagram Card -->
+                <div class="social-platform-card instagram">
+                    <div class="social-icon-wrapper">
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                    <h3>Follow on Instagram</h3>
+                    <div class="social-handle">@CodeRedBloodDonation</div>
+                    <p>Get daily donor stories, awareness reels, emergency camp updates, and live donor recognition
+                        badges.</p>
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"
+                        class="social-follow-btn" aria-label="Follow CodeRed on Instagram">
+                        <i class="fab fa-instagram"></i> Follow on Instagram
+                    </a>
+                </div>
+
+                <!-- Facebook Card -->
+                <div class="social-platform-card facebook">
+                    <div class="social-icon-wrapper">
+                        <i class="fab fa-facebook-f"></i>
+                    </div>
+                    <h3>Follow on Facebook</h3>
+                    <div class="social-handle">facebook.com/CodeRedNetwork</div>
+                    <p>Connect with local blood donor groups, community blood donation drives, and emergency request
+                        alerts.</p>
+                    <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"
+                        class="social-follow-btn" aria-label="Follow CodeRed on Facebook">
+                        <i class="fab fa-facebook-f"></i> Follow on Facebook
+                    </a>
+                </div>
+
+                <!-- YouTube Card -->
+                <div class="social-platform-card youtube">
+                    <div class="social-icon-wrapper">
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                    <h3>Subscribe on YouTube</h3>
+                    <div class="social-handle">youtube.com/@CodeRedLifeSaver</div>
+                    <p>Watch expert doctor interviews, blood compatibility guides, donor safety tips, and live awareness
+                        webinars.</p>
+                    <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"
+                        class="social-follow-btn" aria-label="Subscribe to CodeRed on YouTube">
+                        <i class="fab fa-youtube"></i> Subscribe on YouTube
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Mission & Features Section -->
         <section class="about-section">
-            <h2>Our Mission</h2>
-            <p>CodeRed is dedicated to revolutionizing blood donation by connecting donors with those in need through a user-friendly platform. We aim to:</p>
+            <h2><i class="fas fa-bullseye"></i> Our Mission</h2>
+            <p>CodeRed is dedicated to revolutionizing blood donation by connecting donors with those in need through a
+                user-friendly, high-availability platform. Our core commitments are:</p>
             <ul>
-                <li>Bridge the gap between blood donors and recipients</li>
-                <li>Streamline the donation process for maximum efficiency</li>
-                <li>Ensure safety and confidentiality for all users</li>
-                <li>Provide comprehensive information about blood donation</li>
+                <li><i class="fas fa-check-circle"></i> Bridge the gap between willing donors and patients in urgent
+                    distress</li>
+                <li><i class="fas fa-check-circle"></i> Streamline the whole donation lifecycle for maximum efficiency
+                </li>
+                <li><i class="fas fa-check-circle"></i> Protect donor privacy and medical confidentiality at all times
+                </li>
+                <li><i class="fas fa-check-circle"></i> Provide clear, accessible education on blood donation safety
+                </li>
             </ul>
 
-            <h2>Key Features</h2>
+            <h2><i class="fas fa-star"></i> Key Features</h2>
             <ul>
-                <li>Quick donor registration with eligibility verification</li>
-                <li>Real-time blood bank inventory tracking</li>
-                <li>Emergency blood request system</li>
-                <li>Donor health and medical history management</li>
-                <li>Appointment scheduling and reminders</li>
-                <li>Donation history tracking</li>
+                <li><i class="fas fa-check-circle"></i> Fast donor registration with automated eligibility verification
+                </li>
+                <li><i class="fas fa-check-circle"></i> Real-time blood bank inventory and drive management</li>
+                <li><i class="fas fa-check-circle"></i> Priority emergency blood request notification system</li>
+                <li><i class="fas fa-check-circle"></i> Complete donor appointment scheduling & automated reminders</li>
+                <li><i class="fas fa-check-circle"></i> Multi-city blood compatibility matching algorithms</li>
+                <li><i class="fas fa-check-circle"></i> Direct 24/7 emergency helpline & WhatsApp coordination</li>
             </ul>
 
-            <h2>Why Choose CodeRed?</h2>
+            <h2><i class="fas fa-shield-alt"></i> Why Choose CodeRed?</h2>
             <ul>
-                <li>Secure and reliable platform</li>
-                <li>Comprehensive donor eligibility checks</li>
-                <li>Easy-to-use interface</li>
-                <li>24/7 support for emergencies</li>
-                <li>Regular updates on blood donation needs</li>
-                <li>Community-driven approach</li>
+                <li><i class="fas fa-check-circle"></i> 100% verified donor profiles and medical screening adherence
+                </li>
+                <li><i class="fas fa-check-circle"></i> Round-the-clock 24/7 response team for critical cases</li>
+                <li><i class="fas fa-check-circle"></i> Zero fee, community-powered non-profit healthcare initiative
+                </li>
+                <li><i class="fas fa-check-circle"></i> Deep partnership with certified blood banks and hospitals</li>
             </ul>
         </section>
     </div>
 
+    <!-- ══════════════════════════════════════════════════════════
+         Interactive Emergency Connect SOS Modal
+         ══════════════════════════════════════════════════════════ -->
+    <div class="sos-modal-overlay" id="emergencyConnectModal" role="dialog" aria-modal="true"
+        aria-labelledby="modalTitle">
+        <div class="sos-modal-container">
+            <div class="sos-modal-header">
+                <div class="sos-modal-title-area">
+                    <div class="broadcast-beacon" style="background:#fff; width:12px; height:12px;" aria-hidden="true">
+                    </div>
+                    <div>
+                        <h3 id="modalTitle">Emergency Blood Connect (SOS)</h3>
+                        <span>24/7 High-Priority Dispatch Desk</span>
+                    </div>
+                </div>
+                <button type="button" class="sos-modal-close-btn" aria-label="Close emergency modal">&times;</button>
+            </div>
+            <div class="sos-modal-body">
+                <div class="sos-quick-actions">
+                    <a href="tel:1800123733" class="sos-quick-action-btn call">
+                        <i class="fas fa-phone-alt"></i>
+                        <div>
+                            <strong>Call 1800-123-RED</strong>
+                            <span style="font-size: 0.75rem; display: block; opacity: 0.85;">Direct Toll-Free
+                                Line</span>
+                        </div>
+                    </a>
+                    <a href="https://wa.me/919880463355?text=Hello%20CodeRed%20Emergency%20Desk%2C%20I%20urgently%20need%20blood%20assistance"
+                        target="_blank" rel="noopener noreferrer" class="sos-quick-action-btn wa">
+                        <i class="fab fa-whatsapp"></i>
+                        <div>
+                            <strong>WhatsApp Desk</strong>
+                            <span style="font-size: 0.75rem; display: block; opacity: 0.85;">Chat with
+                                Coordinator</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="sos-divider">
+                    <span>Or Submit Instant SOS Alert</span>
+                </div>
+                <div id="sosFormView">
+                    <form id="sosConnectForm" class="sos-form">
+                        <div class="sos-form-grid">
+                            <div class="sos-field">
+                                <label for="sosPatientName">Patient Name <span class="req">*</span></label>
+                                <input type="text" id="sosPatientName" required placeholder="e.g. Ramesh Kumar">
+                            </div>
+                            <div class="sos-field">
+                                <label for="sosBloodGroup">Blood Group Needed <span class="req">*</span></label>
+                                <select id="sosBloodGroup" required>
+                                    <option value="O+">O Positive (O+)</option>
+                                    <option value="O-">O Negative (O-)</option>
+                                    <option value="A+">A Positive (A+)</option>
+                                    <option value="A-">A Negative (A-)</option>
+                                    <option value="B+">B Positive (B+)</option>
+                                    <option value="B-">B Negative (B-)</option>
+                                    <option value="AB+">AB Positive (AB+)</option>
+                                    <option value="AB-">AB Negative (AB-)</option>
+                                </select>
+                            </div>
+                            <div class="sos-field">
+                                <label for="sosUnits">Units Needed <span class="req">*</span></label>
+                                <select id="sosUnits" required>
+                                    <option value="1">1 Unit</option>
+                                    <option value="2">2 Units</option>
+                                    <option value="3">3 Units</option>
+                                    <option value="4+">4+ Units (Critical)</option>
+                                </select>
+                            </div>
+                            <div class="sos-field">
+                                <label for="sosUrgency">Urgency Level <span class="req">*</span></label>
+                                <select id="sosUrgency" required>
+                                    <option value="Immediate Critical">Immediate / Within 1 Hour</option>
+                                    <option value="Within 3 Hours">Within 3 Hours</option>
+                                    <option value="Within Today">Today (Scheduled Surgery)</option>
+                                </select>
+                            </div>
+                            <div class="sos-field full">
+                                <label for="sosHospital">Hospital Name & City <span class="req">*</span></label>
+                                <input type="text" id="sosHospital" required
+                                    placeholder="e.g. Apollo Hospital, Bangalore">
+                            </div>
+                            <div class="sos-field full">
+                                <label for="sosPhone">Attendant / Contact Phone <span class="req">*</span></label>
+                                <input type="tel" id="sosPhone" required placeholder="e.g. +91 98765 00000"
+                                    pattern="[0-9+\s-]{10,15}">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit-sos">
+                            <i class="fas fa-bolt"></i> Connect Emergency Coordinator Now
+                        </button>
+                    </form>
+                </div>
+                <div class="sos-success-view" id="sosSuccessView">
+                    <div class="sos-success-icon"><i class="fas fa-check"></i></div>
+                    <h3 style="font-size: 1.35rem; color: #166534; margin-bottom: 0.5rem;">Emergency SOS Alert Active!
+                    </h3>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1rem;">
+                        Our emergency coordinators and registered donors nearby have been notified.
+                    </p>
+                    <div class="sos-ref-box">
+                        <span style="font-size: 0.85rem; color: #64748B;">Incident Reference Number:</span>
+                        <strong id="sosGeneratedRef">#CR-SOS-4821</strong>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem;">
+                        <a href="#" id="sosSuccessWaBtn" target="_blank" rel="noopener noreferrer"
+                            class="emerg-btn btn-emerg-wa" style="width: 100%;">
+                            <i class="fab fa-whatsapp"></i> Send Details on WhatsApp Desk
+                        </a>
+                        <a href="tel:1800123733" class="emerg-btn btn-emerg-call" style="width: 100%;">
+                            <i class="fas fa-phone-alt"></i> Speak to Emergency Officer Now
+                        </a>
+                        <button type="button" class="btn-hero-outline" id="sosNewRequestBtn"
+                            style="width: 100%; justify-content: center; margin-top: 0.5rem;">
+                            Submit Another Request
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Helpline Quick-Dial Widget -->
+    <div class="floating-helpline-container">
+        <div class="floating-helpline-menu" id="floatingHelplineMenu">
+            <div class="floating-menu-header">
+                <strong><i class="fas fa-headset" style="color: var(--primary-color);"></i> 24/7 Helpline Desk</strong>
+                <button type="button" class="floating-menu-close" aria-label="Close menu">&times;</button>
+            </div>
+            <a href="tel:1800123733" class="floating-menu-item tollfree">
+                <i class="fas fa-phone-alt"></i>
+                <div class="floating-menu-item-text">
+                    <strong>1800-123-RED (733)</strong>
+                    <span>Toll-Free Emergency Blood Desk</span>
+                </div>
+            </a>
+            <a href="https://wa.me/919880463355?text=Hello%20CodeRed%20Emergency%20Desk%2C%20I%20urgently%20need%20blood%20assistance"
+                target="_blank" rel="noopener noreferrer" class="floating-menu-item whatsapp">
+                <i class="fab fa-whatsapp"></i>
+                <div class="floating-menu-item-text">
+                    <strong>+91 9880463355</strong>
+                    <span>WhatsApp Emergency Coordinator</span>
+                </div>
+            </a>
+            <a href="#" class="floating-menu-item tollfree emergency-connect-trigger" style="background: #FFF5F7;">
+                <i class="fas fa-bolt" style="background:#FEE2E2; color:#DC2626;"></i>
+                <div class="floating-menu-item-text">
+                    <strong style="color: #B3263A;">Emergency Connect (SOS)</strong>
+                    <span>Instant priority blood dispatch</span>
+                </div>
+            </a>
+            <a href="tel:108" class="floating-menu-item ambulance">
+                <i class="fas fa-ambulance"></i>
+                <div class="floating-menu-item-text">
+                    <strong>Dial 108 / 102</strong>
+                    <span>Ambulance & Trauma Service</span>
+                </div>
+            </a>
+        </div>
+        <button type="button" class="floating-helpline-btn" id="floatingHelplineBtn" aria-label="Emergency Helpline">
+            <span class="helpline-pulse" style="background:#fff; box-shadow: 0 0 0 0 rgba(255,255,255,0.7);"></span>
+            <i class="fas fa-phone-volume"></i>
+            <span>24/7 Helpline</span>
+        </button>
+    </div>
+
+    <!-- Site Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-row">
+                <div class="footer-col">
+                    <h3>About CodeRed</h3>
+                    <p>CodeRed is dedicated to connecting blood donors with those in need, ensuring a steady, rapid
+                        supply of blood for patients in every emergency.</p>
+
+                    <div class="social-follow-title">
+                        <i class="fas fa-share-alt"></i> Follow Our Channels:
+                    </div>
+                    <div class="social-links">
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"
+                            class="social-instagram" aria-label="Follow on Instagram" title="Follow on Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"
+                            class="social-facebook" aria-label="Follow on Facebook" title="Follow on Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"
+                            class="social-youtube" aria-label="Subscribe on YouTube" title="Subscribe on YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="codeRed.html">About Us</a></li>
+                        <li><a href="bloodCompatibility.html">Compatibility</a></li>
+                        <li><a href="donationProcess.html">Donation Process</a></li>
+                        <li><a href="findDonor.html">Find a Donor</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Donor Resources</h3>
+                    <ul>
+                        <li><a href="bloodDonationFAQ.html">Blood Donation FAQ</a></li>
+                        <li><a href="hostBloodDrive.html">Host Blood Drive</a></li>
+                        <li><a href="register.html?type=blood-bank">Register Blood Bank</a></li>
+                        <li><a href="#helpline">Emergency Helpline</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>24/7 Emergency Helpline</h3>
+                    <ul class="contact-info">
+                        <li><i class="fas fa-headset"></i> <strong>Helpline:</strong> <a href="tel:1800123733"
+                                style="color:#ffffff; text-decoration:underline;">1800-123-RED (733)</a></li>
+                        <li><i class="fab fa-whatsapp"></i> <strong>WhatsApp:</strong> <a
+                                href="https://wa.me/919880463355" target="_blank" rel="noopener noreferrer"
+                                style="color:#ffffff;">+91 9880463355</a></li>
+                        <li><i class="fas fa-ambulance"></i> <strong>Ambulance:</strong> <a href="tel:108"
+                                style="color:#ffffff;">Dial 108 / 102</a></li>
+                        <li><i class="fas fa-envelope"></i> helpline@codered.org</li>
+                        <li><i class="fas fa-clock"></i> 24 Hours / 7 Days a Week</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="copyright">
+                    <p>Copyright &copy; 2025 - Designed & Powered by <a
+                            href="https://www.google.com/maps/search/?api=1&query=904,12th+Main,+ISRO+Layout,+Bangalore-560078"
+                            target="_blank" rel="noopener noreferrer" class="footer-credit">Purple Hue Technosoft Pvt.
+                            Ltd.</a></p>
+                </div>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <script src="js/ui.js" defer></script>
+    <script src="js/helpline-emergency.js" defer></script>
 </body>
+
 </html>

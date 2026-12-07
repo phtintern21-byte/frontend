@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CodeRed - Find Donor</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/find-donor.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
 </head>
@@ -23,36 +24,70 @@
             <a href="findDonor.html"><i class="fas fa-droplet"></i> Find Donor</a>
             <a href="donationProcess.html"><i class="fas fa-route"></i> Process</a>
             <a href="register.html" id="registerLink"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="tel:1800123733" class="btn btn-outline nav-helpline" title="24/7 Emergency Blood Helpline"><i class="fas fa-phone-alt"></i> Helpline</a>
             <a href="findDonor.html" class="btn btn-outline nav-donate"><i class="fas fa-hand-holding-medical"></i> Request Blood</a>
             <a href="login.html" id="loginLink" class="btn btn-primary nav-cta">Sign In</a>
-            <a href="#" id="logoutLink" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="#" id="logoutLink" class="btn btn-outline nav-cta" style="display: none;"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
         </div>
     </nav>
 
-    <main>
-        <section aria-labelledby="filters-heading">
-            <div class="section-content">
-                <h1 id="filters-heading">Find a Donor</h1>
+    <main class="find-donor-page">
+        <div class="find-donor-wrapper">
+            <!-- Header Section -->
+            <header class="find-donor-header">
+                <div class="donor-badge">
+                    <i class="fas fa-heart-pulse"></i>
+                    <span>Verified Donor Network</span>
+                </div>
+                <h1 id="filters-heading">Find a Blood <span class="brand-accent">Donor</span></h1>
+                <p class="donor-subheading">
+                    Connect with voluntary blood donors in real time. Search within your live GPS proximity radius or filter by blood group and city.
+                </p>
+                <div class="donor-highlights">
+                    <span class="highlight-chip"><i class="fas fa-satellite-dish"></i> Live GPS Radius</span>
+                    <span class="highlight-chip"><i class="fas fa-shield-heart"></i> 100% Voluntary Donors</span>
+                    <span class="highlight-chip"><i class="fas fa-bolt"></i> Instant Direct Contact</span>
+                </div>
+            </header>
 
-                <div id="location-panel" class="location-panel" role="region" aria-labelledby="location-heading">
-                    <div class="location-panel-header">
-                        <h2 id="location-heading" class="location-heading">
-                            <i class="fas fa-location-crosshairs" aria-hidden="true"></i>
-                            Your Location
-                        </h2>
-                        <button type="button" id="refresh-location-btn" class="btn btn-sm btn-outline-primary">
-                            <i class="fas fa-sync-alt" aria-hidden="true"></i>
-                            Update GPS
-                        </button>
+            <!-- Urgent Medical Need Banner -->
+            <div class="urgent-help-banner">
+                <div class="urgent-help-content">
+                    <div class="urgent-pulse-icon"><i class="fas fa-phone-alt"></i></div>
+                    <div class="urgent-help-text">
+                        <strong>Urgent Medical Need?</strong>
+                        <span>If you require emergency blood dispatch right now, call our toll-free 24/7 Helpline:</span>
                     </div>
+                </div>
+                <a href="tel:1800123733" class="urgent-call-btn" title="Call 24/7 Emergency Helpline">
+                    <i class="fas fa-phone-volume"></i> 1800-123-RED (733)
+                </a>
+            </div>
+
+            <!-- Location Panel -->
+            <div id="location-panel" class="location-panel" role="region" aria-labelledby="location-heading">
+                <div class="location-panel-header">
+                    <h2 id="location-heading" class="location-heading">
+                        <i class="fas fa-location-crosshairs" aria-hidden="true"></i>
+                        Your Live Location &amp; Proximity
+                    </h2>
+                    <button type="button" id="refresh-location-btn" class="btn btn-sm btn-outline-primary" title="Update Live GPS Location">
+                        <i class="fas fa-sync-alt" aria-hidden="true"></i>
+                        Update GPS
+                    </button>
+                </div>
+                <div class="location-status-badge-wrap">
+                    <span class="location-radar-beacon" aria-hidden="true"></span>
                     <p id="location-status" class="location-status" role="status" aria-live="polite">
                         Detecting your location…
                     </p>
-                    <p class="location-note">
-                        Only donors actively sharing live GPS (updated in the last 12 hours) appear in nearby results.
-                    </p>
+                </div>
+                <p class="location-note">
+                    <i class="fas fa-info-circle"></i> Only donors actively sharing live GPS (updated in the last 12 hours) appear in nearby results.
+                </p>
+                <div class="location-controls-bar">
                     <div class="form-group location-radius-group">
-                        <label for="filter-radius">Search radius</label>
+                        <label for="filter-radius"><i class="fas fa-bullseye"></i> Search radius:</label>
                         <select id="filter-radius" name="radius_km" aria-describedby="location-status">
                             <option value="3" selected>3 km</option>
                             <option value="5">5 km</option>
@@ -61,63 +96,90 @@
                         </select>
                     </div>
                 </div>
-
-                <form id="donor-filter-form">
-                    <fieldset>
-                        <legend>Filters</legend>
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="filter-blood-type">Blood Type</label>
-                                <select id="filter-blood-type" name="blood_type">
-                                    <option value="">All</option>
-                                    <option value="O+">O+</option>
-                                    <option value="O-">O-</option>
-                                    <option value="A+">A+</option>
-                                    <option value="A-">A-</option>
-                                    <option value="B+">B+</option>
-                                    <option value="B-">B-</option>
-                                    <option value="AB+">AB+</option>
-                                    <option value="AB-">AB-</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="filter-city">City</label>
-                                <input id="filter-city" name="city" type="text" placeholder="Enter city" autocomplete="address-level2">
-                            </div>
-                            <div class="form-group">
-                                <label for="filter-hospital">Hospital</label>
-                                <input id="filter-hospital" name="hospital" type="text" placeholder="Enter hospital name">
-                            </div>
-                        </div>
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-search" aria-hidden="true"></i>
-                                <span>Search</span>
-                            </button>
-                            <button type="reset" class="btn">
-                                <i class="fas fa-rotate-left" aria-hidden="true"></i>
-                                <span>Reset</span>
-                            </button>
-                        </div>
-                    </fieldset>
-                </form>
             </div>
-        </section>
 
-        <section aria-labelledby="results-heading">
-            <div class="section-content">
-                <h2 id="results-heading">Results</h2>
-                <p id="results-status" role="status" aria-live="polite" class="visually-hidden"></p>
+            <!-- Donor Filter Form -->
+            <form id="donor-filter-form">
+                <fieldset>
+                    <div class="filter-header-bar">
+                        <span class="filter-header-title">
+                            <i class="fas fa-sliders" aria-hidden="true"></i> Search Criteria
+                        </span>
+                        <span style="font-size: 0.85rem; color: var(--text-secondary);">Filter voluntary donors</span>
+                    </div>
+
+                    <!-- Quick Blood Type Chips -->
+                    <div class="blood-chips-container">
+                        <label class="blood-chips-label"><i class="fas fa-tint" style="color: var(--primary-color);"></i> Quick Select Blood Group:</label>
+                        <div class="blood-chips-list" id="bloodChipsList">
+                            <button type="button" class="blood-chip-btn active" data-type="">All</button>
+                            <button type="button" class="blood-chip-btn" data-type="O+">O+</button>
+                            <button type="button" class="blood-chip-btn" data-type="O-">O-</button>
+                            <button type="button" class="blood-chip-btn" data-type="A+">A+</button>
+                            <button type="button" class="blood-chip-btn" data-type="A-">A-</button>
+                            <button type="button" class="blood-chip-btn" data-type="B+">B+</button>
+                            <button type="button" class="blood-chip-btn" data-type="B-">B-</button>
+                            <button type="button" class="blood-chip-btn" data-type="AB+">AB+</button>
+                            <button type="button" class="blood-chip-btn" data-type="AB-">AB-</button>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="filter-blood-type"><i class="fas fa-droplet"></i> Blood Type</label>
+                            <select id="filter-blood-type" name="blood_type">
+                                <option value="">All Types</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-city"><i class="fas fa-city"></i> City / Town</label>
+                            <input id="filter-city" name="city" type="text" placeholder="e.g. Bangalore, Mumbai" autocomplete="address-level2">
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-hospital"><i class="fas fa-hospital"></i> Hospital / Landmark</label>
+                            <input id="filter-hospital" name="hospital" type="text" placeholder="e.g. Apollo, Fortis">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <span>Search Donors</span>
+                        </button>
+                        <button type="reset" class="btn btn-reset">
+                            <i class="fas fa-rotate-left" aria-hidden="true"></i>
+                            <span>Reset Filters</span>
+                        </button>
+                    </div>
+                </fieldset>
+            </form>
+
+            <!-- Results Section -->
+            <section class="donor-results-card" aria-labelledby="results-heading">
+                <div class="results-card-header">
+                    <div class="results-header-left">
+                        <h2 id="results-heading"><i class="fas fa-users"></i> Available Donors</h2>
+                        <span class="results-badge-indicator"><i class="fas fa-check-circle"></i> Verified Live</span>
+                    </div>
+                    <p id="results-status" role="status" aria-live="polite" class="visually-hidden"></p>
+                </div>
                 <div class="table-container">
                     <table class="admin-table" id="donor-results-table">
                         <thead>
                             <tr>
-                                <th scope="col">Name</th>
-                                <th scope="col">Blood Type</th>
-                                <th scope="col">City</th>
-                                <th scope="col">Hospital</th>
-                                <th scope="col" id="distance-col-header" class="distance-col">Distance</th>
-                                <th scope="col">Contact</th>
+                                <th scope="col"><i class="fas fa-user"></i> Name</th>
+                                <th scope="col"><i class="fas fa-tint"></i> Blood Type</th>
+                                <th scope="col"><i class="fas fa-city"></i> City</th>
+                                <th scope="col"><i class="fas fa-map-marker-alt"></i> Area / Location</th>
+                                <th scope="col" id="distance-col-header" class="distance-col"><i class="fas fa-location-arrow"></i> Distance</th>
+                                <th scope="col"><i class="fas fa-paper-plane"></i> Contact</th>
                             </tr>
                         </thead>
                         <tbody id="donor-results-body">
@@ -127,14 +189,158 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </section>
+            </section>
+        </div>
     </main>
+
+    <!-- Floating Helpline Quick-Dial Widget -->
+    <div class="floating-helpline-container">
+        <div class="floating-helpline-menu" id="floatingHelplineMenu">
+            <div class="floating-menu-header">
+                <strong><i class="fas fa-headset" style="color: var(--primary-color);"></i> 24/7 Helpline Desk</strong>
+                <button type="button" class="floating-menu-close" aria-label="Close menu">&times;</button>
+            </div>
+            <a href="tel:1800123733" class="floating-menu-item tollfree">
+                <i class="fas fa-phone-alt"></i>
+                <div class="floating-menu-item-text">
+                    <strong>1800-123-RED (733)</strong>
+                    <span>Toll-Free Emergency Blood Desk</span>
+                </div>
+            </a>
+            <a href="https://wa.me/919880463355?text=Hello%20CodeRed%2C%20I%20urgently%20need%20blood%20assistance" target="_blank" rel="noopener noreferrer" class="floating-menu-item whatsapp">
+                <i class="fab fa-whatsapp"></i>
+                <div class="floating-menu-item-text">
+                    <strong>+91 98804 63355</strong>
+                    <span>WhatsApp Emergency Coordinator</span>
+                </div>
+            </a>
+            <a href="tel:108" class="floating-menu-item ambulance">
+                <i class="fas fa-ambulance"></i>
+                <div class="floating-menu-item-text">
+                    <strong>Dial 108 / 102</strong>
+                    <span>Ambulance & Trauma Service</span>
+                </div>
+            </a>
+        </div>
+        <button type="button" class="floating-helpline-btn" id="floatingHelplineBtn" aria-label="Emergency Helpline">
+            <span class="helpline-pulse" style="background:#fff; box-shadow: 0 0 0 0 rgba(255,255,255,0.7);"></span>
+            <i class="fas fa-phone-volume"></i>
+            <span>24/7 Helpline</span>
+        </button>
+    </div>
+
+    <!-- Site Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-row">
+                <div class="footer-col">
+                    <h3>About CodeRed</h3>
+                    <p>CodeRed is dedicated to connecting blood donors with those in need, ensuring a steady, rapid supply of blood for patients in every emergency.</p>
+                    <div class="social-follow-title">
+                        <i class="fas fa-share-alt"></i> Follow Our Channels:
+                    </div>
+                    <div class="social-links">
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="social-instagram" aria-label="Follow on Instagram" title="Follow on Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="social-facebook" aria-label="Follow on Facebook" title="Follow on Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="social-youtube" aria-label="Subscribe on YouTube" title="Subscribe on YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="codeRed.html">About Us</a></li>
+                        <li><a href="bloodCompatibility.html">Compatibility</a></li>
+                        <li><a href="donationProcess.html">Donation Process</a></li>
+                        <li><a href="findDonor.html">Find a Donor</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Donor Resources</h3>
+                    <ul>
+                        <li><a href="bloodDonationFAQ.html">Blood Donation FAQ</a></li>
+                        <li><a href="hostBloodDrive.html">Blood Drive</a></li>
+                        <li><a href="register.html?type=blood-bank">Register Blood Bank</a></li>
+                        <li><a href="codeRed.html#helpline">Emergency Helpline</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>24/7 Emergency Helpline</h3>
+                    <ul class="contact-info">
+                        <li><i class="fas fa-headset"></i> <strong>Helpline:</strong> <a href="tel:1800123733" style="color:#ffffff; text-decoration:underline;">1800-123-RED (733)</a></li>
+                        <li><i class="fab fa-whatsapp"></i> <strong>WhatsApp:</strong> <a href="https://wa.me/919880463355" target="_blank" rel="noopener noreferrer" style="color:#ffffff;">+91 98804 63355</a></li>
+                        <li><i class="fas fa-envelope"></i> helpline@codered.org</li>
+                        <li><i class="fas fa-clock"></i> 24 Hours / 7 Days a Week</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="copyright">
+                    <p>Copyright &copy; 2025 - Designed & Powered by <a href="https://www.google.com/maps/search/?api=1&query=904,12th+Main,+ISRO+Layout,+Bangalore-560078" target="_blank" rel="noopener noreferrer" class="footer-credit">Purple Hue Technosoft Pvt. Ltd.</a></p>
+                </div>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <script>
         (function(){
             var y = document.getElementById('year');
             if (y) y.textContent = new Date().getFullYear();
+
+            // Quick select blood type chips
+            var chips = document.querySelectorAll('.blood-chip-btn');
+            var select = document.getElementById('filter-blood-type');
+            var form = document.getElementById('donor-filter-form');
+            if (chips.length && select) {
+                chips.forEach(function (chip) {
+                    chip.addEventListener('click', function () {
+                        var val = chip.getAttribute('data-type') || '';
+                        select.value = val;
+                        chips.forEach(function (c) { c.classList.remove('active'); });
+                        chip.classList.add('active');
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                });
+
+                select.addEventListener('change', function () {
+                    var currentVal = select.value;
+                    chips.forEach(function (chip) {
+                        if (chip.getAttribute('data-type') === currentVal) {
+                            chip.classList.add('active');
+                        } else {
+                            chip.classList.remove('active');
+                        }
+                    });
+                });
+
+                if (form) {
+                    form.addEventListener('reset', function () {
+                        setTimeout(function () {
+                            chips.forEach(function (c) {
+                                if (c.getAttribute('data-type') === '') {
+                                    c.classList.add('active');
+                                } else {
+                                    c.classList.remove('active');
+                                }
+                            });
+                        }, 50);
+                    });
+                }
+            }
         })();
     </script>
     <script src="js/api.js" type="module"></script>
