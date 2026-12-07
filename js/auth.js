@@ -47,12 +47,23 @@ class AuthService {
                 body: JSON.stringify(credentials)
             });
 
+            const contentType = response.headers.get('content-type') || '';
+            const payload = contentType.includes('application/json')
+                ? await response.json().catch(() => null)
+                : await response.text().catch(() => '');
+
             if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.detail || 'Login failed');
+                const msg = (payload && typeof payload === 'object')
+                    ? (payload.detail || payload.message || 'Login failed')
+                    : `Server error (${response.status} ${response.statusText || 'Error'}) on /api/login`;
+                throw new Error(msg);
             }
 
-            const user = await response.json();
+            if (!payload || typeof payload !== 'object') {
+                throw new Error('Server returned an unexpected non-JSON response on /api/login.');
+            }
+
+            const user = payload;
             this.currentUser = user;
             
             // Store user and token in both session storage and local storage
@@ -100,12 +111,23 @@ class AuthService {
                 })
             });
 
+            const contentType = response.headers.get('content-type') || '';
+            const payload = contentType.includes('application/json')
+                ? await response.json().catch(() => null)
+                : await response.text().catch(() => '');
+
             if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.detail || 'Registration failed');
+                const msg = (payload && typeof payload === 'object')
+                    ? (payload.detail || payload.message || 'Registration failed')
+                    : `Registration endpoint unavailable (${response.status} ${response.statusText || 'Error'}) on /api/register`;
+                throw new Error(msg);
             }
 
-            const user = await response.json();
+            if (!payload || typeof payload !== 'object') {
+                throw new Error('Server returned an unexpected non-JSON response on /api/register.');
+            }
+
+            const user = payload;
             this.currentUser = user;
             return user;
         } catch (error) {
