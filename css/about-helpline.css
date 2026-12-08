@@ -22,10 +22,12 @@
         text-align: center;
         gap: 0.75rem;
     }
+
     .broadcast-content {
         justify-content: center;
         font-size: 0.82rem;
     }
+
     .broadcast-actions {
         justify-content: center;
         flex-wrap: wrap;
@@ -37,6 +39,7 @@
     .emergency-broadcast-bar {
         padding: 0.5rem 0.75rem;
     }
+
     .broadcast-btn {
         font-size: 0.78rem;
         padding: 0.3rem 0.7rem;
@@ -72,9 +75,20 @@
 }
 
 @keyframes broadcast-pulse {
-    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.8); }
-    70% { transform: scale(1.15); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
-    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.8);
+    }
+
+    70% {
+        transform: scale(1.15);
+        box-shadow: 0 0 0 8px rgba(34, 197, 94, 0);
+    }
+
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+    }
 }
 
 .broadcast-actions {
@@ -354,9 +368,20 @@
 }
 
 @keyframes status-pulse {
-    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8); }
-    70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8);
+    }
+
+    70% {
+        transform: scale(1.1);
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
 }
 
 /* 4-Card Emergency Connect Grid — Exactly 2 columns on desktop, 1 on mobile */
@@ -407,6 +432,7 @@
     border-color: #F8B4BD;
     background: linear-gradient(180deg, #FFF9FA 0%, #FFFFFF 100%);
 }
+
 .emerg-card.tollfree .emerg-card-badge {
     background: #FFE5E9;
     color: #B3263A;
@@ -416,6 +442,7 @@
     border-color: #A7F3D0;
     background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 100%);
 }
+
 .emerg-card.whatsapp .emerg-card-badge {
     background: #DCFCE7;
     color: #166534;
@@ -425,6 +452,7 @@
     border-color: #FCA5A5;
     background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 100%);
 }
+
 .emerg-card.sos-dispatch .emerg-card-badge {
     background: #FEE2E2;
     color: #991B1B;
@@ -434,6 +462,7 @@
     border-color: #BFDBFE;
     background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 100%);
 }
+
 .emerg-card.ambulance .emerg-card-badge {
     background: #DBEAFE;
     color: #1E40AF;
@@ -457,10 +486,25 @@
     flex-shrink: 0;
 }
 
-.tollfree .emerg-icon { background: #FFE5E9; color: #B3263A; }
-.whatsapp .emerg-icon { background: #DCFCE7; color: #16A34A; }
-.sos-dispatch .emerg-icon { background: #FEE2E2; color: #DC2626; }
-.ambulance .emerg-icon { background: #DBEAFE; color: #2563EB; }
+.tollfree .emerg-icon {
+    background: #FFE5E9;
+    color: #B3263A;
+}
+
+.whatsapp .emerg-icon {
+    background: #DCFCE7;
+    color: #16A34A;
+}
+
+.sos-dispatch .emerg-icon {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+.ambulance .emerg-icon {
+    background: #DBEAFE;
+    color: #2563EB;
+}
 
 .emerg-card-head h3 {
     font-size: 1.15rem;
@@ -480,9 +524,17 @@
     transition: color 0.2s ease;
 }
 
-.tollfree .emerg-number-display:hover { color: #B3263A; }
-.whatsapp .emerg-number-display:hover { color: #16A34A; }
-.ambulance .emerg-number-display:hover { color: #2563EB; }
+.tollfree .emerg-number-display:hover {
+    color: #B3263A;
+}
+
+.whatsapp .emerg-number-display:hover {
+    color: #16A34A;
+}
+
+.ambulance .emerg-number-display:hover {
+    color: #2563EB;
+}
 
 .emerg-card-desc {
     font-size: 0.875rem;
@@ -520,6 +572,7 @@
     background: #B3263A;
     color: #FFFFFF !important;
 }
+
 .btn-emerg-call:hover {
     background: #972132;
     transform: translateY(-2px);
@@ -531,6 +584,7 @@
     color: #3C4043 !important;
     border: 1.5px solid var(--border-color, #F0DDE1);
 }
+
 .btn-emerg-copy:hover {
     background: #FFF5F7;
     border-color: #B3263A;
@@ -541,6 +595,7 @@
     background: #25D366;
     color: #FFFFFF !important;
 }
+
 .btn-emerg-wa:hover {
     background: #1FAF59;
     transform: translateY(-2px);
@@ -552,6 +607,7 @@
     color: #FFFFFF !important;
     width: 100%;
 }
+
 .btn-emerg-sos:hover {
     background: linear-gradient(135deg, #B91C1C 0%, #991B1B 100%);
     transform: translateY(-2px);
@@ -563,6 +619,7 @@
     color: #FFFFFF !important;
     width: 100%;
 }
+
 .btn-emerg-amb:hover {
     background: #1D4ED8;
     transform: translateY(-2px);
@@ -695,9 +752,17 @@
     font-size: 1.85rem;
 }
 
-.social-card-v2.ig-card .social-avatar-wrap i { color: #d6249f; }
-.social-card-v2.fb-card .social-avatar-wrap i { color: #1877F2; }
-.social-card-v2.yt-card .social-avatar-wrap i { color: #FF0000; }
+.social-card-v2.ig-card .social-avatar-wrap i {
+    color: #d6249f;
+}
+
+.social-card-v2.fb-card .social-avatar-wrap i {
+    color: #1877F2;
+}
+
+.social-card-v2.yt-card .social-avatar-wrap i {
+    color: #FF0000;
+}
 
 .social-card-body {
     padding: 2.25rem 1.5rem 1.5rem;
@@ -1230,8 +1295,13 @@
 }
 
 @keyframes modalFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 .sos-modal-container {
@@ -1248,8 +1318,15 @@
 }
 
 @keyframes modalSlideUp {
-    from { opacity: 0; transform: translateY(24px) scale(0.96); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .sos-modal-header {
@@ -1337,6 +1414,7 @@
     color: #B3263A;
     border: 1.5px solid #F8B4BD;
 }
+
 .sos-quick-action-btn.call:hover {
     background: #B3263A;
     color: #FFFFFF;
@@ -1348,6 +1426,7 @@
     color: #166534;
     border: 1.5px solid #A7F3D0;
 }
+
 .sos-quick-action-btn.wa:hover {
     background: #16A34A;
     color: #FFFFFF;
@@ -1530,6 +1609,13 @@
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
