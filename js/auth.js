@@ -1,6 +1,52 @@
 import { showError, showMessage } from './utils.js';
 import { getUserRole, hasRole, ROLES } from './roles.js';
 
+function fetchMeSingleFlight(forceRefresh = false) {
+    if (typeof window !== 'undefined' && !forceRefresh && window.__coderedMeCache) {
+        if (window.__coderedMeCache.inFlight || (Date.now() - window.__coderedMeCache.ts < 2000)) {
+            return window.__coderedMeCache.promise;
+        }
+    }
+
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    const headers = {
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache'
+    };
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const promise = fetch('/api/me', {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: headers
+    }).then(async (response) => {
+        const data = await response.json().catch(() => null);
+        const result = {
+            ok: response.ok,
+            status: response.status,
+            user: response.ok ? data : null,
+            errorData: response.ok ? null : data
+        };
+        if (typeof window !== 'undefined' && window.__coderedMeCache && window.__coderedMeCache.promise === promise) {
+            window.__coderedMeCache.inFlight = false;
+            window.__coderedMeCache.ts = Date.now();
+        }
+        return result;
+    }).catch((err) => {
+        if (typeof window !== 'undefined' && window.__coderedMeCache && window.__coderedMeCache.promise === promise) {
+            window.__coderedMeCache = null;
+        }
+        throw err;
+    });
+
+    if (typeof window !== 'undefined') {
+        window.__coderedMeCache = { promise, inFlight: true, ts: Date.now() };
+    }
+    return promise;
+}
+
 class AuthService {
     constructor() {
         this.currentUser = null;
@@ -27,26 +73,8 @@ class AuthService {
 
     async checkAuth() {
         try {
-            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-            const headers = {
-                'Cache-Control': 'no-cache',
-                'Pragma': 'no-cache'
-            };
-            if (token) {
-                headers['Authorization'] = `Bearer ${token}`;
-            }
-
-            const response = await fetch('/api/session', {
-                credentials: 'include',
-                cache: 'no-store',
-                headers: headers
-            });
-            if (!response.ok) {
-                this.currentUser = null;
-                return null;
-            }
-            const data = await response.json();
-            if (!data?.authenticated || !data?.user) {
+            const { ok, user } = await fetchMeSingleFlight(false);
+            if (!ok || !user) {
                 this.currentUser = null;
                 try {
                     sessionStorage.removeItem('currentUser');
@@ -56,12 +84,16 @@ class AuthService {
                 } catch (_) {}
                 return null;
             }
-            const user = data.user;
             this.currentUser = user;
             try {
                 const serialized = JSON.stringify(user);
                 sessionStorage.setItem('currentUser', serialized);
                 localStorage.setItem('currentUser', serialized);
+                const tokenVal = user.token || user.session_token;
+                if (tokenVal) {
+                    sessionStorage.setItem('token', tokenVal);
+                    localStorage.setItem('token', tokenVal);
+                }
             } catch (_) {}
             return user;
         } catch (error) {
@@ -99,6 +131,7 @@ class AuthService {
 
             const user = payload;
             this.currentUser = user;
+            if (typeof window !== 'undefined') window.__coderedMeCache = null;
             
             // Store user and token in both session storage and local storage
             try {
@@ -163,6 +196,7 @@ class AuthService {
 
             const user = payload;
             this.currentUser = user;
+            if (typeof window !== 'undefined') window.__coderedMeCache = null;
             return user;
         } catch (error) {
             console.error('Registration error:', error);
@@ -199,6 +233,7 @@ class AuthService {
         } finally {
             // Completely clear local and session storage (preserving user preference cooldowns like eligibility popup)
             this.currentUser = null;
+            if (typeof window !== 'undefined') window.__coderedMeCache = null;
             try {
                 sessionStorage.removeItem('currentUser');
                 sessionStorage.removeItem('token');
@@ -233,22 +268,9 @@ class AuthService {
         }
 
         try {
-            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-            const headers = {
-                'Cache-Control': 'no-cache',
-                'Pragma': 'no-cache'
-            };
-            if (token) {
-                headers['Authorization'] = `Bearer ${token}`;
-            }
+            const { ok, status, user, errorData } = await fetchMeSingleFlight(forceRefresh);
 
-            const response = await fetch('/api/me', {
-                credentials: 'include',
-                cache: 'no-store',
-                headers: headers
-            });
-
-            if (!response.ok) {
+            if (!ok || !user) {
                 this.currentUser = null;
                 try {
                     sessionStorage.removeItem('currentUser');
@@ -256,17 +278,15 @@ class AuthService {
                     sessionStorage.removeItem('token');
                     localStorage.removeItem('token');
                 } catch (_) {}
-                if (response.status === 401) {
-                    const errorData = await response.json().catch(() => ({}));
-                    if (errorData.code === 'SESSION_EXPIRED' || (errorData.detail && errorData.detail.toLowerCase().includes('expired'))) {
+                if (status === 401) {
+                    if (errorData && (errorData.code === 'SESSION_EXPIRED' || (errorData.detail && errorData.detail.toLowerCase().includes('expired')))) {
                         throw new Error('Session expired');
                     }
                     throw new Error('Not authenticated');
                 }
-                throw new Error(`Failed to get user: ${response.status}`);
+                throw new Error(`Failed to get user: ${status}`);
             }
 
-            const user = await response.json();
             this.currentUser = user;
             try {
                 const serialized = JSON.stringify(user);
