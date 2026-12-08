@@ -73,6 +73,27 @@ class AuthService {
 
     async checkAuth() {
         try {
+            const page = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+            const protectedPages = [
+                'dashboard.html', 'admindashboard.html', 'managerdashboard.html',
+                'bloodbankdashboard.html', 'donormanagement.html', 'security.html',
+                'bloodbank.html', 'requests.html'
+            ];
+            let hasLocalHint = false;
+            try {
+                hasLocalHint = Boolean(
+                    localStorage.getItem('token') ||
+                    sessionStorage.getItem('token') ||
+                    localStorage.getItem('currentUser') ||
+                    sessionStorage.getItem('currentUser')
+                );
+            } catch (_) {}
+
+            if (!hasLocalHint && !protectedPages.includes(page)) {
+                this.currentUser = null;
+                return null;
+            }
+
             const { ok, user } = await fetchMeSingleFlight(false);
             if (!ok || !user) {
                 this.currentUser = null;

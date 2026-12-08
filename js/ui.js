@@ -194,28 +194,40 @@
             }
         }
 
-        fetchMeShared(false)
-            .then(function (res) {
-                if (res.ok && res.user) {
-                    var user = res.user;
-                    try {
-                        var serialized = JSON.stringify(user);
-                        sessionStorage.setItem('currentUser', serialized);
-                        localStorage.setItem('currentUser', serialized);
-                        var tokenVal = user.token || user.session_token;
-                        if (tokenVal) {
-                            sessionStorage.setItem('token', tokenVal);
-                            localStorage.setItem('token', tokenVal);
-                        }
-                    } catch (_) {}
-                    sync(true, user);
-                } else {
-                    handleUnauthenticated(res.errorData);
-                }
-            })
-            .catch(function () {
-                // Keep local state on network error
-            });
+        var hasLocalHint = false;
+        try {
+            hasLocalHint = Boolean(
+                localStorage.getItem('token') ||
+                sessionStorage.getItem('token') ||
+                localStorage.getItem('currentUser') ||
+                sessionStorage.getItem('currentUser')
+            );
+        } catch (_) {}
+
+        if (hasLocalHint || protectedPages.indexOf(getCurrentPage()) !== -1) {
+            fetchMeShared(false)
+                .then(function (res) {
+                    if (res.ok && res.user) {
+                        var user = res.user;
+                        try {
+                            var serialized = JSON.stringify(user);
+                            sessionStorage.setItem('currentUser', serialized);
+                            localStorage.setItem('currentUser', serialized);
+                            var tokenVal = user.token || user.session_token;
+                            if (tokenVal) {
+                                sessionStorage.setItem('token', tokenVal);
+                                localStorage.setItem('token', tokenVal);
+                            }
+                        } catch (_) {}
+                        sync(true, user);
+                    } else {
+                        handleUnauthenticated(res.errorData);
+                    }
+                })
+                .catch(function () {
+                    // Keep local state on network error
+                });
+        }
 
         // Browser Back / Forward button bfcache security guard
         window.addEventListener('pageshow', function (event) {
