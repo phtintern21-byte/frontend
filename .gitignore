@@ -1,0 +1,29 @@
+# Dependencies (if local frontend tooling is used)
+node_modules/
+
+# Build & cache outputs
+dist/
+build/
+.cache/
+.parcel-cache/
+.vite/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs & temporary files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+*.tmp
+*.bak
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
