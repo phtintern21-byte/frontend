@@ -143,46 +143,54 @@
             reqHeaders['Authorization'] = 'Bearer ' + token;
         }
 
-        fetch('/api/me', { credentials: 'include', cache: 'no-store', headers: reqHeaders })
+        fetch('/api/session', { credentials: 'include', cache: 'no-store', headers: reqHeaders })
             .then(function (res) {
-                if (res.ok) {
-                    return res.json().then(function (user) {
-                        try {
-                            var serialized = JSON.stringify(user);
-                            sessionStorage.setItem('currentUser', serialized);
-                            localStorage.setItem('currentUser', serialized);
-                            var tokenVal = user.token || user.session_token;
-                            if (tokenVal) {
-                                sessionStorage.setItem('token', tokenVal);
-                                localStorage.setItem('token', tokenVal);
-                            }
-                        } catch (_) {}
-                        sync(true, user);
-                    });
-                } else {
+                var protectedPages = [
+                    'dashboard.html', 'admindashboard.html', 'managerdashboard.html',
+                    'bloodbankdashboard.html', 'donormanagement.html', 'security.html',
+                    'bloodbank.html', 'requests.html'
+                ];
+                function handleUnauthenticated(errData) {
                     try {
                         sessionStorage.removeItem('currentUser');
+                        sessionStorage.removeItem('token');
                         localStorage.removeItem('currentUser');
                         localStorage.removeItem('token');
                     } catch (_) {}
                     sync(false, null);
-                    // Check if unauthenticated or session has expired while on a protected page
-                    if (res.status === 401) {
-                        var page = getCurrentPage();
-                        var protectedPages = [
-                            'dashboard.html', 'admindashboard.html', 'managerdashboard.html',
-                            'bloodbankdashboard.html', 'donormanagement.html', 'security.html',
-                            'bloodbank.html', 'requests.html'
-                        ];
-                        if (protectedPages.indexOf(page) !== -1) {
-                            res.json().then(function (err) {
-                                var isExpired = err && (err.code === 'SESSION_EXPIRED' || (err.detail && err.detail.toLowerCase().includes('expired')));
-                                window.location.replace('login.html?redirect=' + encodeURIComponent(page) + (isExpired ? '&expired=1' : ''));
-                            }).catch(function () {
-                                window.location.replace('login.html?redirect=' + encodeURIComponent(page));
-                            });
-                        }
+                    var page = getCurrentPage();
+                    if (protectedPages.indexOf(page) !== -1) {
+                        var isExpired = errData && (errData.code === 'SESSION_EXPIRED' || (errData.detail && errData.detail.toLowerCase().includes('expired')));
+                        window.location.replace('login.html?redirect=' + encodeURIComponent(page) + (isExpired ? '&expired=1' : ''));
                     }
+                }
+                if (res.ok) {
+                    return res.json().then(function (data) {
+                        if (data && data.authenticated && data.user) {
+                            var user = data.user;
+                            try {
+                                var serialized = JSON.stringify(user);
+                                sessionStorage.setItem('currentUser', serialized);
+                                localStorage.setItem('currentUser', serialized);
+                                var tokenVal = user.token || user.session_token;
+                                if (tokenVal) {
+                                    sessionStorage.setItem('token', tokenVal);
+                                    localStorage.setItem('token', tokenVal);
+                                }
+                            } catch (_) {}
+                            sync(true, user);
+                        } else {
+                            handleUnauthenticated(data);
+                        }
+                    });
+                } else if (res.status === 401) {
+                    return res.json().then(function (err) {
+                        handleUnauthenticated(err);
+                    }).catch(function () {
+                        handleUnauthenticated(null);
+                    });
+                } else {
+                    handleUnauthenticated(null);
                 }
             })
             .catch(function () {
@@ -193,11 +201,24 @@
         window.addEventListener('pageshow', function (event) {
             if (event.persisted || (window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0]?.type === 'back_forward')) {
                 sync();
-                fetch('/api/me', { credentials: 'include', cache: 'no-store', headers: reqHeaders })
+                fetch('/api/session', { credentials: 'include', cache: 'no-store', headers: reqHeaders })
                     .then(function (res) {
                         if (res.ok) {
-                            return res.json().then(function (user) {
-                                sync(true, user);
+                            return res.json().then(function (data) {
+                                if (data && data.authenticated && data.user) {
+                                    sync(true, data.user);
+                                } else {
+                                    sync(false, null);
+                                    var page = getCurrentPage();
+                                    var protectedPages = [
+                                        'dashboard.html', 'admindashboard.html', 'managerdashboard.html',
+                                        'bloodbankdashboard.html', 'donormanagement.html', 'security.html',
+                                        'bloodbank.html', 'requests.html'
+                                    ];
+                                    if (protectedPages.indexOf(page) !== -1) {
+                                        window.location.replace('login.html?redirect=' + encodeURIComponent(page));
+                                    }
+                                }
                             });
                         } else {
                             sync(false, null);

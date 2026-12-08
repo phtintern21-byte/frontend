@@ -27,8 +27,42 @@ class AuthService {
 
     async checkAuth() {
         try {
-            const user = await this.getCurrentUser(true);
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            const headers = {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            const response = await fetch('/api/session', {
+                credentials: 'include',
+                cache: 'no-store',
+                headers: headers
+            });
+            if (!response.ok) {
+                this.currentUser = null;
+                return null;
+            }
+            const data = await response.json();
+            if (!data?.authenticated || !data?.user) {
+                this.currentUser = null;
+                try {
+                    sessionStorage.removeItem('currentUser');
+                    localStorage.removeItem('currentUser');
+                    sessionStorage.removeItem('token');
+                    localStorage.removeItem('token');
+                } catch (_) {}
+                return null;
+            }
+            const user = data.user;
             this.currentUser = user;
+            try {
+                const serialized = JSON.stringify(user);
+                sessionStorage.setItem('currentUser', serialized);
+                localStorage.setItem('currentUser', serialized);
+            } catch (_) {}
             return user;
         } catch (error) {
             this.currentUser = null;
@@ -219,6 +253,7 @@ class AuthService {
                 try {
                     sessionStorage.removeItem('currentUser');
                     localStorage.removeItem('currentUser');
+                    sessionStorage.removeItem('token');
                     localStorage.removeItem('token');
                 } catch (_) {}
                 if (response.status === 401) {
