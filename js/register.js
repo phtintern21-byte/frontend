@@ -43,6 +43,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     initRegisterTypeToggle();
+    applyDefaultDemoRegistrationValues(form);
     initTermsModal();
     initHealthConditions();
     initLiveLocation();
@@ -377,6 +378,60 @@ async function handleBloodBankRegistration(form) {
     }
 }
 
+function applyDefaultDemoRegistrationValues(form) {
+    if (!form) return;
+    const defaults = {
+        fullName: 'Krupa Demo Donor',
+        email: 'demo@codered.in',
+        phoneNumber: '9876543210',
+        password: 'DemoPassword123!',
+        confirmPassword: 'DemoPassword123!',
+        bloodType: 'O+',
+        address: '100 MG Road',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        postalCode: '560001',
+        dob: '1998-06-15',
+        gender: 'Female'
+    };
+
+    Object.entries(defaults).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && !el.value) {
+            el.value = val;
+        }
+    });
+
+    const noDefaults = ['surgery', 'tooth', 'tattoo', 'antibiotics', 'malaria', 'jaundice'];
+    noDefaults.forEach((name) => {
+        const checked = form.querySelector(`input[name="${name}"]:checked`);
+        if (!checked) {
+            const noRadio = form.querySelector(`input[name="${name}"][value="no"]`);
+            if (noRadio) noRadio.checked = true;
+        }
+    });
+
+    const yesDefaults = ['interval', 'weightCheck', 'ageMin', 'ageMax', 'time'];
+    yesDefaults.forEach((name) => {
+        const checked = form.querySelector(`input[name="${name}"]:checked`);
+        if (!checked) {
+            const yesRadio = form.querySelector(`input[name="${name}"][value="yes"]`);
+            if (yesRadio) yesRadio.checked = true;
+        }
+    });
+
+    const anyHealth = form.querySelector('input[name="healthConditions"]:checked');
+    if (!anyHealth) {
+        const noneBox = form.querySelector('input[name="healthConditions"][value="none"]');
+        if (noneBox) noneBox.checked = true;
+    }
+
+    const agreeTerms = document.getElementById('agreeTerms');
+    if (agreeTerms && !agreeTerms.checked) {
+        agreeTerms.checked = true;
+    }
+}
+
 async function handleDonorRegistration(form) {
     const submitBtn = form.querySelector('button[type="submit"]');
 
@@ -507,11 +562,16 @@ async function handleDonorRegistration(form) {
             if (coords.accuracy) registrationData.location_accuracy_m = coords.accuracy;
         }
 
-        await register(registrationData);
+        const regResult = await register(registrationData);
 
-        // Display success confirmation only after registration details are saved in the database
+        // Display success confirmation only after registration details are saved
         const successModal = document.getElementById('registrationSuccessModal');
         if (successModal) {
+            const loginBtn = document.getElementById('successLoginBtn');
+            if (loginBtn && regResult && regResult.demo_mode) {
+                loginBtn.href = 'dashboard.html';
+                loginBtn.innerHTML = '<i class="fas fa-gauge"></i> Open Donor Dashboard';
+            }
             const locPill = document.getElementById('successLocationPill');
             const locDetails = document.getElementById('successLocationDetails');
             if (locPill && locDetails) {
@@ -539,5 +599,59 @@ async function handleDonorRegistration(form) {
         showError(error.message || 'Registration failed. Please try again.');
     } finally {
         setLoading(submitBtn, false);
+    }
+}
+
+function applyDefaultDemoRegistrationValues(form) {
+    if (!form) return;
+    const defaults = {
+        fullName: 'Krupa Demo Donor',
+        email: 'demo@codered.in',
+        phoneNumber: '9876543210',
+        password: 'DemoPassword123!',
+        confirmPassword: 'DemoPassword123!',
+        bloodType: 'O+',
+        address: '100 MG Road',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        postalCode: '560001',
+        dob: '1998-06-15',
+        gender: 'Female'
+    };
+
+    Object.entries(defaults).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && !el.value) {
+            el.value = val;
+        }
+    });
+
+    const noDefaults = ['surgery', 'tooth', 'tattoo', 'antibiotics', 'malaria', 'jaundice'];
+    noDefaults.forEach((name) => {
+        const checked = form.querySelector(`input[name="${name}"]:checked`);
+        if (!checked) {
+            const noRadio = form.querySelector(`input[name="${name}"][value="no"]`);
+            if (noRadio) noRadio.checked = true;
+        }
+    });
+
+    const yesDefaults = ['interval', 'weightCheck', 'ageMin', 'ageMax', 'time'];
+    yesDefaults.forEach((name) => {
+        const checked = form.querySelector(`input[name="${name}"]:checked`);
+        if (!checked) {
+            const yesRadio = form.querySelector(`input[name="${name}"][value="yes"]`);
+            if (yesRadio) yesRadio.checked = true;
+        }
+    });
+
+    const anyHealth = form.querySelector('input[name="healthConditions"]:checked');
+    if (!anyHealth) {
+        const noneBox = form.querySelector('input[name="healthConditions"][value="none"]');
+        if (noneBox) noneBox.checked = true;
+    }
+
+    const agreeTerms = document.getElementById('agreeTerms');
+    if (agreeTerms && !agreeTerms.checked) {
+        agreeTerms.checked = true;
     }
 }

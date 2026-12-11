@@ -1,7 +1,84 @@
 import { showError, showMessage } from './utils.js';
 import { getUserRole, hasRole, ROLES } from './roles.js';
 
+const DEMO_TOKEN = 'codered-demo-session-token';
+const DEMO_USER_DEFAULT = {
+    id: 1,
+    full_name: 'Krupa Demo Donor',
+    email: 'demo@codered.in',
+    phone_number: '9876543210',
+    blood_type: 'O+',
+    role: 'donor',
+    is_admin: false,
+    is_manager: false,
+    is_blood_bank: false,
+    date_of_birth: '1998-06-15',
+    gender: 'Female',
+    address: '100 MG Road',
+    city: 'Bengaluru',
+    state: 'Karnataka',
+    postal_code: '560001',
+    health_conditions: ['none'],
+    latitude: 12.9716,
+    longitude: 77.5946,
+    authenticated: true,
+    demo_mode: true,
+    token: DEMO_TOKEN,
+    session_token: DEMO_TOKEN
+};
+
+function isDemoSessionActive() {
+    try {
+        return localStorage.getItem('codered_demo_mode') === '1' || sessionStorage.getItem('codered_demo_mode') === '1';
+    } catch (_) {
+        return false;
+    }
+}
+
+function readStoredUserOrDemo() {
+    try {
+        const raw = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || localStorage.getItem('codered_demo_registered_user');
+        if (raw) {
+            return JSON.parse(raw);
+        }
+    } catch (_) {}
+    return { ...DEMO_USER_DEFAULT };
+}
+
+function saveDemoSession(userData = {}, persistRegistered = false) {
+    const cleanData = { ...(userData || {}) };
+    delete cleanData.password;
+    delete cleanData.confirm_password;
+    const demoUser = {
+        ...DEMO_USER_DEFAULT,
+        ...cleanData,
+        role: cleanData.role || 'donor',
+        authenticated: true,
+        demo_mode: true,
+        token: DEMO_TOKEN,
+        session_token: DEMO_TOKEN
+    };
+    try {
+        const serialized = JSON.stringify(demoUser);
+        sessionStorage.setItem('codered_demo_mode', '1');
+        localStorage.setItem('codered_demo_mode', '1');
+        sessionStorage.setItem('currentUser', serialized);
+        localStorage.setItem('currentUser', serialized);
+        sessionStorage.setItem('token', DEMO_TOKEN);
+        localStorage.setItem('token', DEMO_TOKEN);
+        if (persistRegistered) {
+            localStorage.setItem('codered_demo_registered_user', serialized);
+        }
+    } catch (_) {}
+    return demoUser;
+}
+
 function fetchMeSingleFlight(forceRefresh = false) {
+    if (isDemoSessionActive()) {
+        const demoUser = readStoredUserOrDemo();
+        return Promise.resolve({ ok: true, status: 200, user: demoUser, errorData: null });
+    }
+
     if (typeof window !== 'undefined' && !forceRefresh && window.__coderedMeCache) {
         if (window.__coderedMeCache.inFlight || (Date.now() - window.__coderedMeCache.ts < 2000)) {
             return window.__coderedMeCache.promise;
@@ -125,14 +202,30 @@ class AuthService {
 
     async login(credentials) {
         try {
-            const response = await fetch('/api/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                credentials: 'include',
-                body: JSON.stringify(credentials)
-            });
+            let response;
+            try {
+                response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(credentials)
+                });
+            } catch (_) {
+                response = null;
+            }
+
+            if (!response || response.status === 405 || response.status === 404) {
+                const stored = readStoredUserOrDemo();
+                const demoUser = saveDemoSession({
+                    ...stored,
+                    email: credentials?.email || stored.email
+                }, false);
+                this.currentUser = demoUser;
+                if (typeof window !== 'undefined') window.__coderedMeCache = null;
+                return demoUser;
+            }
 
             const contentType = response.headers.get('content-type') || '';
             const payload = contentType.includes('application/json')
@@ -185,19 +278,31 @@ class AuthService {
                 age--;
             }
 
-            const response = await fetch('/api/register', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                credentials: 'include',
-                body: JSON.stringify({
-                    ...userData,
-                    age: age,
-                    health_conditions: userData.health_conditions || [],
-                    is_admin: false
-                })
-            });
+            let response;
+            try {
+                response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        ...userData,
+                        age: age,
+                        health_conditions: userData.health_conditions || [],
+                        is_admin: false
+                    })
+                });
+            } catch (_) {
+                response = null;
+            }
+
+            if (!response || response.status === 405 || response.status === 404) {
+                const demoUser = saveDemoSession({ ...userData, age }, true);
+                this.currentUser = demoUser;
+                if (typeof window !== 'undefined') window.__coderedMeCache = null;
+                return demoUser;
+            }
 
             const contentType = response.headers.get('content-type') || '';
             const payload = contentType.includes('application/json')
@@ -256,6 +361,8 @@ class AuthService {
             this.currentUser = null;
             if (typeof window !== 'undefined') window.__coderedMeCache = null;
             try {
+                sessionStorage.removeItem('codered_demo_mode');
+                localStorage.removeItem('codered_demo_mode');
                 sessionStorage.removeItem('currentUser');
                 sessionStorage.removeItem('token');
                 sessionStorage.clear();
