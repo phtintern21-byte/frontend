@@ -56,11 +56,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const form = document.getElementById('loginForm');
     if (!form) return;
 
-    const emailInput = document.getElementById('email');
-    const passwordInput = document.getElementById('password');
-    if (emailInput && !emailInput.value) emailInput.value = 'demo@codered.in';
-    if (passwordInput && !passwordInput.value) passwordInput.value = 'DemoPassword123!';
-
     form.addEventListener('submit', handleLogin);
 
     // Browser Back / Forward handler on login page

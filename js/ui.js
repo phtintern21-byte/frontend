@@ -135,14 +135,6 @@
 
         // Verify with backend /api/me (single-flight shared with auth.js) to keep navbar accurately synced
         function fetchMeShared(forceRefresh) {
-            try {
-                if (localStorage.getItem('codered_demo_mode') === '1' || sessionStorage.getItem('codered_demo_mode') === '1' || /(?:^|;\s*)codered_demo_mode=1(?:;|$)/.test(document.cookie || '')) {
-                    var demoRaw = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || localStorage.getItem('codered_demo_registered_user');
-                    if (demoRaw) {
-                        return Promise.resolve({ ok: true, status: 200, user: JSON.parse(demoRaw), errorData: null });
-                    }
-                }
-            } catch (_) {}
             if (!forceRefresh && window.__coderedMeCache) {
                 if (window.__coderedMeCache.inFlight || (Date.now() - window.__coderedMeCache.ts < 2000)) {
                     return window.__coderedMeCache.promise;
