@@ -29,7 +29,10 @@ const DEMO_USER_DEFAULT = {
 
 function isDemoSessionActive() {
     try {
-        return localStorage.getItem('codered_demo_mode') === '1' || sessionStorage.getItem('codered_demo_mode') === '1';
+        if (localStorage.getItem('codered_demo_mode') === '1' || sessionStorage.getItem('codered_demo_mode') === '1') {
+            return true;
+        }
+        return /(?:^|;\s*)codered_demo_mode=1(?:;|$)/.test(document.cookie || '');
     } catch (_) {
         return false;
     }
@@ -69,6 +72,10 @@ function saveDemoSession(userData = {}, persistRegistered = false) {
         if (persistRegistered) {
             localStorage.setItem('codered_demo_registered_user', serialized);
         }
+        const secureFlag = (typeof window !== 'undefined' && window.location && window.location.protocol === 'https:') ? '; Secure' : '';
+        document.cookie = `token=${encodeURIComponent(DEMO_TOKEN)}; Path=/; Max-Age=86400; SameSite=Lax${secureFlag}`;
+        document.cookie = `session_token=${encodeURIComponent(DEMO_TOKEN)}; Path=/; Max-Age=86400; SameSite=Lax${secureFlag}`;
+        document.cookie = `codered_demo_mode=1; Path=/; Max-Age=86400; SameSite=Lax${secureFlag}`;
     } catch (_) {}
     return demoUser;
 }
@@ -384,6 +391,7 @@ class AuthService {
                 document.cookie = 'token=; Path=/; Domain=' + window.location.hostname + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
                 document.cookie = 'session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
                 document.cookie = 'session_token=; Path=/; Domain=' + window.location.hostname + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+                document.cookie = 'codered_demo_mode=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
             } catch (_) {}
 
             window.location.replace('login.html?logged_out=1');
