@@ -571,6 +571,9 @@ async function handleDonorRegistration(form) {
             if (loginBtn && regResult && regResult.demo_mode) {
                 loginBtn.href = 'dashboard.html';
                 loginBtn.innerHTML = '<i class="fas fa-gauge"></i> Open Donor Dashboard';
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1200);
             }
             const locPill = document.getElementById('successLocationPill');
             const locDetails = document.getElementById('successLocationDetails');
