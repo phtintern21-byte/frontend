@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const eligTime = localStorage.getItem('codered_eligibility_last_time');
             const eligStatus = localStorage.getItem('codered_eligibility_last_status');
             const eligState = localStorage.getItem('codered_eligibility_state');
+            const eligByUser = localStorage.getItem('codered_eligibility_by_user');
             localStorage.removeItem('currentUser');
             localStorage.removeItem('token');
             localStorage.removeItem('user');
@@ -23,6 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (eligTime) localStorage.setItem('codered_eligibility_last_time', eligTime);
             if (eligStatus) localStorage.setItem('codered_eligibility_last_status', eligStatus);
             if (eligState) localStorage.setItem('codered_eligibility_state', eligState);
+            if (eligByUser) localStorage.setItem('codered_eligibility_by_user', eligByUser);
             document.cookie = 'token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
             document.cookie = 'token=; Path=/; Domain=' + window.location.hostname + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
             document.cookie = 'session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';

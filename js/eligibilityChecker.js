@@ -1,8 +1,8 @@
 /**
  * CodeRed — Donor Eligibility Checker
- * First-screen experience shown on first visit and re-shown after 12 hours.
- * When the user completes, skips, or exits the checker, it is hidden for 12 hours.
- * Stored via localStorage and persistent cookie so the 12-hour cooldown is strictly preserved.
+ * Shown on first visit and re-shown after 56 days.
+ * Tracked separately per registered user email (and for guest visitors).
+ * Stored via localStorage (preserved across logout/login) and persistent 56-day cookie.
  */
 (function () {
     'use strict';
@@ -10,26 +10,74 @@
     const STORAGE_KEY_TIME = 'codered_eligibility_last_time';
     const STORAGE_KEY_STATUS = 'codered_eligibility_last_status';
     const STORAGE_KEY_STATE = 'codered_eligibility_state';
-    const COOLDOWN_HOURS = 12;
-    const COOLDOWN_MS = 12 * 60 * 60 * 1000; // 12 hours in milliseconds
+    const STORAGE_KEY_BY_USER = 'codered_eligibility_by_user';
+    const GUEST_SCOPE_KEY = '__guest__';
+    const COOLDOWN_DAYS = 56;
+    const COOLDOWN_SECONDS = COOLDOWN_DAYS * 24 * 60 * 60;
+    const COOLDOWN_MS = COOLDOWN_SECONDS * 1000; // 56 days in milliseconds
+
+    function getCurrentUserScope() {
+        try {
+            const raw = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+            if (!raw) return GUEST_SCOPE_KEY;
+            const user = JSON.parse(raw);
+            if (!user || typeof user !== 'object') return GUEST_SCOPE_KEY;
+            const email = (user.email || '').trim().toLowerCase();
+            if (email) return email;
+            if (user.id !== undefined && user.id !== null) return 'user:' + String(user.id);
+        } catch (_) {}
+        return GUEST_SCOPE_KEY;
+    }
+
+    function readEligibilityMap() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_BY_USER);
+            if (!raw) return {};
+            const parsed = JSON.parse(raw);
+            return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+        } catch (_) {
+            return {};
+        }
+    }
+
+    function writeEligibilityMap(map) {
+        try {
+            localStorage.setItem(STORAGE_KEY_BY_USER, JSON.stringify(map || {}));
+        } catch (_) {}
+    }
 
     /**
      * Determines whether the eligibility checker should be shown automatically.
-     * Returns true only on guest visits when 12 hours have elapsed since last completion/skip/exit.
-     * Never auto-pops up for logged-in users.
+     * - For logged-in users: checks completion timestamp for that user's email;
+     *   shows if they haven't completed the check or if 56 days have elapsed.
+     * - For guest visitors: shows on first visit or after 56 days.
      */
     function shouldShowEligibilityChecker() {
         try {
-            // Do not show automatically if user is logged in
-            const isUserLoggedIn = !!sessionStorage.getItem('currentUser') || !!localStorage.getItem('currentUser');
-            if (isUserLoggedIn) {
-                return false;
+            const scope = getCurrentUserScope();
+            const map = readEligibilityMap();
+            const record = map[scope];
+
+            if (scope !== GUEST_SCOPE_KEY) {
+                if (!record || record.status !== 'completed') {
+                    return true;
+                }
+                const ts = parseInt(record.timestamp, 10);
+                if (isNaN(ts)) {
+                    return true;
+                }
+                return (Date.now() - ts) >= COOLDOWN_MS;
             }
 
-            // Check localStorage first
-            let lastTimeStr = localStorage.getItem(STORAGE_KEY_TIME);
+            if (record && record.timestamp) {
+                const ts = parseInt(record.timestamp, 10);
+                if (!isNaN(ts)) {
+                    return (Date.now() - ts) >= COOLDOWN_MS;
+                }
+            }
 
-            // Cookie fallback in case localStorage was cleared
+            // Fallback to legacy/guest keys & cookie
+            let lastTimeStr = localStorage.getItem(STORAGE_KEY_TIME);
             if (!lastTimeStr) {
                 const match = document.cookie.match(/(?:^|;\s*)codered_eligibility_last_time=([^;]+)/);
                 if (match && match[1]) {
@@ -47,8 +95,7 @@
                 return true;
             }
 
-            const elapsed = Date.now() - lastTime;
-            return elapsed >= COOLDOWN_MS;
+            return (Date.now() - lastTime) >= COOLDOWN_MS;
         } catch (e) {
             console.warn('[CodeRed] Error reading eligibility cooldown:', e);
             return false;
@@ -56,24 +103,34 @@
     }
 
     /**
-     * Records the dismissal timestamp and status to localStorage and cookie for 12 hours.
+     * Records the completion/dismissal timestamp and status per user email for 56 days.
      * @param {string} status - Reason/action for dismissal ('completed', 'skipped_homepage', 'skipped_emergency', 'escaped', 'closed')
      */
     function recordCheckerDismissed(status) {
         try {
             const now = Date.now();
-            localStorage.setItem(STORAGE_KEY_TIME, now.toString());
-            localStorage.setItem(STORAGE_KEY_STATUS, status || 'dismissed');
-            localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify({
+            const scope = getCurrentUserScope();
+            const entry = {
                 timestamp: now,
                 status: status || 'dismissed',
                 date: new Date(now).toISOString()
-            }));
+            };
 
-            // Set 12-hour cookie (12 hours = 43200 seconds)
-            const maxAge = COOLDOWN_HOURS * 60 * 60;
-            document.cookie = `codered_eligibility_last_time=${now}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
-            document.cookie = `codered_eligibility_last_status=${encodeURIComponent(status || 'dismissed')}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+            const map = readEligibilityMap();
+            // Do not overwrite a completed 56-day record with a non-completion dismissal
+            const existing = map[scope];
+            if (!(existing && existing.status === 'completed' && (now - parseInt(existing.timestamp, 10)) < COOLDOWN_MS && entry.status !== 'completed')) {
+                map[scope] = entry;
+                writeEligibilityMap(map);
+            }
+
+            if (scope === GUEST_SCOPE_KEY) {
+                localStorage.setItem(STORAGE_KEY_TIME, now.toString());
+                localStorage.setItem(STORAGE_KEY_STATUS, entry.status);
+                localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(entry));
+                document.cookie = `codered_eligibility_last_time=${now}; Path=/; Max-Age=${COOLDOWN_SECONDS}; SameSite=Lax`;
+                document.cookie = `codered_eligibility_last_status=${encodeURIComponent(entry.status)}; Path=/; Max-Age=${COOLDOWN_SECONDS}; SameSite=Lax`;
+            }
         } catch (e) {
             console.warn('[CodeRed] Unable to save eligibility checker state:', e);
         }
@@ -491,17 +548,27 @@
             recordDismissed: recordCheckerDismissed,
             resetCooldown: function () {
                 try {
-                    localStorage.removeItem(STORAGE_KEY_TIME);
-                    localStorage.removeItem(STORAGE_KEY_STATUS);
-                    localStorage.removeItem(STORAGE_KEY_STATE);
+                    const scope = getCurrentUserScope();
+                    const map = readEligibilityMap();
+                    delete map[scope];
+                    writeEligibilityMap(map);
+                    if (scope === GUEST_SCOPE_KEY) {
+                        localStorage.removeItem(STORAGE_KEY_TIME);
+                        localStorage.removeItem(STORAGE_KEY_STATUS);
+                        localStorage.removeItem(STORAGE_KEY_STATE);
+                    }
                 } catch (e) {}
             },
             getStatus: function () {
                 try {
-                    const time = localStorage.getItem(STORAGE_KEY_TIME);
+                    const scope = getCurrentUserScope();
+                    const map = readEligibilityMap();
+                    const record = map[scope] || null;
+                    const time = record ? record.timestamp : localStorage.getItem(STORAGE_KEY_TIME);
                     return {
+                        scope: scope,
                         lastTime: time ? parseInt(time, 10) : null,
-                        lastStatus: localStorage.getItem(STORAGE_KEY_STATUS),
+                        lastStatus: record ? record.status : localStorage.getItem(STORAGE_KEY_STATUS),
                         cooldownPassed: shouldShowEligibilityChecker()
                     };
                 } catch (e) {
@@ -518,7 +585,7 @@
             });
         }
 
-        // Automatically open the checker only on first visit or after 12 hours
+        // Automatically open the checker on first visit or after 56 days (per user email)
         if (shouldShowEligibilityChecker()) {
             openCheckerScreen(true);
         } else {

@@ -262,6 +262,7 @@ class AuthService {
                 const eligTime = localStorage.getItem('codered_eligibility_last_time');
                 const eligStatus = localStorage.getItem('codered_eligibility_last_status');
                 const eligState = localStorage.getItem('codered_eligibility_state');
+                const eligByUser = localStorage.getItem('codered_eligibility_by_user');
                 localStorage.removeItem('currentUser');
                 localStorage.removeItem('user');
                 localStorage.removeItem('token');
@@ -269,6 +270,7 @@ class AuthService {
                 if (eligTime) localStorage.setItem('codered_eligibility_last_time', eligTime);
                 if (eligStatus) localStorage.setItem('codered_eligibility_last_status', eligStatus);
                 if (eligState) localStorage.setItem('codered_eligibility_state', eligState);
+                if (eligByUser) localStorage.setItem('codered_eligibility_by_user', eligByUser);
             } catch (_) {}
 
             // Expire cookies on client side as an extra safeguard
